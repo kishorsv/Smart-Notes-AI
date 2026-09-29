@@ -1,0 +1,829 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  FileText, 
+  Search, 
+  Plus, 
+  Sparkles, 
+  Trash2, 
+  Star, 
+  Pin, 
+  Tag, 
+  Calendar, 
+  Clock, 
+  Maximize2, 
+  History, 
+  Bot, 
+  CheckSquare, 
+  Zap, 
+  Share2, 
+  Mic, 
+  MicOff, 
+  Upload, 
+  Image as ImageIcon, 
+  Check, 
+  ChevronRight, 
+  Layers, 
+  RefreshCw, 
+  Send,
+  Download,
+  BookOpen,
+  ArrowRight,
+  Split,
+  Eye,
+  Edit3
+} from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import { Note, NoteCategory, SmartTask } from '../types';
+
+interface NotesWorkspaceProps {
+  notes: Note[];
+  selectedNoteId: string | null;
+  onSelectNote: (id: string) => void;
+  onSaveNote: (note: Partial<Note>) => void;
+  onDeleteNote: (id: string) => void;
+  onNewNote: () => void;
+  onAddTask: (task: Omit<SmartTask, 'id' | 'createdAt'>) => void;
+  onOpenFocusMode: (note: Note) => void;
+  selectedCategory: NoteCategory | 'All';
+  onSelectCategory: (cat: NoteCategory | 'All') => void;
+  selectedTag: string | null;
+  onSelectTag: (tag: string | null) => void;
+}
+
+export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
+  notes,
+  selectedNoteId,
+  onSelectNote,
+  onSaveNote,
+  onDeleteNote,
+  onNewNote,
+  onAddTask,
+  onOpenFocusMode,
+  selectedCategory,
+  onSelectCategory,
+  selectedTag,
+  onSelectTag,
+}) => {
+  const activeNote = notes.find((n) => n.id === selectedNoteId) || notes[0];
+
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
+  const [category, setCategory] = useState<NoteCategory>('General');
+  const [tags, setTags] = useState<string[]>([]);
+  const [newTagInput, setNewTagInput] = useState('');
+  
+  const [searchQuery, setSearchQuery] = useState('');
+  const [editorMode, setEditorMode] = useState<'write' | 'preview' | 'split'>('write');
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
+
+  // AI Note Chat state
+  const [noteChatInput, setNoteChatInput] = useState('');
+  const [noteChatHistory, setNoteChatHistory] = useState<{ sender: 'user' | 'model'; text: string }[]>([]);
+  const [isChatLoading, setIsChatLoading] = useState(false);
+
+  // Version History Modal state
+  const [showVersions, setShowVersions] = useState(false);
+
+  // Speech to text state
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  // Sync state when active note changes
+  useEffect(() => {
+    if (activeNote) {
+      setTitle(activeNote.title);
+      setContent(activeNote.content);
+      setCategory(activeNote.category);
+      setTags(activeNote.tags || []);
+      setNoteChatHistory([]);
+    }
+  }, [activeNote?.id]);
+
+  // Auto-save debounce
+  useEffect(() => {
+    if (!activeNote) return;
+    if (title === activeNote.title && content === activeNote.content && category === activeNote.category) return;
+
+    setSaveStatus('saving');
+    const timer = setTimeout(() => {
+      onSaveNote({
+        id: activeNote.id,
+        title,
+        content,
+        category,
+        tags,
+      });
+      setSaveStatus('saved');
+    }, 800);
+
+    return () => clearTimeout(timer);
+  }, [title, content, category, tags]);
+
+  // Speech to text initialization
+  const toggleSpeechRecognition = () => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Speech recognition is not supported in this browser. You can still use the Voice Studio!");
+      return;
+    }
+
+    if (isListening) {
+      if (recognitionRef.current) recognitionRef.current.stop();
+      setIsListening(false);
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onresult = (event: any) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        setContent((prev) => prev + ' ' + transcript);
+      };
+
+      recognition.onerror = (err: any) => {
+        console.warn("Speech error:", err);
+        setIsListening(false);
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+
+      recognition.start();
+      recognitionRef.current = recognition;
+      setIsListening(true);
+    } catch (e) {
+      console.error(e);
+      setIsListening(false);
+    }
+  };
+
+  // Trigger Multi-layer AI Analysis
+  const handleRunAnalysis = async () => {
+    if (!activeNote) return;
+    setIsAnalyzing(true);
+    try {
+      const res = await fetch('/api/ai/analyze-note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content }),
+      });
+      if (res.ok) {
+        const analysis = await res.json();
+        onSaveNote({
+          id: activeNote.id,
+          analysis,
+        });
+      }
+    } catch (e) {
+      console.error('Failed to run AI analysis', e);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  // Trigger Transformation (1-click AI)
+  const handleTransform = async (transformType: string) => {
+    if (!activeNote || !content.trim()) return;
+    setIsAnalyzing(true);
+    try {
+      const res = await fetch('/api/ai/transform', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content, transformType, title }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.transformedText) {
+          setContent(data.transformedText);
+          onSaveNote({
+            id: activeNote.id,
+            content: data.transformedText,
+          });
+        }
+      }
+    } catch (e) {
+      console.error('Transform failed', e);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  // Note Chat submit
+  const handleSendNoteChat = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!noteChatInput.trim() || !activeNote) return;
+
+    const userMsg = noteChatInput.trim();
+    setNoteChatInput('');
+    const updatedHistory = [...noteChatHistory, { sender: 'user' as const, text: userMsg }];
+    setNoteChatHistory(updatedHistory);
+    setIsChatLoading(true);
+
+    try {
+      const res = await fetch('/api/ai/note-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          note: { ...activeNote, title, content, category },
+          message: userMsg,
+          history: noteChatHistory,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setNoteChatHistory([...updatedHistory, { sender: 'model' as const, text: data.reply }]);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsChatLoading(false);
+    }
+  };
+
+  // Add Tag
+  const handleAddTag = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && newTagInput.trim()) {
+      e.preventDefault();
+      const formatted = newTagInput.trim().replace(/^#/, '');
+      if (!tags.includes(formatted)) {
+        const updated = [...tags, formatted];
+        setTags(updated);
+        onSaveNote({ id: activeNote.id, tags: updated });
+      }
+      setNewTagInput('');
+    }
+  };
+
+  // Remove Tag
+  const handleRemoveTag = (tagToRemove: string) => {
+    const updated = tags.filter((t) => t !== tagToRemove);
+    setTags(updated);
+    onSaveNote({ id: activeNote.id, tags: updated });
+  };
+
+  // Image OCR Upload
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const base64 = event.target?.result as string;
+      setIsAnalyzing(true);
+      try {
+        const res = await fetch('/api/ai/image-to-note', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64: base64, mimeType: file.type }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.content) {
+            setContent((prev) => prev + '\n\n' + data.content);
+            if (data.title && (!title || title.startsWith('Untitled'))) {
+              setTitle(data.title);
+            }
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsAnalyzing(false);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Filter notes
+  const filteredNotes = notes.filter((n) => {
+    const matchesCategory = selectedCategory === 'All' || n.category === selectedCategory;
+    const matchesTag = !selectedTag || n.tags?.includes(selectedTag);
+    const matchesSearch = !searchQuery.trim() || 
+      n.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      n.content.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesTag && matchesSearch;
+  });
+
+  const categoriesList: NoteCategory[] = ['Work', 'Study', 'Ideas', 'Projects', 'Research', 'Personal', 'General'];
+
+  return (
+    <div className="flex-1 flex overflow-hidden h-[calc(100vh-4rem)]">
+      {/* ---------------------------------------------------- */}
+      {/* COLUMN 1: Note List & Quick Selector */}
+      {/* ---------------------------------------------------- */}
+      <div className="w-80 border-r border-[#2A2A2C] bg-[#0A0A0B] flex flex-col shrink-0 hidden md:flex">
+        {/* Top Header & Search */}
+        <div className="p-3.5 border-b border-[#2A2A2C] space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold font-mono uppercase tracking-widest text-[#888888]">
+              Notes Partition ({filteredNotes.length})
+            </span>
+            <button
+              onClick={onNewNote}
+              className="px-2.5 py-1 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black font-bold text-xs flex items-center gap-1 transition-all"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[3]" />
+              <span>New</span>
+            </button>
+          </div>
+
+          {/* Search bar */}
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[#888888] absolute left-3 top-2.5" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter notes..."
+              className="w-full pl-8 pr-3 py-1.5 bg-[#161618] border border-[#2A2A2C] rounded-xl text-xs text-[#EDEDED] placeholder-[#888888] focus:outline-none focus:border-[#D1FF00]/60"
+            />
+          </div>
+        </div>
+
+        {/* Notes scroll list */}
+        <div className="flex-1 overflow-y-auto p-2 space-y-2">
+          {filteredNotes.length === 0 ? (
+            <div className="p-6 text-center text-xs text-[#888888] space-y-2">
+              <FileText className="w-8 h-8 mx-auto text-[#888888] opacity-40" />
+              <p>No notes found in this filter.</p>
+              <button
+                onClick={onNewNote}
+                className="text-[#D1FF00] hover:underline font-bold uppercase tracking-wider text-[11px]"
+              >
+                Create note
+              </button>
+            </div>
+          ) : (
+            filteredNotes.map((note) => {
+              const isSelected = activeNote?.id === note.id;
+              return (
+                <div
+                  key={note.id}
+                  onClick={() => onSelectNote(note.id)}
+                  className={`
+                    p-3.5 rounded-2xl cursor-pointer transition-all border text-left space-y-1.5 relative group
+                    ${isSelected 
+                      ? 'bg-[#161618] border-[#D1FF00]/60 shadow-md' 
+                      : 'bg-[#161618]/60 hover:bg-[#161618] border-[#2A2A2C] hover:border-[#D1FF00]/30'}
+                  `}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase tracking-wider bg-[#2A2A2C] text-[#EDEDED] font-bold">
+                      {note.category}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {note.isPinned && <Pin className="w-3 h-3 text-[#D1FF00] fill-[#D1FF00]" />}
+                      {note.isFavorite && <Star className="w-3 h-3 text-[#D1FF00] fill-[#D1FF00]" />}
+                      <span className="text-[10px] text-[#888888] font-mono">
+                        {note.analysis?.readingTimeMinutes || 2}m
+                      </span>
+                    </div>
+                  </div>
+
+                  <h3 className={`text-xs font-bold uppercase tracking-tight line-clamp-1 ${isSelected ? 'text-[#D1FF00]' : 'text-[#EDEDED]'}`}>
+                    {note.title || 'Untitled Note'}
+                  </h3>
+
+                  <p className="text-[11px] text-[#888888] line-clamp-2 leading-relaxed">
+                    {note.analysis?.executiveSummary || note.content.replace(/^#.*\n/, '').slice(0, 90) || 'Empty note...'}
+                  </p>
+
+                  {note.analysis?.entities && note.analysis.entities.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {note.analysis.entities.slice(0, 2).map((ent, idx) => (
+                        <span key={idx} className="text-[9px] px-1.5 py-0.5 rounded bg-[#2A2A2C] text-[#EDEDED] font-mono">
+                          {ent.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* ---------------------------------------------------- */}
+      {/* COLUMN 2: Note Editor & Markdown Writing Canvas */}
+      {/* ---------------------------------------------------- */}
+      <div className="flex-1 flex flex-col bg-[#0A0A0B] min-w-0 overflow-hidden">
+        {activeNote ? (
+          <>
+            {/* Top Editor Toolbar */}
+            <div className="h-14 border-b border-[#2A2A2C] px-6 flex items-center justify-between bg-[#161618]/80 backdrop-blur-sm shrink-0">
+              <div className="flex items-center gap-3">
+                {/* Category Picker */}
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as NoteCategory)}
+                  className="bg-[#0A0A0B] border border-[#2A2A2C] text-xs font-mono font-semibold uppercase text-[#EDEDED] rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#D1FF00]/60"
+                >
+                  {categoriesList.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+
+                {/* Save status badge */}
+                <span className="text-[10px] font-mono text-[#888888] uppercase tracking-wider flex items-center gap-1.5">
+                  {saveStatus === 'saving' ? (
+                    <>
+                      <RefreshCw className="w-3 h-3 animate-spin text-[#D1FF00]" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3 h-3 text-[#D1FF00]" />
+                      <span>Synced</span>
+                    </>
+                  )}
+                </span>
+              </div>
+
+              {/* Toolbar Actions */}
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                {/* Speech to text */}
+                <button
+                  onClick={toggleSpeechRecognition}
+                  className={`px-2.5 py-1.5 rounded-xl border text-xs flex items-center gap-1.5 transition-colors ${
+                    isListening
+                      ? 'bg-[#D1FF00] text-black border-[#D1FF00] animate-pulse font-bold'
+                      : 'bg-[#0A0A0B] text-[#888888] hover:text-[#EDEDED] border-[#2A2A2C]'
+                  }`}
+                  title={isListening ? 'Stop Recording Voice' : 'Voice Dictate into Note'}
+                >
+                  {isListening ? <MicOff className="w-3.5 h-3.5 text-black" /> : <Mic className="w-3.5 h-3.5 text-[#D1FF00]" />}
+                  <span className="hidden sm:inline text-[10px] font-mono uppercase font-bold">{isListening ? 'Listening' : 'Dictate'}</span>
+                </button>
+
+                {/* OCR Image Upload */}
+                <label className="px-2.5 py-1.5 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#EDEDED] border border-[#2A2A2C] cursor-pointer flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5 text-[#D1FF00]" />
+                  <span className="hidden sm:inline text-[10px] font-mono uppercase font-bold">OCR</span>
+                  <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                </label>
+
+                {/* View Mode Toggle (Write / Split / Preview) */}
+                <div className="flex items-center bg-[#0A0A0B] border border-[#2A2A2C] rounded-xl p-0.5">
+                  <button
+                    onClick={() => setEditorMode('write')}
+                    className={`p-1.5 rounded-lg text-xs ${editorMode === 'write' ? 'bg-[#2A2A2C] text-[#D1FF00]' : 'text-[#888888] hover:text-[#EDEDED]'}`}
+                    title="Write Mode"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setEditorMode('split')}
+                    className={`p-1.5 rounded-lg text-xs ${editorMode === 'split' ? 'bg-[#2A2A2C] text-[#D1FF00]' : 'text-[#888888] hover:text-[#EDEDED]'}`}
+                    title="Split Mode"
+                  >
+                    <Split className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setEditorMode('preview')}
+                    className={`p-1.5 rounded-lg text-xs ${editorMode === 'preview' ? 'bg-[#2A2A2C] text-[#D1FF00]' : 'text-[#888888] hover:text-[#EDEDED]'}`}
+                    title="Preview Mode"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {/* Focus Mode */}
+                <button
+                  onClick={() => onOpenFocusMode({ ...activeNote, title, content, category, tags })}
+                  className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#D1FF00] border border-[#2A2A2C]"
+                  title="Focus Mode"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                </button>
+
+                {/* Version History */}
+                <button
+                  onClick={() => setShowVersions(true)}
+                  className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#EDEDED] border border-[#2A2A2C]"
+                  title="Version History"
+                >
+                  <History className="w-3.5 h-3.5" />
+                </button>
+
+                {/* Delete */}
+                <button
+                  onClick={() => onDeleteNote(activeNote.id)}
+                  className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-rose-400 border border-[#2A2A2C]"
+                  title="Delete Note"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Note Title & Tags Header */}
+            <div className="px-8 pt-6 pb-3 space-y-3">
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Note title..."
+                className="w-full text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#EDEDED] bg-transparent focus:outline-none placeholder-[#888888]"
+              />
+
+              {/* Tag Pills & Adder */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Tag className="w-3 h-3 text-[#888888] mr-1" />
+                {tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#161618] text-[#D1FF00] text-[10px] font-mono border border-[#2A2A2C]"
+                  >
+                    #{tag}
+                    <button
+                      onClick={() => handleRemoveTag(tag)}
+                      className="text-[#888888] hover:text-rose-400 ml-0.5"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+                <input
+                  type="text"
+                  value={newTagInput}
+                  onChange={(e) => setNewTagInput(e.target.value)}
+                  onKeyDown={handleAddTag}
+                  placeholder="+ Add tag..."
+                  className="bg-transparent text-[#888888] text-xs font-mono px-2 py-0.5 focus:outline-none placeholder-[#888888] w-24"
+                />
+              </div>
+            </div>
+
+            {/* Editor & Preview Area */}
+            <div className="flex-1 overflow-hidden flex px-8 pb-4">
+              {editorMode !== 'preview' && (
+                <div className={`h-full ${editorMode === 'split' ? 'w-1/2 pr-4 border-r border-[#2A2A2C]' : 'w-full'}`}>
+                  <textarea
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    placeholder="Write anything in Markdown... (Use 1-click transformers on the right)"
+                    className="w-full h-full bg-transparent text-[#EDEDED] text-sm font-mono leading-relaxed resize-none focus:outline-none placeholder-[#888888]"
+                  />
+                </div>
+              )}
+
+              {editorMode !== 'write' && (
+                <div className={`h-full overflow-y-auto ${editorMode === 'split' ? 'w-1/2 pl-4' : 'w-full'} prose prose-invert max-w-none text-sm leading-relaxed text-[#EDEDED]`}>
+                  <ReactMarkdown>{content || '*Empty note preview*'}</ReactMarkdown>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Status Bar */}
+            <div className="h-9 border-t border-[#2A2A2C] px-8 flex items-center justify-between text-[10px] font-mono text-[#888888] uppercase tracking-wider bg-[#0A0A0B]">
+              <div className="flex items-center gap-4">
+                <span>{content.split(/\s+/).filter(Boolean).length} words</span>
+                <span>{content.length} characters</span>
+                <span>~{Math.max(1, Math.ceil(content.split(/\s+/).filter(Boolean).length / 200))} min read</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[#D1FF00]">Markdown Engine // Active</span>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
+            <FileText className="w-12 h-12 text-[#888888]" />
+            <h3 className="text-base font-bold uppercase text-[#EDEDED]">No Note Selected</h3>
+            <p className="text-xs text-[#888888] max-w-sm">
+              Select an existing note from the partition list or create a new one.
+            </p>
+            <button
+              onClick={onNewNote}
+              className="px-4 py-2 rounded-2xl bg-[#D1FF00] text-black font-bold text-xs uppercase tracking-wider"
+            >
+              Create Note
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* ---------------------------------------------------- */}
+      {/* COLUMN 3: Multi-Layer AI Intelligence Panel */}
+      {/* ---------------------------------------------------- */}
+      {activeNote && (
+        <div className="w-80 lg:w-96 border-l border-[#2A2A2C] bg-[#0A0A0B] flex flex-col shrink-0 overflow-hidden hidden xl:flex">
+          {/* Header */}
+          <div className="p-3.5 border-b border-[#2A2A2C] flex items-center justify-between bg-[#161618]">
+            <div className="flex items-center gap-2 text-[#D1FF00]">
+              <Sparkles className="w-4 h-4" />
+              <span className="text-xs font-bold uppercase tracking-wider text-[#EDEDED] font-mono">
+                Note Intelligence
+              </span>
+            </div>
+            <button
+              onClick={handleRunAnalysis}
+              disabled={isAnalyzing}
+              className="px-2.5 py-1 rounded-xl bg-[#2A2A2C] hover:bg-[#333336] text-[#D1FF00] text-[10px] font-mono uppercase font-bold flex items-center gap-1 transition-all disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3 h-3 ${isAnalyzing ? 'animate-spin' : ''}`} />
+              <span>{isAnalyzing ? 'Analyzing' : 'Refresh AI'}</span>
+            </button>
+          </div>
+
+          {/* AI Panel Scrollable Content */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {/* 1. Executive Summary */}
+            <div className="space-y-2">
+              <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#888888] flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-[#D1FF00]" />
+                Executive Summary
+              </span>
+              <div className="p-3.5 rounded-2xl bg-[#161618] border border-[#2A2A2C] text-xs text-[#EDEDED] leading-relaxed">
+                {activeNote.analysis?.executiveSummary || (
+                  <span className="text-[#888888] italic">Click 'Refresh AI' to synthesize neural summary...</span>
+                )}
+              </div>
+            </div>
+
+            {/* 2. Key Insights */}
+            {activeNote.analysis?.keyInsights && activeNote.analysis.keyInsights.length > 0 && (
+              <div className="space-y-2">
+                <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#888888] flex items-center gap-1.5">
+                  <Zap className="w-3.5 h-3.5 text-[#D1FF00]" />
+                  Key Insights
+                </span>
+                <ul className="space-y-1.5 text-xs text-[#EDEDED]">
+                  {activeNote.analysis.keyInsights.map((insight, idx) => (
+                    <li key={idx} className="p-2.5 rounded-xl bg-[#161618] border border-[#2A2A2C] flex items-start gap-2">
+                      <span className="text-[#D1FF00] font-bold">•</span>
+                      <span>{insight}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* 3. Action Items */}
+            {activeNote.analysis?.actionItems && activeNote.analysis.actionItems.length > 0 && (
+              <div className="space-y-2">
+                <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#888888] flex items-center gap-1.5">
+                  <CheckSquare className="w-3.5 h-3.5 text-[#D1FF00]" />
+                  Extracted Action Items
+                </span>
+                <div className="space-y-1.5">
+                  {activeNote.analysis.actionItems.map((act, idx) => (
+                    <div key={idx} className="p-2.5 rounded-xl bg-[#161618] border border-[#2A2A2C] flex items-center justify-between text-xs text-[#EDEDED]">
+                      <span className="truncate mr-2">{act}</span>
+                      <button
+                        onClick={() => {
+                          onAddTask({
+                            title: act,
+                            priority: 'medium',
+                            completed: false,
+                            sourceNoteId: activeNote.id,
+                            sourceNoteTitle: activeNote.title,
+                          });
+                        }}
+                        className="px-2 py-0.5 rounded-lg bg-[#D1FF00] text-black font-bold text-[10px] font-mono uppercase shrink-0 transition-colors"
+                      >
+                        + Add
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 4. One-Click AI Transformations */}
+            <div className="space-y-2">
+              <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#888888]">
+                1-Click Note Transformers
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { id: 'summarize', label: 'Summarize' },
+                  { id: 'expand', label: 'Expand' },
+                  { id: 'simplify', label: 'Simplify' },
+                  { id: 'professional', label: 'Professional' },
+                  { id: 'checklist', label: 'Checklist' },
+                  { id: 'table', label: 'To Table' },
+                  { id: 'study_notes', label: 'Study Notes' },
+                  { id: 'eli10', label: 'ELI10' },
+                ].map((tf) => (
+                  <button
+                    key={tf.id}
+                    onClick={() => handleTransform(tf.id)}
+                    className="py-2 px-2.5 rounded-xl bg-[#161618] hover:bg-[#2A2A2C] text-[#EDEDED] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[10px] font-mono uppercase font-bold text-left transition-colors truncate"
+                  >
+                    / {tf.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 5. Ask This Note (Interactive Chat) */}
+            <div className="space-y-2 pt-2 border-t border-[#2A2A2C]">
+              <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#888888] flex items-center gap-1.5">
+                <Bot className="w-3.5 h-3.5 text-[#D1FF00]" />
+                Ask This Note
+              </span>
+
+              {noteChatHistory.length > 0 && (
+                <div className="space-y-2 max-h-44 overflow-y-auto p-2.5 rounded-2xl bg-[#161618] border border-[#2A2A2C]">
+                  {noteChatHistory.map((msg, i) => (
+                    <div
+                      key={i}
+                      className={`text-xs p-2.5 rounded-xl ${
+                        msg.sender === 'user'
+                          ? 'bg-[#2A2A2C] text-[#D1FF00] ml-4'
+                          : 'bg-[#0A0A0B] text-[#EDEDED] mr-2'
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                  ))}
+                  {isChatLoading && (
+                    <div className="text-[10px] text-[#888888] font-mono uppercase tracking-wider animate-pulse">
+                      Analyzing note context...
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <form onSubmit={handleSendNoteChat} className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={noteChatInput}
+                  onChange={(e) => setNoteChatInput(e.target.value)}
+                  placeholder="Ask a question about this note..."
+                  className="flex-1 px-3 py-2 rounded-xl bg-[#161618] border border-[#2A2A2C] text-xs text-[#EDEDED] placeholder-[#888888] focus:outline-none focus:border-[#D1FF00]/60"
+                />
+                <button
+                  type="submit"
+                  disabled={!noteChatInput.trim() || isChatLoading}
+                  className="p-2 rounded-xl bg-[#D1FF00] text-black font-bold disabled:opacity-40"
+                >
+                  <Send className="w-3.5 h-3.5 stroke-[2.5]" />
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Version History Modal */}
+      {showVersions && activeNote && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#161618] border border-[#2A2A2C] rounded-3xl w-full max-w-xl p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold uppercase tracking-tight text-[#EDEDED] flex items-center gap-2">
+                <History className="w-4 h-4 text-[#D1FF00]" />
+                Version History
+              </h3>
+              <button onClick={() => setShowVersions(false)} className="text-[#888888] hover:text-white">
+                ✕
+              </button>
+            </div>
+            <div className="space-y-2.5 max-h-96 overflow-y-auto">
+              {activeNote.versions && activeNote.versions.length > 0 ? (
+                activeNote.versions.map((ver) => (
+                  <div key={ver.id} className="p-3.5 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#EDEDED]">{ver.title}</span>
+                      <span className="text-[10px] font-mono text-[#888888]">
+                        {new Date(ver.savedAt).toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#888888] line-clamp-2">{ver.content}</p>
+                    <div className="pt-2 flex justify-end">
+                      <button
+                        onClick={() => {
+                          setContent(ver.content);
+                          setTitle(ver.title);
+                          setShowVersions(false);
+                        }}
+                        className="px-3 py-1 rounded-xl bg-[#D1FF00] text-black text-[10px] font-bold font-mono uppercase"
+                      >
+                        Restore Snapshot
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-xs text-[#888888] py-4 text-center">
+                  Current version is the only recorded snapshot. Changes autosave automatically.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

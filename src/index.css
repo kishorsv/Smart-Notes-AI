@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-canvas: #0A0A0B;
+    --bg-bento: #161618;
+    --bg-bento-sub: #1F1F22;
+    --border-bento: #2A2A2C;
+    --accent-lime: #D1FF00;
+    --text-primary: #EDEDED;
+    --text-muted: #888888;
+  }
+
+  body {
+    background-color: #0A0A0B;
+    color: #EDEDED;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * {
+    border-color: #2A2A2C;
+  }
+}
+
+/* Bento Grid Card Classes */
+.bento-card {
+  background-color: #161618;
+  border: 1px solid #2A2A2C;
+  border-radius: 1.5rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.bento-card:hover {
+  border-color: rgba(209, 255, 0, 0.35);
+}
+
+.bento-card-highlight {
+  background-color: #D1FF00;
+  color: #000000;
+  border-radius: 1.5rem;
+}
+
+.bento-pill {
+  border: 1px solid #2A2A2C;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.bento-pill-lime {
+  color: #D1FF00;
+  border-color: rgba(209, 255, 0, 0.4);
+  background-color: rgba(209, 255, 0, 0.08);
+}
+
+/* Custom modern scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A0A0B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A2A2C;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3A3A3D;
+}
+
+/* Typography Helpers */
+.font-display {
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+::selection {
+  background-color: rgba(209, 255, 0, 0.3);
+  color: #D1FF00;
+}

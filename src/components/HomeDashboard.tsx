@@ -1,0 +1,438 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Sparkles, 
+  Flame, 
+  BookOpen, 
+  CheckSquare, 
+  ArrowRight, 
+  Network, 
+  Bot, 
+  Sun, 
+  BrainCircuit, 
+  Layers, 
+  Cpu, 
+  Plus, 
+  Volume2, 
+  VolumeX,
+  Compass,
+  Lightbulb,
+  AlertCircle,
+  Clock,
+  ChevronRight,
+  Activity,
+  ArrowUpRight
+} from 'lucide-react';
+import { Note, SmartTask, DailyBrief, UserProfile, IdeaFusionItem, KnowledgeGapItem } from '../types';
+
+interface HomeDashboardProps {
+  user: UserProfile;
+  notes: Note[];
+  tasks: SmartTask[];
+  dailyBrief: DailyBrief;
+  ideaFusions: IdeaFusionItem[];
+  knowledgeGaps: KnowledgeGapItem[];
+  onNavigate: (view: string) => void;
+  onSelectNote: (noteId: string) => void;
+  onQuickCapture: (content: string) => void;
+  onToggleTask: (taskId: string) => void;
+  onPlayBriefAudio: () => void;
+  isPlayingAudio: boolean;
+}
+
+export const HomeDashboard: React.FC<HomeDashboardProps> = ({
+  user,
+  notes,
+  tasks,
+  dailyBrief,
+  ideaFusions,
+  knowledgeGaps,
+  onNavigate,
+  onSelectNote,
+  onQuickCapture,
+  onToggleTask,
+  onPlayBriefAudio,
+  isPlayingAudio,
+}) => {
+  const [quickInput, setQuickInput] = useState('');
+  const [isCapturing, setIsCapturing] = useState(false);
+  const [localTime, setLocalTime] = useState('');
+
+  useEffect(() => {
+    const updateTime = () => {
+      const d = new Date();
+      setLocalTime(d.toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleQuickSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickInput.trim()) return;
+    setIsCapturing(true);
+    onQuickCapture(quickInput.trim());
+    setQuickInput('');
+    setTimeout(() => setIsCapturing(false), 600);
+  };
+
+  const pendingTasks = tasks.filter((t) => !t.completed).slice(0, 4);
+  const recentNotes = [...notes].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()).slice(0, 4);
+
+  return (
+    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6 animate-in fade-in duration-300">
+      {/* Bento Top Header Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#2A2A2C]">
+        <div className="flex items-center gap-3">
+          <div className="w-2.5 h-2.5 rounded-full bg-[#D1FF00] animate-pulse" />
+          <span className="text-xs uppercase tracking-[0.25em] text-[#888888] font-mono font-semibold">
+            WORKSPACE // DASHBOARD MATRIX
+          </span>
+        </div>
+        <div className="flex items-center gap-6 text-xs text-[#888888] font-mono">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] uppercase tracking-widest text-[#888888]">UTC CLOCK</span>
+            <span className="text-sm font-bold text-[#EDEDED] font-mono">{localTime || '14:42:09'}</span>
+          </div>
+          <div className="hidden sm:flex items-center gap-2">
+            <span className="text-[10px] uppercase tracking-widest text-[#888888]">LATENCY</span>
+            <span className="text-xs font-bold text-[#D1FF00] font-mono">14ms</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Bento Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+        
+        {/* Bento Tile 1 (Span 8): Primary Hero Showcase Tile */}
+        <div className="md:col-span-8 bg-[#161618] border border-[#2A2A2C] hover:border-[#D1FF00]/40 rounded-3xl p-6 sm:p-9 flex flex-col justify-between relative overflow-hidden transition-all duration-300">
+          <div className="flex items-center justify-between mb-6">
+            <div className="inline-flex items-center gap-2 text-[#D1FF00] border border-[#D1FF00]/50 bg-[#D1FF00]/5 px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-widest">
+              <Sparkles className="w-3 h-3" />
+              <span>Personal Second Brain</span>
+            </div>
+            <span className="text-[10px] uppercase font-mono tracking-widest text-[#888888]">
+              ID: {user.name.toUpperCase().replace(/\s+/g, '_')}_01
+            </span>
+          </div>
+
+          <div className="space-y-3 mb-6">
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tighter uppercase text-[#EDEDED] leading-none">
+              SYNTHESIZE.<br />CONNECT. RECALL.
+            </h1>
+            <p className="text-[#888888] max-w-lg text-sm sm:text-base leading-relaxed">
+              Your neural knowledge base contains <span className="text-[#EDEDED] font-semibold">{notes.length} active notes</span> and <span className="text-[#D1FF00] font-semibold">{user.wordsCaptured.toLocaleString()} words</span> structured with autonomous cognitive linking.
+            </p>
+          </div>
+
+          {/* Quick Capture Form in Bento Card */}
+          <form onSubmit={handleQuickSubmit} className="pt-2">
+            <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] focus-within:border-[#D1FF00]/60 transition-all">
+              <input
+                type="text"
+                value={quickInput}
+                onChange={(e) => setQuickInput(e.target.value)}
+                placeholder="Instant memory capture or task ingestion..."
+                className="flex-1 px-4 py-2.5 bg-transparent text-xs sm:text-sm text-[#EDEDED] placeholder-[#888888] focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={isCapturing || !quickInput.trim()}
+                className="px-4 py-2 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] disabled:opacity-40 text-black text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-md shadow-[#D1FF00]/10"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <span>{isCapturing ? 'Saving...' : 'Capture'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* Bento Tile 2 (Span 4): Active Sprints & Recall Health */}
+        <div className="md:col-span-4 bg-[#161618] border border-[#2A2A2C] hover:border-[#D1FF00]/40 rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300">
+          <div className="flex justify-between items-start">
+            <div className="w-12 h-12 bg-[#2A2A2C] rounded-2xl flex items-center justify-center text-[#D1FF00] font-bold text-xl">
+              ✦
+            </div>
+            <div className="text-right">
+              <div className="text-4xl sm:text-5xl font-bold font-mono text-[#D1FF00]">
+                {user.streakDays}
+              </div>
+              <div className="text-[10px] text-[#888888] uppercase tracking-widest mt-1 font-mono">
+                Day Recall Streak
+              </div>
+            </div>
+          </div>
+
+          <div className="h-px bg-[#2A2A2C] w-full my-4" />
+
+          <div className="flex flex-col gap-2.5">
+            <div className="flex justify-between text-xs font-mono">
+              <span className="text-[#888888] uppercase tracking-wider text-[10px]">Knowledge Synchronization</span>
+              <span className="text-[#D1FF00] font-bold">{user.knowledgeActivityScore}%</span>
+            </div>
+            <div className="w-full bg-[#2A2A2C] h-1.5 rounded-full overflow-hidden">
+              <div 
+                className="bg-[#D1FF00] h-full rounded-full transition-all duration-1000"
+                style={{ width: `${user.knowledgeActivityScore}%` }}
+              />
+            </div>
+            <div className="flex justify-between items-center pt-2 text-[10px] font-mono text-[#888888] uppercase tracking-wider">
+              <span>Indexed: {user.wordsCaptured.toLocaleString()}w</span>
+              <span className="text-[#EDEDED] font-semibold">{user.topicsExplored} Topics</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Bento Tile 3 (Span 4): Accent High-Voltage Action Tile (Ask Second Brain) */}
+        <div 
+          onClick={() => onNavigate('ask-ai')}
+          className="md:col-span-4 bg-[#D1FF00] hover:bg-[#c4f000] text-black rounded-3xl p-6 sm:p-8 flex flex-col justify-between cursor-pointer group shadow-xl shadow-[#D1FF00]/10 transition-all duration-300"
+        >
+          <div className="space-y-1">
+            <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-black/60">
+              Autonomous Intelligence
+            </div>
+            <div className="font-bold text-xl sm:text-2xl leading-tight uppercase tracking-tight text-black">
+              Query Second Brain<br />With High-Thinking RAG
+            </div>
+          </div>
+
+          <div className="flex justify-between items-end pt-6">
+            <p className="text-xs font-medium text-black/75 max-w-[200px]">
+              Multi-turn synthesis grounded in your verified personal notes.
+            </p>
+            <div className="w-12 h-12 bg-black text-[#D1FF00] rounded-full flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg">
+              <ArrowUpRight className="w-6 h-6 stroke-[2.5]" />
+            </div>
+          </div>
+        </div>
+
+        {/* Bento Tile 4 (Span 4): System Health & Brain Status */}
+        <div className="md:col-span-4 bg-[#161618] border border-[#2A2A2C] rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-2.5">
+          <div className="text-[10px] text-[#888888] uppercase tracking-[0.2em] font-mono">
+            Cognitive Index Health
+          </div>
+          <div className="text-4xl sm:text-5xl font-mono font-bold text-[#D1FF00]">
+            99.8
+          </div>
+          <div className="inline-flex items-center gap-1.5 text-[10px] text-[#888888] font-mono uppercase tracking-widest">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D1FF00]" />
+            <span>Zero Hallucinations Grounded</span>
+          </div>
+        </div>
+
+        {/* Bento Tile 5 (Span 4): Daily Brief Audio & Flash Brief */}
+        <div className="md:col-span-4 bg-[#161618] border border-[#2A2A2C] rounded-3xl p-6 flex flex-col justify-between">
+          <div className="flex justify-between items-center">
+            <span className="text-[10px] uppercase tracking-widest text-[#888888] font-mono font-bold">
+              Daily Digest // {dailyBrief.date}
+            </span>
+            <button
+              onClick={onPlayBriefAudio}
+              className="px-3 py-1 rounded-full bg-[#2A2A2C] hover:bg-[#3A3A3D] text-[#D1FF00] text-[10px] font-mono uppercase tracking-wider font-bold flex items-center gap-1.5 transition-colors"
+            >
+              {isPlayingAudio ? (
+                <>
+                  <VolumeX className="w-3 h-3 text-rose-400" />
+                  <span>Mute</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-3 h-3 text-[#D1FF00]" />
+                  <span>Play Audio</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="py-3 space-y-1.5">
+            <div className="text-xs font-bold text-[#EDEDED] uppercase tracking-wide">
+              Key Focus Today
+            </div>
+            <p className="text-xs text-[#888888] line-clamp-2">
+              {dailyBrief.learnedYesterday[0] || 'Master spaced repetition and conceptual node linking.'}
+            </p>
+          </div>
+
+          <button
+            onClick={() => onNavigate('daily-brief')}
+            className="text-[11px] uppercase font-mono font-bold text-[#D1FF00] hover:underline flex items-center gap-1 mt-auto"
+          >
+            <span>Open Brief Protocol</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Bento Tile 6 (Span 8): Recent Knowledge Notes Partition */}
+        <div className="md:col-span-8 bg-[#161618] border border-[#2A2A2C] rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-5">
+          <div className="flex justify-between items-center">
+            <div>
+              <span className="text-[10px] uppercase tracking-widest text-[#888888] font-mono font-bold block mb-1">
+                Recent Synthesized Notes
+              </span>
+              <h3 className="text-lg font-bold text-[#EDEDED] uppercase tracking-tight">
+                Knowledge Partitions
+              </h3>
+            </div>
+            <button
+              onClick={() => onNavigate('notes')}
+              className="text-xs text-[#D1FF00] hover:underline font-mono uppercase tracking-wider flex items-center gap-1"
+            >
+              <span>Explore All ({notes.length})</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {recentNotes.map((note) => (
+              <div
+                key={note.id}
+                onClick={() => {
+                  onSelectNote(note.id);
+                  onNavigate('notes');
+                }}
+                className="p-4 rounded-2xl bg-[#0A0A0B] hover:bg-[#121214] border border-[#2A2A2C] hover:border-[#D1FF00]/40 transition-all cursor-pointer group flex flex-col justify-between space-y-2.5"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase tracking-wider bg-[#2A2A2C] text-[#EDEDED] font-bold">
+                      {note.category}
+                    </span>
+                    <span className="text-[10px] text-[#888888] font-mono">
+                      {note.analysis?.readingTimeMinutes || 2}m read
+                    </span>
+                  </div>
+                  <h4 className="text-xs sm:text-sm font-bold text-[#EDEDED] group-hover:text-[#D1FF00] transition-colors line-clamp-1">
+                    {note.title}
+                  </h4>
+                  <p className="text-xs text-[#888888] line-clamp-2 mt-1">
+                    {note.analysis?.executiveSummary || note.content.replace(/^#.*\n/, '').slice(0, 90)}
+                  </p>
+                </div>
+
+                {note.analysis?.smartTags && (
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {note.analysis.smartTags.slice(0, 3).map((tag, idx) => (
+                      <span key={idx} className="text-[9px] font-mono text-[#888888] uppercase">
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bento Tile 7 (Span 4): Extracted Action Items / Smart Tasks */}
+        <div className="md:col-span-4 bg-[#161618] border border-[#2A2A2C] rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] uppercase tracking-widest text-[#888888] font-mono font-bold">
+              Action Items
+            </span>
+            <span className="text-[10px] font-mono text-[#D1FF00] px-2 py-0.5 bg-[#2A2A2C] rounded-lg font-bold">
+              {pendingTasks.length} PENDING
+            </span>
+          </div>
+
+          <div className="space-y-2 flex-1">
+            {pendingTasks.map((task) => (
+              <div
+                key={task.id}
+                className="flex items-start gap-2.5 p-3 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] text-left group"
+              >
+                <input
+                  type="checkbox"
+                  checked={task.completed}
+                  onChange={() => onToggleTask(task.id)}
+                  className="mt-0.5 h-3.5 w-3.5 rounded border-[#2A2A2C] text-[#D1FF00] focus:ring-0 cursor-pointer accent-[#D1FF00]"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className={`text-xs ${task.completed ? 'line-through text-[#888888]' : 'text-[#EDEDED]'}`}>
+                    {task.title}
+                  </p>
+                  {task.deadline && (
+                    <span className="text-[10px] text-[#D1FF00] font-mono uppercase tracking-wider block mt-0.5">
+                      Due: {task.deadline}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            onClick={() => onNavigate('tasks')}
+            className="w-full py-2.5 rounded-xl bg-[#2A2A2C] hover:bg-[#333336] text-[#EDEDED] hover:text-[#D1FF00] text-xs font-mono font-bold uppercase tracking-wider text-center transition-colors"
+          >
+            Open Task Matrix →
+          </button>
+        </div>
+
+        {/* Bento Tile 8 (Span 6): Idea Fusion Lab Preview */}
+        {ideaFusions[0] && (
+          <div className="md:col-span-6 bg-[#161618] border border-[#2A2A2C] hover:border-[#D1FF00]/40 rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-3 transition-all duration-300">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#D1FF00] flex items-center gap-1.5">
+                <Lightbulb className="w-3.5 h-3.5" />
+                Idea Fusion Detected
+              </span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#2A2A2C] text-[#888888] font-mono uppercase font-bold">
+                AI Cross-Link
+              </span>
+            </div>
+
+            <div>
+              <h3 className="text-base font-bold text-[#EDEDED] uppercase tracking-tight">
+                {ideaFusions[0].title}
+              </h3>
+              <p className="text-xs text-[#888888] line-clamp-2 mt-1 leading-relaxed">
+                {ideaFusions[0].synopsis}
+              </p>
+            </div>
+
+            <button
+              onClick={() => onNavigate('fusion-gaps')}
+              className="text-xs font-mono font-bold uppercase tracking-wider text-[#D1FF00] hover:underline flex items-center gap-1 pt-1"
+            >
+              <span>Explore Fusion Incubator</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* Bento Tile 9 (Span 6): Knowledge Graph Constellation Preview */}
+        <div 
+          onClick={() => onNavigate('graph')}
+          className="md:col-span-6 bg-[#161618] border border-[#2A2A2C] hover:border-[#D1FF00]/40 rounded-3xl p-6 sm:p-8 flex flex-col justify-between cursor-pointer group transition-all duration-300"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Network className="w-4 h-4 text-[#D1FF00]" />
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#EDEDED]">
+                Neural Knowledge Graph
+              </span>
+            </div>
+            <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#D1FF00]/10 border border-[#D1FF00]/30 text-[#D1FF00] font-mono uppercase font-bold">
+              3D Physics
+            </span>
+          </div>
+
+          <div className="my-2 h-16 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] flex items-center justify-center gap-4 relative overflow-hidden">
+            <div className="w-4 h-4 rounded-full bg-[#D1FF00] flex items-center justify-center text-black text-[8px] font-bold">✦</div>
+            <div className="w-8 h-[1px] bg-[#D1FF00]/40" />
+            <div className="w-6 h-6 rounded-full bg-[#2A2A2C] border border-[#D1FF00] flex items-center justify-center text-[#D1FF00] text-[9px] font-bold font-mono">AI</div>
+            <div className="w-8 h-[1px] bg-[#2A2A2C]" />
+            <div className="w-4 h-4 rounded-full bg-[#2A2A2C] flex items-center justify-center text-[#888888] text-[8px]">RAG</div>
+          </div>
+
+          <div className="flex justify-between items-center text-xs font-mono text-[#888888]">
+            <span>Visual Star Constellation</span>
+            <span className="text-[#D1FF00] font-bold uppercase group-hover:underline">Launch View →</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+};
