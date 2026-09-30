@@ -7,7 +7,9 @@ import {
   INITIAL_IDEA_FUSIONS, 
   INITIAL_KNOWLEDGE_GAPS 
 } from './data/mockData';
-import { Note, SmartTask, DailyBrief, UserProfile, NoteCategory } from './types';
+import { Note, SmartTask, DailyBrief, UserProfile, NoteCategory, NoteTemplate } from './types';
+import { TemplatesModal } from './components/TemplatesModal';
+import { processTemplatePlaceholders } from './data/templatesData';
 
 // Components
 import { Navbar } from './components/Navbar';
@@ -58,6 +60,7 @@ export function App() {
 
   // 3. Modals & Audio State
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isTemplatesModalOpen, setIsTemplatesModalOpen] = useState(false);
   const [focusModeNote, setFocusModeNote] = useState<Note | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLandingOpen, setIsLandingOpen] = useState(false);
@@ -112,6 +115,48 @@ export function App() {
         smartTags: ['draft'],
       }
     };
+    setNotes((prev) => [newNote, ...prev]);
+    setSelectedNoteId(newNote.id);
+    setCurrentView('notes');
+  };
+
+  const handleSelectTemplate = (template: NoteTemplate, mode: 'create-new' | 'apply-current' = 'create-new') => {
+    const processed = processTemplatePlaceholders(template.content, template.defaultTitle);
+
+    if (mode === 'apply-current' && selectedNoteId) {
+      const active = notes.find((n) => n.id === selectedNoteId);
+      if (active) {
+        handleSaveNote({
+          id: active.id,
+          title: active.title.startsWith('Untitled') || !active.title ? processed.title : active.title,
+          content: processed.content,
+          category: template.category,
+          tags: Array.from(new Set([...(active.tags || []), ...template.tags])),
+        });
+        setCurrentView('notes');
+        return;
+      }
+    }
+
+    const newNote: Note = {
+      id: 'note-' + Date.now(),
+      title: processed.title,
+      content: processed.content,
+      category: template.category,
+      tags: template.tags,
+      isFavorite: false,
+      isPinned: false,
+      isArchived: false,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      analysis: {
+        executiveSummary: `Structured from ${template.name} blueprint ready for knowledge synthesis.`,
+        keyInsights: [template.description],
+        readingTimeMinutes: Math.max(1, Math.ceil(processed.content.split(/\s+/).filter(Boolean).length / 200)),
+        smartTags: template.tags,
+      }
+    };
+
     setNotes((prev) => [newNote, ...prev]);
     setSelectedNoteId(newNote.id);
     setCurrentView('notes');
@@ -244,6 +289,7 @@ export function App() {
         onNavigate={(v) => setCurrentView(v)}
         onOpenCommand={() => setIsCommandPaletteOpen(true)}
         onNewNote={handleCreateNewNote}
+        onOpenTemplates={() => setIsTemplatesModalOpen(true)}
         onOpenVoiceStudio={() => setCurrentView('voice-studio')}
         onOpenFocusMode={() => {
           const target = notes.find((n) => n.id === selectedNoteId) || notes[0];
@@ -277,6 +323,7 @@ export function App() {
           }}
           isOpen={isMobileSidebarOpen}
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
+          onOpenTemplates={() => setIsTemplatesModalOpen(true)}
         />
 
         {/* Dynamic View Canvas */}
@@ -298,6 +345,8 @@ export function App() {
               onToggleTask={handleToggleTask}
               onPlayBriefAudio={handlePlayDailyBriefAudio}
               isPlayingAudio={isPlayingAudio}
+              onOpenTemplates={() => setIsTemplatesModalOpen(true)}
+              onSelectTemplate={handleSelectTemplate}
             />
           )}
 
@@ -309,6 +358,8 @@ export function App() {
               onSaveNote={handleSaveNote}
               onDeleteNote={handleDeleteNote}
               onNewNote={handleCreateNewNote}
+              onOpenTemplates={() => setIsTemplatesModalOpen(true)}
+              onSelectTemplate={handleSelectTemplate}
               onAddTask={handleAddTask}
               onOpenFocusMode={(note) => setFocusModeNote(note)}
               selectedCategory={selectedCategory}
@@ -438,11 +489,20 @@ export function App() {
           setCurrentView('notes');
         }}
         onNewNote={handleCreateNewNote}
+        onOpenTemplates={() => setIsTemplatesModalOpen(true)}
+        onSelectTemplate={handleSelectTemplate}
         onNavigate={(v) => setCurrentView(v)}
         onAskAIQuery={(q) => {
           setAskAIQuery(q);
           setCurrentView('ask-ai');
         }}
+      />
+
+      <TemplatesModal
+        isOpen={isTemplatesModalOpen}
+        onClose={() => setIsTemplatesModalOpen(false)}
+        onSelectTemplate={handleSelectTemplate}
+        hasActiveNote={Boolean(selectedNoteId)}
       />
 
       {focusModeNote && (

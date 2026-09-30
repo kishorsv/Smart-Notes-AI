@@ -20,9 +20,13 @@ import {
   Clock,
   ChevronRight,
   Activity,
-  ArrowUpRight
+  ArrowUpRight,
+  LayoutTemplate,
+  Calendar,
+  Briefcase
 } from 'lucide-react';
-import { Note, SmartTask, DailyBrief, UserProfile, IdeaFusionItem, KnowledgeGapItem } from '../types';
+import { Note, SmartTask, DailyBrief, UserProfile, IdeaFusionItem, KnowledgeGapItem, NoteTemplate } from '../types';
+import { PREDEFINED_TEMPLATES } from '../data/templatesData';
 
 interface HomeDashboardProps {
   user: UserProfile;
@@ -37,6 +41,8 @@ interface HomeDashboardProps {
   onToggleTask: (taskId: string) => void;
   onPlayBriefAudio: () => void;
   isPlayingAudio: boolean;
+  onOpenTemplates?: () => void;
+  onSelectTemplate?: (template: NoteTemplate, mode: 'create-new' | 'apply-current') => void;
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
@@ -52,6 +58,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onToggleTask,
   onPlayBriefAudio,
   isPlayingAudio,
+  onOpenTemplates,
+  onSelectTemplate,
 }) => {
   const [quickInput, setQuickInput] = useState('');
   const [isCapturing, setIsCapturing] = useState(false);
@@ -145,6 +153,56 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </button>
             </div>
           </form>
+
+          {/* Quick Template Launcher Bar */}
+          <div className="pt-4 border-t border-[#2A2A2C]/60 flex flex-wrap items-center gap-2 mt-4">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#888888] flex items-center gap-1.5 mr-1">
+              <LayoutTemplate className="w-3.5 h-3.5 text-[#D1FF00]" />
+              <span>Templates:</span>
+            </span>
+
+            <button
+              onClick={() => {
+                const tpl = PREDEFINED_TEMPLATES.find((t) => t.id === 'daily-meeting');
+                if (tpl && onSelectTemplate) onSelectTemplate(tpl, 'create-new');
+              }}
+              className="px-2.5 py-1 rounded-xl bg-[#0A0A0B] hover:bg-[#1A1A1D] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#EDEDED] hover:text-[#D1FF00] text-[10px] font-mono uppercase tracking-wider flex items-center gap-1.5 transition-all"
+            >
+              <Calendar className="w-3 h-3 text-[#D1FF00]" />
+              <span>Daily Meeting</span>
+            </button>
+
+            <button
+              onClick={() => {
+                const tpl = PREDEFINED_TEMPLATES.find((t) => t.id === 'project-plan');
+                if (tpl && onSelectTemplate) onSelectTemplate(tpl, 'create-new');
+              }}
+              className="px-2.5 py-1 rounded-xl bg-[#0A0A0B] hover:bg-[#1A1A1D] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#EDEDED] hover:text-[#D1FF00] text-[10px] font-mono uppercase tracking-wider flex items-center gap-1.5 transition-all"
+            >
+              <Briefcase className="w-3 h-3 text-[#D1FF00]" />
+              <span>Project Plan</span>
+            </button>
+
+            <button
+              onClick={() => {
+                const tpl = PREDEFINED_TEMPLATES.find((t) => t.id === 'book-review');
+                if (tpl && onSelectTemplate) onSelectTemplate(tpl, 'create-new');
+              }}
+              className="px-2.5 py-1 rounded-xl bg-[#0A0A0B] hover:bg-[#1A1A1D] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#EDEDED] hover:text-[#D1FF00] text-[10px] font-mono uppercase tracking-wider flex items-center gap-1.5 transition-all"
+            >
+              <BookOpen className="w-3 h-3 text-[#D1FF00]" />
+              <span>Book Review</span>
+            </button>
+
+            {onOpenTemplates && (
+              <button
+                onClick={onOpenTemplates}
+                className="px-2.5 py-1 rounded-xl bg-[#D1FF00]/10 hover:bg-[#D1FF00]/20 border border-[#D1FF00]/30 text-[#D1FF00] text-[10px] font-mono uppercase tracking-wider font-bold transition-all sm:ml-auto"
+              >
+                + Browse All ({PREDEFINED_TEMPLATES.length})
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Bento Tile 2 (Span 4): Active Sprints & Recall Health */}

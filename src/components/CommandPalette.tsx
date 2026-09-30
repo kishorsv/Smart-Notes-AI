@@ -13,9 +13,14 @@ import {
   ArrowRight,
   Maximize2,
   X,
-  Command
+  Command,
+  LayoutTemplate,
+  Calendar,
+  Briefcase,
+  BookOpen
 } from 'lucide-react';
-import { Note } from '../types';
+import { Note, NoteTemplate } from '../types';
+import { PREDEFINED_TEMPLATES } from '../data/templatesData';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -23,6 +28,8 @@ interface CommandPaletteProps {
   notes: Note[];
   onSelectNote: (noteId: string) => void;
   onNewNote: () => void;
+  onOpenTemplates?: () => void;
+  onSelectTemplate?: (template: NoteTemplate, mode: 'create-new' | 'apply-current') => void;
   onNavigate: (view: string) => void;
   onAskAIQuery: (query: string) => void;
 }
@@ -33,6 +40,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   notes,
   onSelectNote,
   onNewNote,
+  onOpenTemplates,
+  onSelectTemplate,
   onNavigate,
   onAskAIQuery,
 }) => {
@@ -64,11 +73,54 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const actions = [
     {
       id: 'new-note',
-      label: 'Create new note',
+      label: 'Create blank note',
       icon: Plus,
       category: 'Actions',
       run: () => {
         onNewNote();
+        onClose();
+      }
+    },
+    {
+      id: 'browse-templates',
+      label: 'Browse note templates catalog...',
+      icon: LayoutTemplate,
+      category: 'Templates',
+      run: () => {
+        if (onOpenTemplates) onOpenTemplates();
+        onClose();
+      }
+    },
+    {
+      id: 'template-daily-meeting',
+      label: 'New Note: Daily Meeting & Standup',
+      icon: Calendar,
+      category: 'Templates',
+      run: () => {
+        const tpl = PREDEFINED_TEMPLATES.find((t) => t.id === 'daily-meeting');
+        if (tpl && onSelectTemplate) onSelectTemplate(tpl, 'create-new');
+        onClose();
+      }
+    },
+    {
+      id: 'template-project-plan',
+      label: 'New Note: Project Plan & Roadmap',
+      icon: Briefcase,
+      category: 'Templates',
+      run: () => {
+        const tpl = PREDEFINED_TEMPLATES.find((t) => t.id === 'project-plan');
+        if (tpl && onSelectTemplate) onSelectTemplate(tpl, 'create-new');
+        onClose();
+      }
+    },
+    {
+      id: 'template-book-review',
+      label: 'New Note: Book Review & Synthesis',
+      icon: BookOpen,
+      category: 'Templates',
+      run: () => {
+        const tpl = PREDEFINED_TEMPLATES.find((t) => t.id === 'book-review');
+        if (tpl && onSelectTemplate) onSelectTemplate(tpl, 'create-new');
         onClose();
       }
     },

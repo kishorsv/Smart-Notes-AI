@@ -202,3 +202,15 @@ export interface AskAnswer {
   thinkingProcess?: string;
   timestamp: string;
 }
+
+export interface NoteTemplate {
+  id: string;
+  name: string;
+  description: string;
+  category: NoteCategory;
+  tags: string[];
+  icon: string;
+  content: string;
+  defaultTitle: string;
+  isCustom?: boolean;
+}

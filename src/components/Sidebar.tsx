@@ -17,7 +17,8 @@ import {
   Flame,
   Zap,
   Layers,
-  FolderOpen
+  FolderOpen,
+  LayoutTemplate
 } from 'lucide-react';
 import { NoteCategory } from '../types';
 
@@ -36,6 +37,7 @@ interface SidebarProps {
   onSelectTag: (tag: string | null) => void;
   isOpen: boolean;
   onCloseMobile?: () => void;
+  onOpenTemplates?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -53,6 +55,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTag,
   isOpen,
   onCloseMobile,
+  onOpenTemplates,
 }) => {
   const navItems = [
     { id: 'home', label: 'Dashboard', icon: Home },
@@ -122,6 +125,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
               );
             })}
           </nav>
+
+          {/* Quick Note Templates Button */}
+          {onOpenTemplates && (
+            <div className="pt-2">
+              <button
+                onClick={() => {
+                  onOpenTemplates();
+                  if (onCloseMobile) onCloseMobile();
+                }}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#161618] hover:bg-[#1E1E22] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-xs font-semibold text-[#EDEDED] transition-all group"
+              >
+                <div className="flex items-center gap-2.5">
+                  <LayoutTemplate className="w-4 h-4 text-[#D1FF00] group-hover:scale-110 transition-transform" />
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#EDEDED]">Note Templates</span>
+                </div>
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#2A2A2C] text-[#D1FF00] font-bold">
+                  CATALOG
+                </span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Categories / Partitions */}

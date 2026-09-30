@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   Sparkles, 
   Search, 
@@ -10,7 +10,10 @@ import {
   Sliders,
   BrainCircuit,
   Command,
-  Activity
+  Activity,
+  LayoutTemplate,
+  ChevronDown,
+  FileText
 } from 'lucide-react';
 import { UserProfile } from '../types';
 
@@ -20,6 +23,7 @@ interface NavbarProps {
   onNavigate: (view: string) => void;
   onOpenCommand: () => void;
   onNewNote: () => void;
+  onOpenTemplates: () => void;
   onOpenVoiceStudio: () => void;
   onOpenFocusMode: () => void;
   onOpenSettings: () => void;
@@ -32,11 +36,24 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   onOpenCommand,
   onNewNote,
+  onOpenTemplates,
   onOpenVoiceStudio,
   onOpenFocusMode,
   onOpenSettings,
   onToggleLanding,
 }) => {
+  const [isNewMenuOpen, setIsNewMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsNewMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
   return (
     <header className="h-16 border-b border-[#2A2A2C] bg-[#0A0A0B]/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-8 flex items-center justify-between">
       {/* Left Brand & View Title */}
@@ -131,14 +148,67 @@ export const Navbar: React.FC<NavbarProps> = ({
           <Maximize2 className="w-4 h-4 text-[#EDEDED] hover:text-[#D1FF00]" />
         </button>
 
-        {/* Quick New Note (Bento Accent CTA Button) */}
+        {/* Templates Catalog Button */}
         <button
-          onClick={onNewNote}
-          className="px-4 py-2 rounded-2xl bg-[#D1FF00] hover:bg-[#bce600] text-black font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-[#D1FF00]/15 transition-all hover:scale-[1.02] active:scale-[0.98]"
+          onClick={onOpenTemplates}
+          className="p-2 sm:px-3 sm:py-2 rounded-2xl bg-[#161618] hover:bg-[#1F1F22] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[#EDEDED] text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all group"
+          title="Browse Note Templates (Daily Meeting, Project Plan, Book Review, etc.)"
         >
-          <Plus className="w-3.5 h-3.5 stroke-[3]" />
-          <span>New Note</span>
+          <LayoutTemplate className="w-4 h-4 text-[#D1FF00] group-hover:rotate-6 transition-transform" />
+          <span className="hidden sm:inline">Templates</span>
         </button>
+
+        {/* Quick New Note (Bento Accent CTA Button with Dropdown) */}
+        <div className="relative" ref={dropdownRef}>
+          <div className="flex items-center rounded-2xl bg-[#D1FF00] shadow-lg shadow-[#D1FF00]/15 overflow-hidden">
+            <button
+              onClick={onNewNote}
+              className="px-3.5 sm:px-4 py-2 hover:bg-[#bce600] text-black font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+              title="Create Blank Note"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[3]" />
+              <span>New Note</span>
+            </button>
+            <button
+              onClick={() => setIsNewMenuOpen((prev) => !prev)}
+              className="px-1.5 py-2 hover:bg-[#bce600] text-black border-l border-black/10 transition-colors"
+              title="More options (Templates, etc.)"
+            >
+              <ChevronDown className="w-3.5 h-3.5 stroke-[2.5]" />
+            </button>
+          </div>
+
+          {isNewMenuOpen && (
+            <div className="absolute right-0 mt-2 w-56 bg-[#161618] border border-[#2A2A2C] rounded-2xl shadow-2xl p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <button
+                onClick={() => {
+                  onNewNote();
+                  setIsNewMenuOpen(false);
+                }}
+                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#EDEDED] hover:bg-[#2A2A2C] flex items-center gap-2.5 transition-colors"
+              >
+                <FileText className="w-4 h-4 text-[#888888]" />
+                <div>
+                  <div className="font-bold">Blank Note</div>
+                  <div className="text-[10px] text-[#888888]">Start from an empty canvas</div>
+                </div>
+              </button>
+              <button
+                onClick={() => {
+                  onOpenTemplates();
+                  setIsNewMenuOpen(false);
+                }}
+                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#EDEDED] hover:bg-[#2A2A2C] flex items-center gap-2.5 transition-colors"
+              >
+                <LayoutTemplate className="w-4 h-4 text-[#D1FF00]" />
+                <div>
+                  <div className="font-bold text-[#D1FF00]">From Template...</div>
+                  <div className="text-[10px] text-[#888888]">Meeting, Plan, Review & more</div>
+                </div>
+              </button>
+            </div>
+          )}
+        </div>
 
         {/* User Avatar & Settings */}
         <button
