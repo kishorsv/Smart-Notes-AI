@@ -32,7 +32,9 @@ import {
   Eye,
   Edit3,
   LayoutTemplate,
-  Briefcase
+  Briefcase,
+  PenTool,
+  Target
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Note, NoteCategory, SmartTask, NoteTemplate } from '../types';
@@ -94,6 +96,23 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
 
   // Download as Markdown state
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+
+  // Writing goal target (0 = no goal, 250, 500, 750, 1000, 1500 words)
+  const [writingGoal, setWritingGoal] = useState<number>(0);
+  const GOAL_OPTIONS = [0, 250, 500, 750, 1000, 1500];
+  const cycleWritingGoal = () => {
+    setWritingGoal((prev) => {
+      const currentIndex = GOAL_OPTIONS.indexOf(prev);
+      const nextIndex = (currentIndex + 1) % GOAL_OPTIONS.length;
+      return GOAL_OPTIONS[nextIndex];
+    });
+  };
+
+  // Live word and character stats for current active note
+  const wordCount = content.trim() ? content.trim().split(/\s+/).filter(Boolean).length : 0;
+  const charCount = content.length;
+  const paragraphCount = content.trim() ? content.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length : 0;
+  const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
 
   // Speech to text state
   const [isListening, setIsListening] = useState(false);
@@ -540,8 +559,8 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                       >
                         <Download className="w-3 h-3" />
                       </button>
-                      <span className="text-[10px] text-[#888888] font-mono">
-                        {note.analysis?.readingTimeMinutes || 2}m
+                      <span className="text-[10px] text-[#888888] font-mono" title={`${isSelected ? wordCount : (note.content.trim() ? note.content.trim().split(/\s+/).filter(Boolean).length : 0)} words`}>
+                        {isSelected ? `${wordCount}w` : `${note.content.trim() ? note.content.trim().split(/\s+/).filter(Boolean).length : 0}w`}
                       </span>
                     </div>
                   </div>
@@ -604,6 +623,16 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                     </>
                   )}
                 </span>
+
+                {/* Live Word Count Badge */}
+                <div 
+                  className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0A0A0B] border border-[#2A2A2C] text-xs font-mono select-none"
+                  title={`Live count: ${wordCount.toLocaleString()} words, ${charCount.toLocaleString()} characters, ~${readingTimeMinutes} min read`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D1FF00] animate-pulse" />
+                  <span className="font-bold text-[#EDEDED]">{wordCount.toLocaleString()}</span>
+                  <span className="text-[10px] text-[#888888] uppercase">words</span>
+                </div>
               </div>
 
               {/* Toolbar Actions */}
@@ -752,6 +781,64 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   className="bg-transparent text-[#888888] text-xs font-mono px-2 py-0.5 focus:outline-none placeholder-[#888888] w-24"
                 />
               </div>
+
+              {/* Live Writing Progress & Statistics Tracker */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#2A2A2C]/60 text-xs font-mono">
+                <div className="flex items-center gap-3">
+                  {/* Live Word Counter */}
+                  <div className="flex items-center gap-1.5 text-xs text-[#EDEDED]">
+                    <PenTool className="w-3.5 h-3.5 text-[#D1FF00]" />
+                    <span className="font-bold text-sm text-[#D1FF00]">{wordCount.toLocaleString()}</span>
+                    <span className="text-[10px] text-[#888888] uppercase font-semibold">words</span>
+                  </div>
+
+                  <span className="text-[#2A2A2C]">/</span>
+
+                  {/* Characters */}
+                  <div className="text-[11px] text-[#888888]">
+                    <span>{charCount.toLocaleString()} chars</span>
+                  </div>
+
+                  <span className="text-[#2A2A2C]">/</span>
+
+                  {/* Reading Time */}
+                  <div className="flex items-center gap-1 text-[11px] text-[#888888]">
+                    <Clock className="w-3 h-3 text-[#888888]" />
+                    <span>~{readingTimeMinutes}m read</span>
+                  </div>
+                </div>
+
+                {/* Writing Progress Goal Tracker */}
+                <div className="flex items-center gap-2">
+                  {writingGoal > 0 ? (
+                    <div className="flex items-center gap-2 bg-[#161618] border border-[#2A2A2C] px-2.5 py-1 rounded-xl">
+                      <Target className="w-3 h-3 text-[#D1FF00]" />
+                      <div className="w-20 sm:w-28 h-1.5 bg-[#2A2A2C] rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-[#D1FF00] transition-all duration-300"
+                          style={{ width: `${Math.min(100, Math.round((wordCount / writingGoal) * 100))}%` }}
+                        />
+                      </div>
+                      <span className="text-[10px] font-bold text-[#EDEDED]">
+                        {Math.round((wordCount / writingGoal) * 100)}%
+                      </span>
+                      <span className="text-[10px] text-[#888888]">
+                        ({wordCount}/{writingGoal})
+                      </span>
+                    </div>
+                  ) : null}
+
+                  {/* Goal Selector Toggle */}
+                  <button
+                    onClick={cycleWritingGoal}
+                    className="px-2.5 py-1 rounded-xl bg-[#161618] hover:bg-[#202024] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#888888] hover:text-[#D1FF00] text-[10px] uppercase font-bold flex items-center gap-1 transition-all"
+                    title="Set writing goal (250, 500, 750, 1000, 1500 words)"
+                  >
+                    <Target className="w-3 h-3 text-[#D1FF00]" />
+                    <span>{writingGoal > 0 ? `Goal: ${writingGoal}w` : 'Set Goal'}</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Quick-Start Template Banner if note is fresh / placeholder */}
@@ -856,9 +943,19 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
             {/* Bottom Status Bar */}
             <div className="h-9 border-t border-[#2A2A2C] px-8 flex items-center justify-between text-[10px] font-mono text-[#888888] uppercase tracking-wider bg-[#0A0A0B]">
               <div className="flex items-center gap-4">
-                <span>{content.split(/\s+/).filter(Boolean).length} words</span>
-                <span>{content.length} characters</span>
-                <span>~{Math.max(1, Math.ceil(content.split(/\s+/).filter(Boolean).length / 200))} min read</span>
+                <span className="flex items-center gap-1.5 text-[#EDEDED] font-bold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D1FF00] animate-pulse" />
+                  <span className="text-[#D1FF00]">{wordCount.toLocaleString()}</span> words
+                </span>
+                <span>{charCount.toLocaleString()} characters</span>
+                <span>{paragraphCount} paragraphs</span>
+                <span>~{readingTimeMinutes} min read</span>
+                {writingGoal > 0 && (
+                  <span className="hidden md:inline-flex items-center gap-1 text-[#D1FF00]">
+                    <Target className="w-3 h-3" />
+                    <span>Goal: {wordCount}/{writingGoal} words ({Math.min(100, Math.round((wordCount / writingGoal) * 100))}%)</span>
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 <button
