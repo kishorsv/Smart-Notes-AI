@@ -92,9 +92,104 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
   // Version History Modal state
   const [showVersions, setShowVersions] = useState(false);
 
+  // Download as Markdown state
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
+
   // Speech to text state
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
+
+  // Download note as .md file
+  const handleDownloadMarkdown = (targetNote?: Note) => {
+    const noteToExport = targetNote || activeNote;
+    if (!noteToExport) return;
+
+    // Use current active state if exporting active note, otherwise noteToExport attributes
+    const exportTitle = (noteToExport.id === activeNote?.id ? title : noteToExport.title) || 'Untitled Note';
+    const exportContent = (noteToExport.id === activeNote?.id ? content : noteToExport.content) || '';
+    const exportCategory = (noteToExport.id === activeNote?.id ? category : noteToExport.category) || 'General';
+    const exportTags = (noteToExport.id === activeNote?.id ? tags : noteToExport.tags) || [];
+
+    // Construct standard Markdown with YAML Frontmatter
+    const frontmatterLines = [
+      '---',
+      `title: ${JSON.stringify(exportTitle)}`,
+      `category: ${exportCategory}`,
+      ...(exportTags.length > 0 ? [`tags: [${exportTags.map((t) => JSON.stringify(t)).join(', ')}]`] : []),
+      `date: ${JSON.stringify(noteToExport.createdAt || new Date().toISOString())}`,
+      `updated: ${JSON.stringify(noteToExport.updatedAt || new Date().toISOString())}`,
+      '---',
+      ''
+    ];
+
+    const trimmedContent = exportContent.trim();
+    const hasH1 = trimmedContent.startsWith('# ');
+    const titleBlock = (!hasH1 && exportTitle.trim()) ? [`# ${exportTitle.trim()}`, ''] : [];
+
+    // Check for AI analysis synthesis
+    const intelligenceLines: string[] = [];
+    if (noteToExport.analysis) {
+      const { executiveSummary, keyInsights, actionItems, readingTimeMinutes } = noteToExport.analysis;
+      if (executiveSummary || (keyInsights && keyInsights.length > 0) || (actionItems && actionItems.length > 0)) {
+        intelligenceLines.push('');
+        intelligenceLines.push('---');
+        intelligenceLines.push('## Note Intelligence & Synthesis');
+        if (readingTimeMinutes) {
+          intelligenceLines.push(`*Estimated reading time: ${readingTimeMinutes} min*`);
+        }
+        if (executiveSummary) {
+          intelligenceLines.push('');
+          intelligenceLines.push(`> **Executive Summary:** ${executiveSummary}`);
+        }
+        if (keyInsights && keyInsights.length > 0) {
+          intelligenceLines.push('');
+          intelligenceLines.push('### Key Insights');
+          keyInsights.forEach((insight) => {
+            intelligenceLines.push(`- ${insight}`);
+          });
+        }
+        if (actionItems && actionItems.length > 0) {
+          intelligenceLines.push('');
+          intelligenceLines.push('### Action Items');
+          actionItems.forEach((item) => {
+            intelligenceLines.push(`- [ ] ${item}`);
+          });
+        }
+      }
+    }
+
+    const fullMarkdown = [
+      ...frontmatterLines,
+      ...titleBlock,
+      exportContent,
+      ...intelligenceLines
+    ].join('\n');
+
+    // Create blob and trigger download
+    const blob = new Blob([fullMarkdown], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    // Sanitized slug for filename
+    const safeBaseName = exportTitle
+      .toLowerCase()
+      .replace(/[^a-z0-9_\-\s]/gi, '')
+      .trim()
+      .replace(/\s+/g, '-')
+      .slice(0, 60);
+
+    link.href = url;
+    link.download = `${safeBaseName || 'note'}.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    setDownloadSuccess(true);
+    setTimeout(() => {
+      setDownloadSuccess(false);
+    }, 2500);
+  };
 
   // Quick apply template to active note
   const handleApplyQuickTemplate = (templateId: string) => {
@@ -435,6 +530,16 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                     <div className="flex items-center gap-1">
                       {note.isPinned && <Pin className="w-3 h-3 text-[#D1FF00] fill-[#D1FF00]" />}
                       {note.isFavorite && <Star className="w-3 h-3 text-[#D1FF00] fill-[#D1FF00]" />}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownloadMarkdown(note);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 hover:text-[#D1FF00] p-1 rounded text-[#888888] transition-all hover:bg-[#2A2A2C]"
+                        title="Download note as Markdown (.md)"
+                      >
+                        <Download className="w-3 h-3" />
+                      </button>
                       <span className="text-[10px] text-[#888888] font-mono">
                         {note.analysis?.readingTimeMinutes || 2}m
                       </span>
@@ -560,6 +665,27 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                     <Eye className="w-3.5 h-3.5" />
                   </button>
                 </div>
+
+                {/* Download as Markdown */}
+                <button
+                  onClick={() => handleDownloadMarkdown()}
+                  disabled={!activeNote}
+                  className={`px-2.5 py-1.5 rounded-xl border flex items-center gap-1.5 transition-all ${
+                    downloadSuccess
+                      ? 'bg-[#D1FF00]/20 text-[#D1FF00] border-[#D1FF00] shadow-[0_0_12px_rgba(209,255,0,0.25)]'
+                      : 'bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#D1FF00] border-[#2A2A2C] hover:border-[#D1FF00]/40'
+                  }`}
+                  title="Download note as Markdown (.md)"
+                >
+                  {downloadSuccess ? (
+                    <Check className="w-3.5 h-3.5 text-[#D1FF00]" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5 text-[#D1FF00]" />
+                  )}
+                  <span className="hidden sm:inline text-[10px] font-mono uppercase font-bold">
+                    {downloadSuccess ? 'Downloaded!' : 'Export .MD'}
+                  </span>
+                </button>
 
                 {/* Focus Mode */}
                 <button
@@ -734,7 +860,16 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                 <span>{content.length} characters</span>
                 <span>~{Math.max(1, Math.ceil(content.split(/\s+/).filter(Boolean).length / 200))} min read</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => handleDownloadMarkdown()}
+                  className="text-[#888888] hover:text-[#D1FF00] flex items-center gap-1 transition-colors"
+                  title="Download note as Markdown (.md)"
+                >
+                  <Download className="w-3 h-3 text-[#D1FF00]" />
+                  <span>Download .md</span>
+                </button>
+                <span className="text-[#2A2A2C]">|</span>
                 <span className="text-[#D1FF00]">Markdown Engine // Active</span>
               </div>
             </div>
