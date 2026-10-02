@@ -347,6 +347,7 @@ export function App() {
               isPlayingAudio={isPlayingAudio}
               onOpenTemplates={() => setIsTemplatesModalOpen(true)}
               onSelectTemplate={handleSelectTemplate}
+              onSaveNote={handleSaveNote}
             />
           )}
 
