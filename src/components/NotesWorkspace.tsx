@@ -34,7 +34,8 @@ import {
   LayoutTemplate,
   Briefcase,
   PenTool,
-  Target
+  Target,
+  Square
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Note, NoteCategory, SmartTask, NoteTemplate } from '../types';
@@ -114,9 +115,13 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
   const paragraphCount = content.trim() ? content.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length : 0;
   const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
 
-  // Speech to text state
+  // Speech to text / Dictate state
   const [isListening, setIsListening] = useState(false);
+  const [dictateError, setDictateError] = useState<string | null>(null);
+  const [interimText, setInterimText] = useState<string>('');
   const recognitionRef = useRef<any>(null);
+  const isListeningRef = useRef<boolean>(false);
+  const baseContentRef = useRef<string>('');
 
   // Download note as .md file
   const handleDownloadMarkdown = (targetNote?: Note) => {
@@ -232,6 +237,9 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
 
   // Sync state when active note changes
   useEffect(() => {
+    if (isListeningRef.current) {
+      stopSpeechRecognition();
+    }
     if (activeNote) {
       setTitle(activeNote.title);
       setContent(activeNote.content);
@@ -240,6 +248,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
       setNoteChatHistory([]);
     }
   }, [activeNote?.id]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.abort();
+        } catch (e) {}
+      }
+    };
+  }, []);
 
   // Auto-save debounce
   useEffect(() => {
@@ -261,18 +280,42 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
     return () => clearTimeout(timer);
   }, [title, content, category, tags]);
 
-  // Speech to text initialization
+  // Stop Speech Recognition Dictation
+  const stopSpeechRecognition = () => {
+    isListeningRef.current = false;
+    setIsListening(false);
+    setInterimText('');
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.abort();
+      } catch (e) {
+        try {
+          recognitionRef.current.stop();
+        } catch (err) {}
+      }
+      recognitionRef.current = null;
+    }
+  };
+
+  // Toggle SpeechRecognition API / Dictate mode with streaming voice transcription
   const toggleSpeechRecognition = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert("Speech recognition is not supported in this browser. You can still use the Voice Studio!");
+      setDictateError("Speech Recognition API is not supported in this browser. Please use Google Chrome, Microsoft Edge, or Safari.");
       return;
     }
 
     if (isListening) {
-      if (recognitionRef.current) recognitionRef.current.stop();
-      setIsListening(false);
+      stopSpeechRecognition();
       return;
+    }
+
+    setDictateError(null);
+    setInterimText('');
+
+    // Ensure editor is in write or split mode so user sees streaming speech
+    if (editorMode === 'preview') {
+      setEditorMode('split');
     }
 
     try {
@@ -281,29 +324,94 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
       recognition.interimResults = true;
       recognition.lang = 'en-US';
 
+      // Snapshot note content before speech streaming begins
+      baseContentRef.current = content;
+      isListeningRef.current = true;
+
+      recognition.onstart = () => {
+        setIsListening(true);
+        setDictateError(null);
+      };
+
       recognition.onresult = (event: any) => {
-        let transcript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
+        let finalTranscript = '';
+        let currentInterim = '';
+
+        for (let i = 0; i < event.results.length; i++) {
+          const item = event.results[i];
+          const transcriptText = item[0]?.transcript || '';
+          if (item.isFinal) {
+            finalTranscript += transcriptText;
+          } else {
+            currentInterim += transcriptText;
+          }
         }
-        setContent((prev) => prev + ' ' + transcript);
+
+        setInterimText(currentInterim);
+
+        // Leading spacing from previous content
+        const base = baseContentRef.current;
+        const needsSpace = base.length > 0 && !base.endsWith('\n') && !base.endsWith(' ');
+        const prefix = base + (needsSpace ? ' ' : '');
+
+        // Stream speech directly into note
+        const speechOutput = (finalTranscript + (currentInterim ? (finalTranscript ? ' ' : '') + currentInterim : '')).trim();
+        if (speechOutput) {
+          const newContent = prefix + speechOutput;
+          setContent(newContent);
+        }
       };
 
       recognition.onerror = (err: any) => {
-        console.warn("Speech error:", err);
-        setIsListening(false);
+        console.warn("Speech recognition error:", err);
+        // 'no-speech' is a normal timeout event in continuous dictation; do not break session
+        if (err.error === 'no-speech') {
+          return;
+        }
+        if (err.error === 'not-allowed' || err.error === 'service-not-allowed') {
+          setDictateError("Microphone permission was denied. Please allow microphone access in your browser site permissions to use Dictate.");
+          stopSpeechRecognition();
+        } else if (err.error === 'network') {
+          setDictateError("Network error during speech transcription. Please check your internet connection.");
+          stopSpeechRecognition();
+        }
       };
 
       recognition.onend = () => {
-        setIsListening(false);
+        // If still active, update baseContent and keep continuous streaming alive
+        if (isListeningRef.current) {
+          setContent((current) => {
+            baseContentRef.current = current;
+            return current;
+          });
+          setInterimText('');
+          try {
+            recognition.start();
+          } catch (e) {
+            setTimeout(() => {
+              if (isListeningRef.current) {
+                try {
+                  recognition.start();
+                } catch (retryErr) {
+                  stopSpeechRecognition();
+                }
+              }
+            }, 300);
+          }
+        } else {
+          setIsListening(false);
+          setInterimText('');
+        }
       };
 
       recognition.start();
       recognitionRef.current = recognition;
       setIsListening(true);
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      console.error("Failed to start Speech Recognition", e);
+      setDictateError(e?.message || "Could not start Speech Recognition.");
       setIsListening(false);
+      isListeningRef.current = false;
     }
   };
 
@@ -649,18 +757,30 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   </button>
                 )}
 
-                {/* Speech to text */}
+                {/* Speech to text / Dictate Button */}
                 <button
                   onClick={toggleSpeechRecognition}
-                  className={`px-2.5 py-1.5 rounded-xl border text-xs flex items-center gap-1.5 transition-colors ${
+                  className={`px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs flex items-center gap-1.5 transition-all ${
                     isListening
-                      ? 'bg-[#D1FF00] text-black border-[#D1FF00] animate-pulse font-bold'
-                      : 'bg-[#0A0A0B] text-[#888888] hover:text-[#EDEDED] border-[#2A2A2C]'
+                      ? 'bg-[#D1FF00] text-black border-[#D1FF00] shadow-[0_0_16px_rgba(209,255,0,0.35)] font-bold'
+                      : 'bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#D1FF00] border-[#2A2A2C] hover:border-[#D1FF00]/40'
                   }`}
-                  title={isListening ? 'Stop Recording Voice' : 'Voice Dictate into Note'}
+                  title={isListening ? 'Stop Recording Voice' : 'Dictate: Stream voice directly into active note'}
                 >
-                  {isListening ? <MicOff className="w-3.5 h-3.5 text-black" /> : <Mic className="w-3.5 h-3.5 text-[#D1FF00]" />}
-                  <span className="hidden sm:inline text-[10px] font-mono uppercase font-bold">{isListening ? 'Listening' : 'Dictate'}</span>
+                  {isListening ? (
+                    <>
+                      <MicOff className="w-3.5 h-3.5 text-black" />
+                      <span className="flex items-center gap-1 text-[10px] font-mono uppercase font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping" />
+                        Dictating
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="w-3.5 h-3.5 text-[#D1FF00]" />
+                      <span className="hidden sm:inline text-[10px] font-mono uppercase font-bold">Dictate</span>
+                    </>
+                  )}
                 </button>
 
                 {/* OCR Image Upload */}
@@ -841,6 +961,79 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
               </div>
             </div>
 
+            {/* Dictate Mode Live Audio & Transcription Banner */}
+            {isListening && (
+              <div className="mx-8 mb-3 p-3.5 rounded-2xl bg-gradient-to-r from-[#161618] via-[#1A1A1D] to-[#161618] border border-[#D1FF00]/50 shadow-[0_4px_24px_rgba(209,255,0,0.12)] animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    {/* Animated Audio Equalizer Bars */}
+                    <div className="flex items-center gap-0.5 h-5 px-2 py-1 rounded-lg bg-[#0A0A0B] border border-[#2A2A2C]">
+                      <span className="w-1 bg-[#D1FF00] rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-2" />
+                      <span className="w-1 bg-[#D1FF00] rounded-full animate-[pulse_0.4s_ease-in-out_infinite_100ms] h-4" />
+                      <span className="w-1 bg-[#D1FF00] rounded-full animate-[pulse_0.7s_ease-in-out_infinite_200ms] h-3" />
+                      <span className="w-1 bg-[#D1FF00] rounded-full animate-[pulse_0.5s_ease-in-out_infinite_300ms] h-5" />
+                      <span className="w-1 bg-[#D1FF00] rounded-full animate-[pulse_0.4s_ease-in-out_infinite_150ms] h-3.5" />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                        <span className="text-[11px] font-bold uppercase font-mono tracking-wider text-[#D1FF00]">
+                          Dictate Mode Active
+                        </span>
+                        <span className="text-[10px] font-mono text-[#888888] hidden sm:inline">
+                          // Streaming voice directly into note content
+                        </span>
+                      </div>
+                      {interimText && (
+                        <p className="text-xs font-mono text-[#EDEDED] mt-0.5 line-clamp-1 italic">
+                          "{interimText}"
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Dictation Controls */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        setContent((prev) => prev + '\n\n');
+                        baseContentRef.current = content + '\n\n';
+                      }}
+                      className="px-2.5 py-1 rounded-xl bg-[#0A0A0B] hover:bg-[#202024] text-[#EDEDED] border border-[#2A2A2C] text-[10px] font-mono uppercase font-bold flex items-center gap-1 transition-colors"
+                      title="Insert a paragraph break"
+                    >
+                      <span>↵ New Line</span>
+                    </button>
+
+                    <button
+                      onClick={stopSpeechRecognition}
+                      className="px-3 py-1 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black font-bold text-xs uppercase font-mono flex items-center gap-1.5 shadow-md shadow-[#D1FF00]/20 transition-all"
+                    >
+                      <Square className="w-3 h-3 fill-black" />
+                      <span>Stop Dictating</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Dictate Error Notification Banner */}
+            {dictateError && (
+              <div className="mx-8 mb-3 p-3 rounded-2xl bg-rose-950/30 border border-rose-500/40 text-xs text-rose-300 flex items-center justify-between gap-3 animate-in fade-in duration-150">
+                <div className="flex items-center gap-2">
+                  <span className="font-bold uppercase text-[10px] font-mono bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded-lg">Dictate Error</span>
+                  <span>{dictateError}</span>
+                </div>
+                <button
+                  onClick={() => setDictateError(null)}
+                  className="text-rose-400 hover:text-white text-xs px-2 py-0.5"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
             {/* Quick-Start Template Banner if note is fresh / placeholder */}
             {(!content || content.includes('# Untitled Thought') || content.trim().length === 0) && (
               <div className="mx-8 mb-3 p-3.5 rounded-2xl bg-[#161618] border border-[#2A2A2C] shadow-lg animate-in fade-in duration-200">
@@ -954,6 +1147,12 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   <span className="hidden md:inline-flex items-center gap-1 text-[#D1FF00]">
                     <Target className="w-3 h-3" />
                     <span>Goal: {wordCount}/{writingGoal} words ({Math.min(100, Math.round((wordCount / writingGoal) * 100))}%)</span>
+                  </span>
+                )}
+                {isListening && (
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#D1FF00]/10 border border-[#D1FF00]/40 text-[#D1FF00] font-bold text-[9px] animate-pulse">
+                    <Mic className="w-2.5 h-2.5" />
+                    <span>Streaming Voice</span>
                   </span>
                 )}
               </div>
