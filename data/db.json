@@ -1,0 +1,580 @@
+{
+  "users": [
+    {
+      "id": "user_kishor_01",
+      "email": "kishukishorsv123@gmail.com",
+      "name": "Kishor",
+      "created_at": "2026-08-01T00:00:00.000Z"
+    }
+  ],
+  "profiles": [
+    {
+      "user_id": "user_kishor_01",
+      "name": "Kishor S",
+      "full_name": "Kishor S",
+      "username": "kishor_ai",
+      "email": "kishukishorsv123@gmail.com",
+      "phone": "+1 (555) 234-5678",
+      "date_of_birth": "1998-05-14",
+      "gender": "Male",
+      "location": "San Francisco, CA",
+      "bio": "Building the next-generation AI-powered second brain platform. Exploring Graph RAG, React 19 architecture, and cognitive knowledge synthesis.",
+      "website": "https://smart-notes-ai-ten.vercel.app",
+      "profession": "Staff AI Engineer & Knowledge Architect",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      "streakDays": 7,
+      "totalNotes": 6,
+      "wordsCaptured": 2487,
+      "topicsExplored": 18,
+      "knowledgeActivityScore": 88,
+      "useCases": [
+        "Coding",
+        "Study",
+        "Research",
+        "Ideas"
+      ],
+      "theme": "dark",
+      "aiModel": "gemini-3.7-flash",
+      "created_at": "2026-08-01T00:00:00.000Z",
+      "updated_at": "2026-10-04T06:07:07.658Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-1",
+      "title": "React 19 Server Components & Render Pipeline Optimization",
+      "category": "Study",
+      "tags": [
+        "React",
+        "Performance",
+        "Frontend",
+        "JavaScript",
+        "WebDev",
+        "read-later"
+      ],
+      "isFavorite": true,
+      "isPinned": true,
+      "isArchived": false,
+      "createdAt": "2026-08-20T14:20:00Z",
+      "updatedAt": "2026-08-25T09:15:00Z",
+      "content": "# React 19 Server Components & Render Pipeline Optimization\n\nReact 19 fundamentally changes rendering dynamics by separating server actions and React Server Components (RSC) from traditional client trees. \n\n## Key Architectural Principles\n1. **Zero Bundle Impact for Data Fetching**: Heavy libraries (markdown parsers, date formatters, ORMs) execute exclusively on the server, streaming lightweight JSON-like Flight payloads down to the client.\n2. **Selective Hydration & Transitions**: Use `useTransition` to keep the interface interactive while background data updates stream into suspense boundaries.\n3. **Actions & Optimistic UI**: With `useOptimistic` and `useActionState`, UI updates render instantaneously before server confirmations return.\n\n## Action Items\n- Benchmark Flight payload serialization latency for list views with over 500 items.\n- Replace client-side date-fns formatting with server-side pre-rendering by Friday.\n- Refactor dashboard widgets into granular `<Suspense>` slots to avoid blocking paint.\n\n## Important Contacts & Deadlines\n- Review with Alex Rivera (Lead Architect) on Aug 28th.\n- Target release deadline: September 5, 2026.",
+      "analysis": {
+        "executiveSummary": "Comprehensive architectural guide for React 19 RSC and render optimizations, highlighting zero bundle footprint, Suspense streaming, and optimistic state updates.",
+        "keyInsights": [
+          "RSC Flight payloads completely eliminate library bundle overhead on the client.",
+          "useOptimistic provides instantaneous visual confirmation before server roundtrips.",
+          "Granular Suspense boundaries prevent large lists from blocking browser main thread paints."
+        ],
+        "actionItems": [
+          "Benchmark Flight payload serialization latency for lists > 500 items",
+          "Replace client-side date-fns formatting with server-side pre-rendering by Friday",
+          "Refactor dashboard widgets into granular Suspense slots"
+        ],
+        "entities": [
+          {
+            "name": "Alex Rivera",
+            "type": "person"
+          },
+          {
+            "name": "React 19",
+            "type": "technology"
+          },
+          {
+            "name": "Flight Payload",
+            "type": "concept"
+          },
+          {
+            "name": "Suspense",
+            "type": "technology"
+          },
+          {
+            "name": "Aug 28th",
+            "type": "date"
+          },
+          {
+            "name": "September 5, 2026",
+            "type": "date"
+          }
+        ],
+        "topic": "React Performance",
+        "subtopics": [
+          "Server Components",
+          "Optimistic UI",
+          "Hydration Pipeline",
+          "Bundle Optimization"
+        ],
+        "sentiment": "analytical",
+        "importance": "high",
+        "complexity": "advanced",
+        "readingTimeMinutes": 3,
+        "smartTags": [
+          "#React",
+          "#Frontend",
+          "#Performance",
+          "#Architecture"
+        ],
+        "suggestedCategory": "Study",
+        "relatedConcepts": [
+          "Next.js App Router",
+          "Web Performance",
+          "Micro-frontends",
+          "State Management"
+        ]
+      },
+      "versions": [
+        {
+          "id": "v1",
+          "title": "React 19 Notes",
+          "content": "Initial thoughts on React 19 server components and performance hooks.",
+          "savedAt": "2026-08-20T14:20:00Z",
+          "summaryChange": "Initial draft"
+        },
+        {
+          "id": "v2",
+          "title": "React 19 Server Components & Render Pipeline Optimization",
+          "content": "Added code breakdown and Alex Rivera review date.",
+          "savedAt": "2026-08-25T09:15:00Z",
+          "summaryChange": "Added benchmarks and deadline"
+        }
+      ],
+      "relatedNoteIds": [
+        "note-2",
+        "note-4"
+      ],
+      "user_id": "user_kishor_01"
+    },
+    {
+      "id": "note-2",
+      "title": "Autonomous AI Agents: Memory Systems & Context Compression",
+      "category": "Research",
+      "tags": [
+        "AI",
+        "LLM",
+        "Agents",
+        "VectorDB",
+        "Memory",
+        "read-later"
+      ],
+      "isFavorite": true,
+      "isPinned": false,
+      "isArchived": false,
+      "createdAt": "2026-08-22T11:00:00Z",
+      "updatedAt": "2026-08-24T18:30:00Z",
+      "content": "# Autonomous AI Agents: Memory Systems & Context Compression\n\nBuilding persistent, long-running agentic systems requires multi-tiered cognitive memory architectures rather than simple sliding context windows.\n\n## Memory Hierarchy\n- **Episodic Memory**: Raw conversation logs stored chronologically with vector embeddings (pgvector / Pinecone).\n- **Semantic Memory**: Distilled facts, preferences, and world knowledge synthesized periodically by a background summarizer.\n- **Working Memory**: Dynamic scratchpad containing current task objectives, available tool definitions, and intermediate step outputs.\n\n## Compression Strategies\n1. **Hierarchical Summarization**: Summarize every 5 turns into an episodic checkpoint.\n2. **Key-Value State Caching**: Cache prefix tokens to avoid recalculating KV tensors on repetitive tool declarations.\n3. **Graph RAG**: Connect related entities in a knowledge graph so queries retrieve associative clusters instead of naive top-k cosine similarity chunks.\n\n## Project Milestone\n- Prototype Graph RAG retrieval for Smart Notes AI by September 1st.",
+      "analysis": {
+        "executiveSummary": "Explores 3-tier memory architectures (episodic, semantic, working) for autonomous AI agents, highlighting hierarchical summarization, KV caching, and Graph RAG.",
+        "keyInsights": [
+          "Sliding windows lose critical historical context; episodic + semantic tiering is essential.",
+          "Graph RAG outperforms naive vector search by capturing multi-hop concept connections.",
+          "Key-Value prefix caching drastically reduces inference cost on multi-tool loops."
+        ],
+        "actionItems": [
+          "Prototype Graph RAG retrieval for Smart Notes AI by September 1st",
+          "Implement episodic checkpointing after every 5 agent turns"
+        ],
+        "entities": [
+          {
+            "name": "Graph RAG",
+            "type": "concept"
+          },
+          {
+            "name": "pgvector",
+            "type": "technology"
+          },
+          {
+            "name": "Smart Notes AI",
+            "type": "project"
+          },
+          {
+            "name": "September 1st",
+            "type": "date"
+          }
+        ],
+        "topic": "AI Agent Architecture",
+        "subtopics": [
+          "Cognitive Memory",
+          "Vector Search",
+          "Graph RAG",
+          "Context Compression"
+        ],
+        "sentiment": "positive",
+        "importance": "high",
+        "complexity": "advanced",
+        "readingTimeMinutes": 4,
+        "smartTags": [
+          "#AI",
+          "#Agents",
+          "#GraphRAG",
+          "#Memory"
+        ],
+        "suggestedCategory": "Research",
+        "relatedConcepts": [
+          "Vector Databases",
+          "Prompt Engineering",
+          "LangGraph",
+          "Context Window Management"
+        ]
+      },
+      "relatedNoteIds": [
+        "note-1",
+        "note-3"
+      ],
+      "user_id": "user_kishor_01"
+    },
+    {
+      "id": "note-3",
+      "title": "Career Intelligence Platform: Idea & Value Proposition",
+      "category": "Ideas",
+      "tags": [
+        "Startup",
+        "Career",
+        "Product",
+        "AI",
+        "Resume"
+      ],
+      "isFavorite": false,
+      "isPinned": false,
+      "isArchived": false,
+      "createdAt": "2026-08-23T16:45:00Z",
+      "updatedAt": "2026-08-23T17:00:00Z",
+      "content": "# Career Intelligence Platform: Idea & Value Proposition\n\nTraditional job boards match keywords mechanically. A next-generation career engine should build a dynamic knowledge graph of an engineer's public contributions, GitHub commits, notes, and technical depth.\n\n## Core Pillars\n- **Passive Skill Graph**: Continuous extraction of real demonstrated proficiencies (e.g. distributed caching, async Rust, D3 visualizations) rather than self-reported resume bullet points.\n- **Match Explanation Engine**: Explains to hiring managers why a non-obvious candidate excels at a specific complex problem.\n- **Reverse Interview Simulator**: AI simulates the company's real interview style based on Glassdoor + public technical blogs.\n\n## Action Items\n- Write 1-page investor teaser summary by Friday.\n- Check competitive landscape (Eightfold AI, LinkedIn Talent Insights).",
+      "analysis": {
+        "executiveSummary": "Concept for a graph-based career intelligence platform that maps verified engineering skills from commits and notes, offering reverse interview simulations.",
+        "keyInsights": [
+          "Keyword matching fails to capture true engineering depth; continuous skill graph extraction succeeds.",
+          "Explaining fit to recruiters closes the communication gap faster than automated ATS filtering."
+        ],
+        "actionItems": [
+          "Write 1-page investor teaser summary by Friday",
+          "Check competitive landscape (Eightfold AI, LinkedIn Talent Insights)"
+        ],
+        "entities": [
+          {
+            "name": "Eightfold AI",
+            "type": "project"
+          },
+          {
+            "name": "LinkedIn Talent Insights",
+            "type": "project"
+          },
+          {
+            "name": "Friday",
+            "type": "date"
+          }
+        ],
+        "topic": "Product Strategy",
+        "subtopics": [
+          "Career Tech",
+          "Graph Matching",
+          "Resume Analytics"
+        ],
+        "sentiment": "positive",
+        "importance": "medium",
+        "complexity": "intermediate",
+        "readingTimeMinutes": 2,
+        "smartTags": [
+          "#Startup",
+          "#Product",
+          "#CareerAI"
+        ],
+        "suggestedCategory": "Ideas",
+        "relatedConcepts": [
+          "Skill Mapping",
+          "HR Tech",
+          "AI Screening"
+        ]
+      },
+      "relatedNoteIds": [
+        "note-2",
+        "note-6"
+      ],
+      "user_id": "user_kishor_01"
+    },
+    {
+      "id": "note-4",
+      "title": "Design Systems: Token-Driven Fluid Typography & Motion Math",
+      "category": "Work",
+      "tags": [
+        "DesignSystem",
+        "UI",
+        "Typography",
+        "Tailwind",
+        "CSS"
+      ],
+      "isFavorite": false,
+      "isPinned": false,
+      "isArchived": false,
+      "createdAt": "2026-08-18T09:00:00Z",
+      "updatedAt": "2026-08-21T11:20:00Z",
+      "content": "# Design Systems: Token-Driven Fluid Typography & Motion Math\n\nHigh-craft digital interfaces rely on strict geometric and optical principles rather than arbitrary pixel spacing.\n\n## Mathematical Hierarchy Rules\n- **Modular Scale**: Use the Perfect Fourth ratio (1.333) for expressive editorial layouts, and Major Second (1.125) for high-density dashboard layouts.\n- **Nested Border Radius Formula**: `InnerRadius = OuterRadius - ContainerPadding`. Never leave competing concentric curves.\n- **Fluid Clamp Typography**: `clamp(1.125rem, 1rem + 0.625vw, 1.5rem)` guarantees smooth scaling without jarring media breakpoint jumps.\n- **Spring Physics in Motion**: Avoid rigid linear curves. Standardize on `{ damping: 24, stiffness: 280, mass: 0.8 }` for snappy, organic UI feedback.\n\n## Next Steps\n- Integrate typography tokens into the Tailwind config for Smart Notes AI.\n- Audit all modal cards to confirm nested corner radius calculations.",
+      "analysis": {
+        "executiveSummary": "Design system rules covering modular typographic scales, the nested border-radius mathematical formula, fluid clamp calculations, and physics-based UI springs.",
+        "keyInsights": [
+          "Inner radius must equal Outer Radius minus Padding to maintain optical harmony.",
+          "Fluid clamp typography eliminates abrupt mobile/desktop breakpoint shifts.",
+          "Spring physics feel significantly more responsive than fixed duration cubic-bezier easings."
+        ],
+        "actionItems": [
+          "Integrate typography tokens into Tailwind config for Smart Notes AI",
+          "Audit all modal cards to confirm nested corner radius calculations"
+        ],
+        "entities": [
+          {
+            "name": "Modular Scale",
+            "type": "concept"
+          },
+          {
+            "name": "Tailwind CSS",
+            "type": "technology"
+          },
+          {
+            "name": "Smart Notes AI",
+            "type": "project"
+          }
+        ],
+        "topic": "UI/UX Design Systems",
+        "subtopics": [
+          "Fluid Typography",
+          "Corner Nesting",
+          "Spring Physics",
+          "Design Tokens"
+        ],
+        "sentiment": "analytical",
+        "importance": "medium",
+        "complexity": "intermediate",
+        "readingTimeMinutes": 3,
+        "smartTags": [
+          "#DesignSystems",
+          "#UIUX",
+          "#Typography",
+          "#CSS"
+        ],
+        "suggestedCategory": "Work",
+        "relatedConcepts": [
+          "Design Tokens",
+          "Micro-interactions",
+          "Responsive Design"
+        ]
+      },
+      "relatedNoteIds": [
+        "note-1",
+        "note-5"
+      ],
+      "user_id": "user_kishor_01"
+    },
+    {
+      "id": "note-5",
+      "title": "Product Sync Meeting Transcript: Q3 AI Second Brain Launch",
+      "category": "Work",
+      "tags": [
+        "Meeting",
+        "Product",
+        "Launch",
+        "Roadmap"
+      ],
+      "isFavorite": false,
+      "isPinned": false,
+      "isArchived": false,
+      "createdAt": "2026-08-25T15:30:00Z",
+      "updatedAt": "2026-08-25T16:30:00Z",
+      "content": "# Product Sync Meeting Transcript: Q3 AI Second Brain Launch\n\n**Attendees:** Kishor (Product Lead), Alex Rivera (Engineering), Maya Lin (Product Design), David Zhang (Marketing)\n**Date:** August 25, 2026\n\n## Key Decisions Made\n1. **Launch Date Locked**: Public Beta on September 15, 2026 with full Knowledge Graph and Flashcard Study Hub enabled.\n2. **Tier Packaging**: Free tier gets 50 notes + basic AI summaries; Pro tier ($12/mo) gets unlimited semantic RAG, voice capture studio, and constellation visualizer.\n3. **Microphone Permissions**: Ensure graceful fallback if user denies audio permissions on voice notes.\n\n## Assigned Action Items\n- **Kishor**: Finalize onboarding flow questions by Monday Aug 30th.\n- **Alex Rivera**: Implement pgvector indexing and cache RAG embeddings before Sept 3rd.\n- **Maya Lin**: Deliver finalized dark theme glowing asset kit by Thursday.\n- **David Zhang**: Draft ProductHunt launch teaser and 30-sec demo video script by Friday.",
+      "analysis": {
+        "executiveSummary": "Q3 product synchronization locking public beta release for September 15, 2026, defining free vs pro tiers, and distributing engineering/marketing deliverables.",
+        "keyInsights": [
+          "Public Beta locked for Sept 15, 2026 with Graph and Study tools as marquee differentiators.",
+          "Pro tier structured at $12/month with unlimited RAG and voice capture."
+        ],
+        "actionItems": [
+          "Kishor: Finalize onboarding flow questions by Monday Aug 30th",
+          "Alex Rivera: Implement pgvector indexing and cache RAG embeddings before Sept 3rd",
+          "Maya Lin: Deliver finalized dark theme glowing asset kit by Thursday",
+          "David Zhang: Draft ProductHunt launch teaser and 30-sec demo script by Friday"
+        ],
+        "entities": [
+          {
+            "name": "Kishor",
+            "type": "person"
+          },
+          {
+            "name": "Alex Rivera",
+            "type": "person"
+          },
+          {
+            "name": "Maya Lin",
+            "type": "person"
+          },
+          {
+            "name": "David Zhang",
+            "type": "person"
+          },
+          {
+            "name": "ProductHunt",
+            "type": "project"
+          },
+          {
+            "name": "September 15, 2026",
+            "type": "date"
+          },
+          {
+            "name": "August 25, 2026",
+            "type": "date"
+          }
+        ],
+        "topic": "Product Launch Operations",
+        "subtopics": [
+          "Sprint Planning",
+          "Pricing Strategy",
+          "Marketing Roadmap"
+        ],
+        "sentiment": "positive",
+        "importance": "high",
+        "complexity": "intermediate",
+        "readingTimeMinutes": 2,
+        "smartTags": [
+          "#Meeting",
+          "#Launch",
+          "#ProductSync"
+        ],
+        "suggestedCategory": "Work",
+        "relatedConcepts": [
+          "Go-to-Market",
+          "Product Management",
+          "Beta Launch"
+        ]
+      },
+      "relatedNoteIds": [
+        "note-1",
+        "note-4"
+      ],
+      "user_id": "user_kishor_01"
+    },
+    {
+      "id": "note-6",
+      "title": "High-Scale Distributed Caching with Redis & Memory Footprint Tuning",
+      "category": "Research",
+      "tags": [
+        "Database",
+        "Backend",
+        "Redis",
+        "Architecture",
+        "Caching",
+        "read-later"
+      ],
+      "isFavorite": false,
+      "isPinned": false,
+      "isArchived": false,
+      "createdAt": "2026-08-15T10:00:00Z",
+      "updatedAt": "2026-08-19T13:00:00Z",
+      "content": "# High-Scale Distributed Caching with Redis & Memory Footprint Tuning\n\nWhen scaling to millions of concurrent reads, cache key serialization formats and eviction policies become performance bottlenecks.\n\n## Optimization Guidelines\n- **Binary Protocols (MessagePack / Protobuf)**: Replace JSON strings with MessagePack to reduce Redis payload size by ~40-60%.\n- **ZipList & IntSet Encoding**: Keep hash key lengths concise to take advantage of Redis compact memory encodings.\n- **Cache Stampede Prevention**: Use probabilistic early expiration (XFetch algorithm) or distributed mutex locks (Redlock) to prevent 10,000 requests from hitting the primary SQL database when a popular key expires.\n\n## Follow-up Action\n- Implement XFetch cache warming on RAG embeddings retrieval service.",
+      "analysis": {
+        "executiveSummary": "Technical deep dive into Redis distributed caching, detailing MessagePack binary serialization, internal compact ziplist encodings, and XFetch cache stampede prevention.",
+        "keyInsights": [
+          "MessagePack halves Redis RAM usage compared to raw JSON strings.",
+          "XFetch prevents catastrophic cache stampedes on high-traffic expired keys."
+        ],
+        "actionItems": [
+          "Implement XFetch cache warming on RAG embeddings retrieval service"
+        ],
+        "entities": [
+          {
+            "name": "Redis",
+            "type": "technology"
+          },
+          {
+            "name": "MessagePack",
+            "type": "technology"
+          },
+          {
+            "name": "XFetch",
+            "type": "concept"
+          }
+        ],
+        "topic": "Distributed Systems",
+        "subtopics": [
+          "Caching",
+          "Memory Tuning",
+          "High Availability"
+        ],
+        "sentiment": "analytical",
+        "importance": "medium",
+        "complexity": "advanced",
+        "readingTimeMinutes": 3,
+        "smartTags": [
+          "#Backend",
+          "#Redis",
+          "#Architecture",
+          "#Performance"
+        ],
+        "suggestedCategory": "Research",
+        "relatedConcepts": [
+          "Microservices",
+          "Database Sharding",
+          "Memory Management"
+        ]
+      },
+      "relatedNoteIds": [
+        "note-1",
+        "note-2"
+      ],
+      "user_id": "user_kishor_01"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-1",
+      "title": "Benchmark Flight payload serialization latency for lists > 500 items",
+      "deadline": "2026-08-28",
+      "priority": "high",
+      "completed": false,
+      "sourceNoteId": "note-1",
+      "sourceNoteTitle": "React 19 Server Components & Render Pipeline Optimization",
+      "createdAt": "2026-08-25T09:15:00Z",
+      "user_id": "user_kishor_01"
+    },
+    {
+      "id": "task-2",
+      "title": "Prototype Graph RAG retrieval for Smart Notes AI",
+      "deadline": "2026-09-01",
+      "priority": "high",
+      "completed": false,
+      "sourceNoteId": "note-2",
+      "sourceNoteTitle": "Autonomous AI Agents: Memory Systems & Context Compression",
+      "createdAt": "2026-08-24T18:30:00Z",
+      "user_id": "user_kishor_01"
+    },
+    {
+      "id": "task-3",
+      "title": "Write 1-page investor teaser summary for Career AI",
+      "deadline": "2026-08-29",
+      "priority": "medium",
+      "completed": true,
+      "sourceNoteId": "note-3",
+      "sourceNoteTitle": "Career Intelligence Platform: Idea & Value Proposition",
+      "createdAt": "2026-08-23T17:00:00Z",
+      "user_id": "user_kishor_01"
+    },
+    {
+      "id": "task-4",
+      "title": "Audit all modal cards to confirm nested corner radius calculations",
+      "deadline": "2026-08-30",
+      "priority": "low",
+      "completed": false,
+      "sourceNoteId": "note-4",
+      "sourceNoteTitle": "Design Systems: Token-Driven Fluid Typography & Motion Math",
+      "createdAt": "2026-08-21T11:20:00Z",
+      "user_id": "user_kishor_01"
+    },
+    {
+      "id": "task-5",
+      "title": "Finalize onboarding flow questions for Q3 launch",
+      "deadline": "2026-08-30",
+      "priority": "high",
+      "completed": false,
+      "sourceNoteId": "note-5",
+      "sourceNoteTitle": "Product Sync Meeting Transcript: Q3 AI Second Brain Launch",
+      "createdAt": "2026-08-25T16:30:00Z",
+      "user_id": "user_kishor_01"
+    }
+  ]
+}

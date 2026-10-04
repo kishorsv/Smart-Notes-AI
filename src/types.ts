@@ -173,9 +173,20 @@ export interface GraphLink {
 }
 
 export interface UserProfile {
+  user_id?: string;
   name: string;
+  full_name?: string;
+  username?: string;
   email: string;
+  phone?: string;
+  date_of_birth?: string;
+  gender?: string;
+  location?: string;
+  bio?: string;
+  website?: string;
+  profession?: string;
   avatar: string;
+  avatar_url?: string;
   streakDays: number;
   totalNotes?: number;
   wordsCaptured: number;
@@ -185,6 +196,8 @@ export interface UserProfile {
   useCases?: string[];
   theme: 'dark' | 'light' | 'system';
   aiModel: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface AskAnswerSource {

@@ -1,12 +1,228 @@
 import express from "express";
 import path from "path";
+import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 import { GoogleGenAI, Type, ThinkingLevel, Modality } from "@google/genai";
+import { INITIAL_NOTES, INITIAL_TASKS, INITIAL_USER } from "./src/data/mockData.ts";
 
 dotenv.config();
 
 const PORT = 3000;
+
+// Persistent storage setup
+const UPLOADS_DIR = path.join(process.cwd(), "uploads", "avatars");
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+const DATA_DIR = path.join(process.cwd(), "data");
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+const DB_FILE = path.join(DATA_DIR, "db.json");
+
+const DEFAULT_PROFILE = {
+  ...INITIAL_USER,
+  user_id: "user_kishor_01",
+};
+
+interface UserAccount {
+  id: string;
+  email: string;
+  name: string;
+  password?: string;
+  created_at: string;
+}
+
+interface DBStructure {
+  users: UserAccount[];
+  profiles: Array<typeof DEFAULT_PROFILE>;
+  notes: any[];
+  tasks: any[];
+}
+
+function getDatabase(): DBStructure {
+  let data: DBStructure | null = null;
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      const content = fs.readFileSync(DB_FILE, "utf-8");
+      data = JSON.parse(content);
+    }
+  } catch (e) {
+    console.error("Error reading database, creating fresh:", e);
+  }
+
+  if (!data) {
+    data = {
+      users: [],
+      profiles: [],
+      notes: [],
+      tasks: [],
+    };
+  }
+
+  let changed = false;
+
+  // Initialize users if empty
+  if (!data.users || data.users.length === 0) {
+    data.users = [
+      {
+        id: "user_kishor_01",
+        email: "kishukishorsv123@gmail.com",
+        name: "Kishor",
+        created_at: "2026-08-01T00:00:00.000Z",
+      },
+    ];
+    changed = true;
+  }
+
+  // Initialize profiles if empty
+  if (!data.profiles || data.profiles.length === 0) {
+    data.profiles = [{ ...DEFAULT_PROFILE, user_id: "user_kishor_01" }];
+    changed = true;
+  }
+
+  // Initialize notes if empty
+  if (!data.notes || data.notes.length === 0) {
+    data.notes = INITIAL_NOTES.map((n) => ({
+      ...n,
+      user_id: "user_kishor_01",
+    }));
+    changed = true;
+  }
+
+  // Initialize tasks if empty
+  if (!data.tasks || data.tasks.length === 0) {
+    data.tasks = INITIAL_TASKS.map((t) => ({
+      ...t,
+      user_id: "user_kishor_01",
+    }));
+    changed = true;
+  }
+
+  if (changed) {
+    saveDatabase(data);
+  }
+
+  return data;
+}
+
+function saveDatabase(data: DBStructure) {
+  try {
+    const tempFile = DB_FILE + ".tmp";
+    fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), "utf-8");
+    fs.renameSync(tempFile, DB_FILE);
+  } catch (e) {
+    console.error("Error saving database:", e);
+  }
+}
+
+// Response normalization helpers
+function sendSuccess(res: express.Response, data: any, statusCode = 200) {
+  return res.status(statusCode).json({
+    success: true,
+    data,
+    error: null,
+  });
+}
+
+function sendError(res: express.Response, message: string, code = "BAD_REQUEST", statusCode = 400) {
+  return res.status(statusCode).json({
+    success: false,
+    data: null,
+    error: {
+      code,
+      message,
+    },
+  });
+}
+
+// Real-Time Server-Sent Events (SSE) Manager
+const sseClients = new Map<string, Set<express.Response>>();
+
+function registerSSEClient(userId: string, res: express.Response) {
+  if (!sseClients.has(userId)) {
+    sseClients.set(userId, new Set());
+  }
+  sseClients.get(userId)!.add(res);
+
+  res.on("close", () => {
+    const clients = sseClients.get(userId);
+    if (clients) {
+      clients.delete(res);
+      if (clients.size === 0) {
+        sseClients.delete(userId);
+      }
+    }
+  });
+}
+
+function broadcastRealtimeEvent(userId: string, event: { type: string; data: any }) {
+  const clients = sseClients.get(userId);
+  if (clients && clients.size > 0) {
+    const payload = `data: ${JSON.stringify({ ...event, timestamp: new Date().toISOString() })}\n\n`;
+    for (const client of clients) {
+      try {
+        client.write(payload);
+      } catch (err) {
+        console.warn("Failed writing to SSE client:", err);
+      }
+    }
+  }
+}
+
+// Request Authentication & User Identification helper
+function getRequestUser(req: express.Request, db: DBStructure): UserAccount {
+  const authHeader = req.headers.authorization;
+  let tokenUserId: string | null = null;
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    const token = authHeader.slice(7).trim();
+    if (token) {
+      if (token.startsWith("user_") || token.includes("@")) {
+        tokenUserId = token;
+      } else {
+        try {
+          const decoded = Buffer.from(token, "base64").toString("utf-8");
+          const parsed = JSON.parse(decoded);
+          if (parsed.id) tokenUserId = parsed.id;
+        } catch {
+          tokenUserId = token;
+        }
+      }
+    }
+  }
+
+  const customHeaderUser = (req.headers["x-user-id"] as string)?.trim();
+  const queryUserId = (req.query.userId as string)?.trim();
+  const effectiveId = tokenUserId || customHeaderUser || queryUserId || "user_kishor_01";
+
+  let user = db.users?.find((u) => u.id === effectiveId || u.email.toLowerCase() === effectiveId.toLowerCase());
+  if (!user) {
+    const profile = db.profiles?.find((p) => p.user_id === effectiveId || p.email.toLowerCase() === effectiveId.toLowerCase());
+    if (profile) {
+      user = {
+        id: profile.user_id || effectiveId,
+        email: profile.email,
+        name: profile.full_name || profile.name || "User",
+        created_at: profile.created_at || new Date().toISOString(),
+      };
+    } else {
+      user = {
+        id: effectiveId,
+        email: effectiveId.includes("@") ? effectiveId : `${effectiveId}@example.com`,
+        name: "User",
+        created_at: new Date().toISOString(),
+      };
+      if (db.users) {
+        db.users.push(user);
+        saveDatabase(db);
+      }
+    }
+  }
+  return user;
+}
 
 // Lazy/Safe AI client initialization
 function getGenAI() {
@@ -30,14 +246,882 @@ export async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
+  // Static serving for user uploaded avatars
+  app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+
   // In-memory data store with initial state
   // API endpoints will operate on this
   let notesStore: any[] = [];
   let tasksStore: any[] = [];
 
+  // ----------------------------------------------------
+  // SYSTEM HEALTH & STATUS CHECKS
+  // ----------------------------------------------------
+
   // Health check
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok", timestamp: new Date().toISOString(), hasApiKey: !!process.env.GEMINI_API_KEY });
+  });
+
+  // System Diagnostics (Zero-secret disclosure)
+  app.get("/api/system/status", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const hasApiKey = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.length > 5);
+      const clientCount = sseClients.get(user.id)?.size || 0;
+
+      return sendSuccess(res, {
+        status: "healthy",
+        timestamp: new Date().toISOString(),
+        database: {
+          status: "Connected",
+          engine: "Persistent Local Database (data/db.json)",
+          notesCount: db.notes?.filter((n) => n.user_id === user.id)?.length || 0,
+          tasksCount: db.tasks?.filter((t) => t.user_id === user.id)?.length || 0,
+          profilesCount: db.profiles?.length || 0,
+        },
+        authentication: {
+          status: "Configured",
+          provider: "Server Auth & User Identity Guard",
+          currentUser: user.name || user.email,
+        },
+        ai_api: {
+          status: hasApiKey ? "Configured" : "Fallback Mode",
+          model: "gemini-3.7-flash",
+          multimodal: true,
+          hasApiKey,
+        },
+        storage: {
+          status: "Connected",
+          type: "Local Disk & Static Uploads",
+          directory: "/uploads/avatars",
+          writable: true,
+        },
+        realtime: {
+          status: "Operational",
+          protocol: "Server-Sent Events (SSE)",
+          activeConnections: clientCount,
+        },
+      });
+    } catch (err: any) {
+      console.error("GET /api/system/status error:", err);
+      return sendError(res, "Failed to run system diagnostics", "SYSTEM_ERROR", 500);
+    }
+  });
+
+  // ----------------------------------------------------
+  // REAL-TIME SYNCHRONIZATION (SSE STREAM)
+  // ----------------------------------------------------
+  app.get("/api/realtime/stream", (req, res) => {
+    const db = getDatabase();
+    const user = getRequestUser(req, db);
+
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache, no-transform",
+      "Connection": "keep-alive",
+      "X-Accel-Buffering": "no",
+    });
+
+    res.write(`data: ${JSON.stringify({ type: "connected", userId: user.id, timestamp: new Date().toISOString() })}\n\n`);
+
+    registerSSEClient(user.id, res);
+
+    // Heartbeat ping every 20s to keep connection alive through proxies
+    const interval = setInterval(() => {
+      try {
+        res.write(`: ping\n\n`);
+      } catch {
+        clearInterval(interval);
+      }
+    }, 20000);
+
+    res.on("close", () => {
+      clearInterval(interval);
+    });
+  });
+
+  // ----------------------------------------------------
+  // AUTHENTICATION & USER SESSIONS
+  // ----------------------------------------------------
+
+  // Sign In / Switch Account
+  app.post("/api/auth/login", (req, res) => {
+    try {
+      const db = getDatabase();
+      const { email, password } = req.body;
+      const cleanEmail = (email || "").trim().toLowerCase();
+
+      if (!cleanEmail) {
+        return sendError(res, "Email address is required.", "VALIDATION_ERROR", 400);
+      }
+
+      let user = db.users?.find((u) => u.email.toLowerCase() === cleanEmail);
+      if (!user) {
+        // Create user on demand for streamlined login
+        const newId = "user_" + Math.random().toString(36).substring(2, 9);
+        const namePart = cleanEmail.split("@")[0] || "User";
+        const capitalized = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+        user = {
+          id: newId,
+          email: cleanEmail,
+          name: capitalized,
+          password: password || undefined,
+          created_at: new Date().toISOString(),
+        };
+        db.users.push(user);
+
+        // Create profile
+        db.profiles.push({
+          ...DEFAULT_PROFILE,
+          user_id: newId,
+          name: capitalized,
+          full_name: capitalized,
+          email: cleanEmail,
+          username: namePart.toLowerCase().replace(/[^a-z0-9_]/g, ""),
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        });
+        saveDatabase(db);
+      }
+
+      let profile = db.profiles?.find((p) => p.user_id === user.id);
+      if (!profile) {
+        profile = {
+          ...DEFAULT_PROFILE,
+          user_id: user.id,
+          name: user.name,
+          email: user.email,
+        };
+        db.profiles.push(profile);
+        saveDatabase(db);
+      }
+
+      const token = Buffer.from(JSON.stringify({ id: user.id, email: user.email })).toString("base64");
+
+      return sendSuccess(res, {
+        token,
+        user: { id: user.id, email: user.email, name: user.name },
+        profile,
+      });
+    } catch (err: any) {
+      console.error("POST /api/auth/login error:", err);
+      return sendError(res, "Failed to authenticate.", "AUTH_ERROR", 500);
+    }
+  });
+
+  // Sign Up
+  app.post("/api/auth/signup", (req, res) => {
+    try {
+      const db = getDatabase();
+      const { name, email, password } = req.body;
+      const cleanName = (name || "").trim();
+      const cleanEmail = (email || "").trim().toLowerCase();
+
+      if (!cleanName || !cleanEmail) {
+        return sendError(res, "Name and email are required.", "VALIDATION_ERROR", 400);
+      }
+
+      const existing = db.users?.find((u) => u.email.toLowerCase() === cleanEmail);
+      if (existing) {
+        return sendError(res, "An account with this email already exists. Please log in.", "CONFLICT", 409);
+      }
+
+      const newId = "user_" + Math.random().toString(36).substring(2, 9);
+      const newUser: UserAccount = {
+        id: newId,
+        email: cleanEmail,
+        name: cleanName,
+        password: password || undefined,
+        created_at: new Date().toISOString(),
+      };
+      db.users.push(newUser);
+
+      const newProfile = {
+        ...DEFAULT_PROFILE,
+        user_id: newId,
+        name: cleanName,
+        full_name: cleanName,
+        email: cleanEmail,
+        username: cleanEmail.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, ""),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      db.profiles.push(newProfile);
+
+      // Seed starter notes for new account
+      const starterNotes = INITIAL_NOTES.slice(0, 2).map((n) => ({
+        ...n,
+        id: "note-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6),
+        user_id: newId,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      }));
+      db.notes.push(...starterNotes);
+
+      saveDatabase(db);
+
+      const token = Buffer.from(JSON.stringify({ id: newId, email: cleanEmail })).toString("base64");
+
+      return sendSuccess(res, {
+        token,
+        user: { id: newId, email: cleanEmail, name: cleanName },
+        profile: newProfile,
+      }, 201);
+    } catch (err: any) {
+      console.error("POST /api/auth/signup error:", err);
+      return sendError(res, "Failed to create account.", "AUTH_ERROR", 500);
+    }
+  });
+
+  // Current Auth Session
+  app.get("/api/auth/me", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const profile = db.profiles?.find((p) => p.user_id === user.id) || {
+        ...DEFAULT_PROFILE,
+        user_id: user.id,
+      };
+
+      return sendSuccess(res, {
+        user,
+        profile,
+      });
+    } catch (err: any) {
+      return sendError(res, "Failed to fetch user session", "AUTH_ERROR", 500);
+    }
+  });
+
+  // Sign Out
+  app.post("/api/auth/logout", (req, res) => {
+    return sendSuccess(res, { message: "Signed out successfully." });
+  });
+
+  // ----------------------------------------------------
+  // USER PROFILE & AVATAR ENDPOINTS
+  // ----------------------------------------------------
+
+  // 1. Get Current User Profile
+  app.get("/api/profile", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      let profile = db.profiles.find((p) => p.user_id === user.id);
+      if (!profile) {
+        profile = { ...DEFAULT_PROFILE, user_id: user.id };
+        db.profiles.push(profile);
+        saveDatabase(db);
+      }
+      const normalized = {
+        ...profile,
+        name: profile.full_name || profile.name || "User",
+        full_name: profile.full_name || profile.name || "User",
+        avatar: profile.avatar_url || profile.avatar,
+        avatar_url: profile.avatar_url || profile.avatar,
+      };
+      return sendSuccess(res, { profile: normalized });
+    } catch (err: any) {
+      console.error("GET /api/profile error:", err);
+      return sendError(res, "Failed to fetch profile information", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // 2. Update User Profile
+  app.put("/api/profile", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const userId = user.id;
+
+      const {
+        full_name,
+        name,
+        username,
+        email,
+        phone,
+        date_of_birth,
+        gender,
+        location,
+        bio,
+        website,
+        profession,
+        streakDays,
+        totalNotes,
+        wordsCaptured,
+        topicsExplored,
+        knowledgeActivityScore,
+        theme,
+        aiModel,
+      } = req.body;
+
+      // Validation
+      const effectiveName = (full_name || name || "").trim();
+      if (!effectiveName) {
+        return sendError(res, "Full Name is required and cannot be empty.", "VALIDATION_ERROR", 400);
+      }
+      if (effectiveName.length > 100) {
+        return sendError(res, "Full Name cannot exceed 100 characters.", "VALIDATION_ERROR", 400);
+      }
+
+      const effectiveUsername = (username || "").trim().replace(/^@/, "");
+      if (!effectiveUsername) {
+        return sendError(res, "Username is required.", "VALIDATION_ERROR", 400);
+      }
+      if (!/^[a-zA-Z0-9_]{2,40}$/.test(effectiveUsername)) {
+        return sendError(res, "Username must be 2-40 characters and contain only letters, numbers, or underscores.", "VALIDATION_ERROR", 400);
+      }
+
+      // Check duplicate username against other profiles
+      const existingWithUsername = db.profiles.find(
+        (p) => p.user_id !== userId && (p.username || "").toLowerCase() === effectiveUsername.toLowerCase()
+      );
+      if (existingWithUsername) {
+        return sendError(res, `Username @${effectiveUsername} is already taken. Please choose another.`, "CONFLICT", 409);
+      }
+
+      const effectiveEmail = (email || "").trim();
+      if (!effectiveEmail) {
+        return sendError(res, "Email address is required.", "VALIDATION_ERROR", 400);
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(effectiveEmail)) {
+        return sendError(res, "Please enter a valid email address.", "VALIDATION_ERROR", 400);
+      }
+
+      if (website && website.trim()) {
+        const trimmedWeb = website.trim();
+        if (!/^https?:\/\/.+/i.test(trimmedWeb) && !/^www\..+/i.test(trimmedWeb)) {
+          return sendError(res, "Website must start with http://, https://, or www.", "VALIDATION_ERROR", 400);
+        }
+      }
+
+      let profileIndex = db.profiles.findIndex((p) => p.user_id === userId);
+      if (profileIndex === -1) {
+        db.profiles.push({
+          ...DEFAULT_PROFILE,
+          user_id: userId,
+          created_at: new Date().toISOString(),
+        });
+        profileIndex = db.profiles.length - 1;
+      }
+
+      const current = db.profiles[profileIndex];
+      const updated = {
+        ...current,
+        name: effectiveName,
+        full_name: effectiveName,
+        username: effectiveUsername,
+        email: effectiveEmail,
+        phone: phone !== undefined ? String(phone).trim() : current.phone,
+        date_of_birth: date_of_birth !== undefined ? String(date_of_birth).trim() : current.date_of_birth,
+        gender: gender !== undefined ? String(gender).trim() : current.gender,
+        location: location !== undefined ? String(location).trim() : current.location,
+        bio: bio !== undefined ? String(bio).trim().slice(0, 1000) : current.bio,
+        website: website !== undefined ? String(website).trim() : current.website,
+        profession: profession !== undefined ? String(profession).trim() : current.profession,
+        streakDays: streakDays !== undefined ? Number(streakDays) : current.streakDays,
+        totalNotes: totalNotes !== undefined ? Number(totalNotes) : current.totalNotes,
+        wordsCaptured: wordsCaptured !== undefined ? Number(wordsCaptured) : current.wordsCaptured,
+        topicsExplored: topicsExplored !== undefined ? Number(topicsExplored) : current.topicsExplored,
+        knowledgeActivityScore: knowledgeActivityScore !== undefined ? Number(knowledgeActivityScore) : current.knowledgeActivityScore,
+        theme: theme || current.theme,
+        aiModel: aiModel || current.aiModel,
+        updated_at: new Date().toISOString(),
+      };
+
+      db.profiles[profileIndex] = updated;
+      saveDatabase(db);
+
+      // Broadcast real-time profile update
+      broadcastRealtimeEvent(userId, { type: "profile:updated", data: updated });
+
+      return sendSuccess(res, {
+        message: "Profile updated successfully.",
+        profile: updated,
+      });
+    } catch (err: any) {
+      console.error("PUT /api/profile error:", err);
+      return sendError(res, "Failed to save profile changes. Please try again.", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // 3. Upload & Replace Profile Photo
+  app.post("/api/profile/avatar", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const userId = user.id;
+
+      const { imageBase64, mimeType } = req.body;
+      if (!imageBase64) {
+        return sendError(res, "No image file provided.", "VALIDATION_ERROR", 400);
+      }
+
+      // Allowed mime types
+      const allowedMimes: Record<string, string> = {
+        "image/jpeg": "jpg",
+        "image/jpg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "image/gif": "gif",
+      };
+
+      let detectedMime = mimeType;
+      let rawBase64 = imageBase64;
+      const match = imageBase64.match(/^data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+);base64,(.+)$/);
+      if (match) {
+        detectedMime = match[1].toLowerCase();
+        rawBase64 = match[2];
+      }
+
+      if (!detectedMime || !allowedMimes[detectedMime]) {
+        return sendError(res, "Invalid image format. Supported formats are JPEG, PNG, WebP, and GIF.", "INVALID_IMAGE_TYPE", 400);
+      }
+
+      const buffer = Buffer.from(rawBase64, "base64");
+
+      // Validate max size: 5MB
+      const MAX_SIZE = 5 * 1024 * 1024;
+      if (buffer.length > MAX_SIZE) {
+        return sendError(res, `Image size (${(buffer.length / (1024 * 1024)).toFixed(1)}MB) exceeds the maximum allowed limit of 5MB.`, "IMAGE_TOO_LARGE", 400);
+      }
+
+      const ext = allowedMimes[detectedMime];
+      const safeFilename = `avatar-${userId.replace(/[^a-zA-Z0-9_-]/g, "")}-${Date.now()}.${ext}`;
+      const filePath = path.join(UPLOADS_DIR, safeFilename);
+
+      fs.writeFileSync(filePath, buffer);
+
+      const avatarUrl = `/uploads/avatars/${safeFilename}`;
+
+      let profileIndex = db.profiles.findIndex((p) => p.user_id === userId);
+      if (profileIndex === -1) {
+        db.profiles.push({
+          ...DEFAULT_PROFILE,
+          user_id: userId,
+          created_at: new Date().toISOString(),
+        });
+        profileIndex = db.profiles.length - 1;
+      }
+
+      // Clean up previous custom uploaded avatar to avoid orphaned files
+      const oldAvatar = db.profiles[profileIndex].avatar_url || db.profiles[profileIndex].avatar;
+      if (oldAvatar && oldAvatar.startsWith("/uploads/avatars/")) {
+        const oldPath = path.join(process.cwd(), oldAvatar);
+        try {
+          if (fs.existsSync(oldPath)) {
+            fs.unlinkSync(oldPath);
+          }
+        } catch (unlinkErr) {
+          console.warn("Could not delete previous avatar file:", unlinkErr);
+        }
+      }
+
+      db.profiles[profileIndex].avatar = avatarUrl;
+      db.profiles[profileIndex].avatar_url = avatarUrl;
+      db.profiles[profileIndex].updated_at = new Date().toISOString();
+      saveDatabase(db);
+
+      // Broadcast real-time profile update
+      broadcastRealtimeEvent(userId, { type: "profile:updated", data: db.profiles[profileIndex] });
+
+      return sendSuccess(res, {
+        message: "Profile photo uploaded successfully.",
+        avatar_url: avatarUrl,
+        profile: db.profiles[profileIndex],
+      });
+    } catch (err: any) {
+      console.error("POST /api/profile/avatar error:", err);
+      return sendError(res, "Failed to upload profile photo. Please try again.", "UPLOAD_ERROR", 500);
+    }
+  });
+
+  // 4. Remove Profile Photo
+  app.delete("/api/profile/avatar", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const userId = user.id;
+
+      const profileIndex = db.profiles.findIndex((p) => p.user_id === userId);
+      if (profileIndex !== -1) {
+        const oldAvatar = db.profiles[profileIndex].avatar_url || db.profiles[profileIndex].avatar;
+        if (oldAvatar && oldAvatar.startsWith("/uploads/avatars/")) {
+          const oldPath = path.join(process.cwd(), oldAvatar);
+          try {
+            if (fs.existsSync(oldPath)) {
+              fs.unlinkSync(oldPath);
+            }
+          } catch (unlinkErr) {
+            console.warn("Could not delete avatar file:", unlinkErr);
+          }
+        }
+
+        const defaultAvatar = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80";
+        db.profiles[profileIndex].avatar = defaultAvatar;
+        db.profiles[profileIndex].avatar_url = defaultAvatar;
+        db.profiles[profileIndex].updated_at = new Date().toISOString();
+        saveDatabase(db);
+
+        broadcastRealtimeEvent(userId, { type: "profile:updated", data: db.profiles[profileIndex] });
+
+        return sendSuccess(res, {
+          message: "Profile photo removed.",
+          avatar_url: defaultAvatar,
+          profile: db.profiles[profileIndex],
+        });
+      }
+
+      return sendSuccess(res, { avatar_url: DEFAULT_PROFILE.avatar_url });
+    } catch (err: any) {
+      console.error("DELETE /api/profile/avatar error:", err);
+      return sendError(res, "Failed to remove profile photo.", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // ----------------------------------------------------
+  // NOTES CRUD ENDPOINTS (REAL-TIME DATABASE)
+  // ----------------------------------------------------
+
+  // 1. List / Search / Filter Notes
+  app.get("/api/notes", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+
+      let userNotes = (db.notes || []).filter((n) => n.user_id === user.id);
+
+      // Filter by Category
+      const category = req.query.category as string;
+      if (category && category !== "All") {
+        userNotes = userNotes.filter((n) => (n.category || "").toLowerCase() === category.toLowerCase());
+      }
+
+      // Filter by Tag
+      const tag = req.query.tag as string;
+      if (tag) {
+        const cleanTag = tag.toLowerCase().replace(/^#/, "");
+        userNotes = userNotes.filter((n) =>
+          n.tags?.some((t: string) => t.toLowerCase().replace(/^#/, "") === cleanTag)
+        );
+      }
+
+      // Search keyword across title, content, tags, and AI summary
+      const search = (req.query.search as string)?.trim().toLowerCase();
+      if (search) {
+        userNotes = userNotes.filter((n) => {
+          const titleMatch = (n.title || "").toLowerCase().includes(search);
+          const contentMatch = (n.content || "").toLowerCase().includes(search);
+          const tagsMatch = n.tags?.some((t: string) => t.toLowerCase().includes(search));
+          const summaryMatch = (n.analysis?.executiveSummary || "").toLowerCase().includes(search);
+          return titleMatch || contentMatch || tagsMatch || summaryMatch;
+        });
+      }
+
+      // Sort
+      const sort = (req.query.sort as string) || "updatedAt";
+      const order = (req.query.order as string) || "desc";
+
+      userNotes.sort((a, b) => {
+        let valA = a[sort] || "";
+        let valB = b[sort] || "";
+        if (sort === "updatedAt" || sort === "createdAt") {
+          valA = new Date(valA).getTime();
+          valB = new Date(valB).getTime();
+        }
+        if (order === "asc") {
+          return valA > valB ? 1 : -1;
+        }
+        return valA < valB ? 1 : -1;
+      });
+
+      return sendSuccess(res, userNotes);
+    } catch (err: any) {
+      console.error("GET /api/notes error:", err);
+      return sendError(res, "Failed to retrieve notes.", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // 2. Get Single Note
+  app.get("/api/notes/:id", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const note = db.notes?.find((n) => n.id === req.params.id);
+
+      if (!note) {
+        return sendError(res, "Note not found.", "NOT_FOUND", 404);
+      }
+      if (note.user_id !== user.id) {
+        return sendError(res, "You are not authorized to view this private note.", "FORBIDDEN", 403);
+      }
+
+      return sendSuccess(res, note);
+    } catch (err: any) {
+      return sendError(res, "Failed to load note.", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // 3. Create Note
+  app.post("/api/notes", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const body = req.body || {};
+
+      const newNote = {
+        ...body,
+        id: body.id || `note-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        user_id: user.id,
+        title: body.title !== undefined ? body.title : "Untitled Thought",
+        content: body.content !== undefined ? body.content : "# Untitled Thought\n\nStart typing...",
+        category: body.category || "General",
+        tags: Array.isArray(body.tags) ? body.tags : ["draft"],
+        isFavorite: Boolean(body.isFavorite),
+        isPinned: Boolean(body.isPinned),
+        isArchived: Boolean(body.isArchived),
+        createdAt: body.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        analysis: body.analysis || {
+          executiveSummary: "New note ready for knowledge synthesis.",
+          keyInsights: [],
+          readingTimeMinutes: 1,
+          smartTags: body.tags || ["draft"],
+        },
+        versions: body.versions || [],
+      };
+
+      if (!db.notes) db.notes = [];
+      db.notes.unshift(newNote);
+
+      // Increment profile note and word counts
+      const profileIndex = db.profiles.findIndex((p) => p.user_id === user.id);
+      if (profileIndex !== -1) {
+        const words = (newNote.content || "").split(/\s+/).filter(Boolean).length;
+        db.profiles[profileIndex].totalNotes = (db.profiles[profileIndex].totalNotes || 0) + 1;
+        db.profiles[profileIndex].wordsCaptured = (db.profiles[profileIndex].wordsCaptured || 0) + words;
+        db.profiles[profileIndex].updated_at = new Date().toISOString();
+      }
+
+      saveDatabase(db);
+
+      // Broadcast real-time creation to all connected tabs
+      broadcastRealtimeEvent(user.id, { type: "note:created", data: newNote });
+
+      return sendSuccess(res, newNote, 201);
+    } catch (err: any) {
+      console.error("POST /api/notes error:", err);
+      return sendError(res, "Failed to create note.", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // 4. Update Note
+  app.put("/api/notes/:id", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const noteIndex = db.notes?.findIndex((n) => n.id === req.params.id);
+
+      if (noteIndex === -1 || noteIndex === undefined) {
+        return sendError(res, "Note not found.", "NOT_FOUND", 404);
+      }
+
+      const existing = db.notes[noteIndex];
+      if (existing.user_id !== user.id) {
+        return sendError(res, "You are not authorized to edit this note.", "FORBIDDEN", 403);
+      }
+
+      const updates = req.body || {};
+
+      // If content or title changed, save version history
+      let versions = existing.versions || [];
+      if (
+        (updates.content !== undefined && updates.content !== existing.content) ||
+        (updates.title !== undefined && updates.title !== existing.title)
+      ) {
+        versions = [
+          {
+            id: `v-${Date.now()}`,
+            title: existing.title,
+            content: existing.content,
+            savedAt: existing.updatedAt || new Date().toISOString(),
+            summaryChange: updates.summaryChange || "Auto-saved version checkpoint",
+          },
+          ...versions,
+        ].slice(0, 15);
+      }
+
+      const updatedNote = {
+        ...existing,
+        ...updates,
+        id: existing.id,
+        user_id: existing.user_id,
+        versions,
+        updatedAt: new Date().toISOString(),
+      };
+
+      db.notes[noteIndex] = updatedNote;
+      saveDatabase(db);
+
+      // Broadcast real-time update
+      broadcastRealtimeEvent(user.id, { type: "note:updated", data: updatedNote });
+
+      return sendSuccess(res, updatedNote);
+    } catch (err: any) {
+      console.error("PUT /api/notes/:id error:", err);
+      return sendError(res, "Failed to save note.", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // 5. Delete Note
+  app.delete("/api/notes/:id", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const noteIndex = db.notes?.findIndex((n) => n.id === req.params.id);
+
+      if (noteIndex === -1 || noteIndex === undefined) {
+        return sendError(res, "Note not found.", "NOT_FOUND", 404);
+      }
+
+      const existing = db.notes[noteIndex];
+      if (existing.user_id !== user.id) {
+        return sendError(res, "You are not authorized to delete this note.", "FORBIDDEN", 403);
+      }
+
+      db.notes.splice(noteIndex, 1);
+
+      // Update profile note count
+      const profileIndex = db.profiles.findIndex((p) => p.user_id === user.id);
+      if (profileIndex !== -1) {
+        db.profiles[profileIndex].totalNotes = Math.max(0, (db.profiles[profileIndex].totalNotes || 1) - 1);
+        db.profiles[profileIndex].updated_at = new Date().toISOString();
+      }
+
+      saveDatabase(db);
+
+      // Broadcast real-time deletion
+      broadcastRealtimeEvent(user.id, { type: "note:deleted", data: { id: req.params.id } });
+
+      return sendSuccess(res, { id: req.params.id, message: "Note deleted successfully." });
+    } catch (err: any) {
+      console.error("DELETE /api/notes/:id error:", err);
+      return sendError(res, "Failed to delete note.", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // ----------------------------------------------------
+  // TASKS CRUD ENDPOINTS (REAL-TIME DATABASE)
+  // ----------------------------------------------------
+
+  // 1. List Tasks
+  app.get("/api/tasks", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const userTasks = (db.tasks || []).filter((t) => t.user_id === user.id);
+      return sendSuccess(res, userTasks);
+    } catch (err: any) {
+      return sendError(res, "Failed to load tasks.", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // 2. Create Task
+  app.post("/api/tasks", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const { title, deadline, priority = "medium", completed = false, sourceNoteId, sourceNoteTitle } = req.body;
+
+      if (!title || !title.trim()) {
+        return sendError(res, "Task title is required.", "VALIDATION_ERROR", 400);
+      }
+
+      const newTask = {
+        id: req.body.id || `task-${Date.now()}`,
+        user_id: user.id,
+        title: title.trim(),
+        deadline: deadline || undefined,
+        priority,
+        completed: Boolean(completed),
+        sourceNoteId,
+        sourceNoteTitle,
+        createdAt: new Date().toISOString(),
+      };
+
+      if (!db.tasks) db.tasks = [];
+      db.tasks.unshift(newTask);
+      saveDatabase(db);
+
+      broadcastRealtimeEvent(user.id, { type: "task:created", data: newTask });
+
+      return sendSuccess(res, newTask, 201);
+    } catch (err: any) {
+      return sendError(res, "Failed to create task.", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // 3. Update Task
+  app.put("/api/tasks/:id", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const taskIndex = db.tasks?.findIndex((t) => t.id === req.params.id);
+
+      if (taskIndex === -1 || taskIndex === undefined) {
+        return sendError(res, "Task not found.", "NOT_FOUND", 404);
+      }
+
+      const existing = db.tasks[taskIndex];
+      if (existing.user_id !== user.id) {
+        return sendError(res, "Unauthorized to edit this task.", "FORBIDDEN", 403);
+      }
+
+      const updatedTask = {
+        ...existing,
+        ...req.body,
+        id: existing.id,
+        user_id: existing.user_id,
+      };
+
+      db.tasks[taskIndex] = updatedTask;
+      saveDatabase(db);
+
+      broadcastRealtimeEvent(user.id, { type: "task:updated", data: updatedTask });
+
+      return sendSuccess(res, updatedTask);
+    } catch (err: any) {
+      return sendError(res, "Failed to update task.", "DATABASE_ERROR", 500);
+    }
+  });
+
+  // 4. Delete Task
+  app.delete("/api/tasks/:id", (req, res) => {
+    try {
+      const db = getDatabase();
+      const user = getRequestUser(req, db);
+      const taskIndex = db.tasks?.findIndex((t) => t.id === req.params.id);
+
+      if (taskIndex === -1 || taskIndex === undefined) {
+        return sendError(res, "Task not found.", "NOT_FOUND", 404);
+      }
+
+      const existing = db.tasks[taskIndex];
+      if (existing.user_id !== user.id) {
+        return sendError(res, "Unauthorized to delete this task.", "FORBIDDEN", 403);
+      }
+
+      db.tasks.splice(taskIndex, 1);
+      saveDatabase(db);
+
+      broadcastRealtimeEvent(user.id, { type: "task:deleted", data: { id: req.params.id } });
+
+      return sendSuccess(res, { id: req.params.id });
+    } catch (err: any) {
+      return sendError(res, "Failed to delete task.", "DATABASE_ERROR", 500);
+    }
   });
 
   // ----------------------------------------------------

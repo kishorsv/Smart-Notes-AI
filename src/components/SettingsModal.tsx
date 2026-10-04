@@ -19,6 +19,7 @@ interface SettingsModalProps {
   user: UserProfile;
   notes: Note[];
   onUpdateUser: (user: Partial<UserProfile>) => void;
+  onOpenProfile?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -27,6 +28,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   user,
   notes,
   onUpdateUser,
+  onOpenProfile,
 }) => {
   const [tab, setTab] = useState<'general' | 'ai' | 'backup' | 'shortcuts'>('general');
   const [name, setName] = useState(user.name);
@@ -129,6 +131,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span className="text-amber-400 font-mono font-bold">{user.streakDays} Days</span>
                 </div>
               </div>
+
+              {onOpenProfile && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenProfile();
+                  }}
+                  className="w-full p-3.5 rounded-2xl bg-[#D1FF00]/10 hover:bg-[#D1FF00]/20 border border-[#D1FF00]/30 text-[#D1FF00] text-xs font-bold font-mono flex items-center justify-between transition-colors group"
+                >
+                  <div className="flex items-center gap-2">
+                    <User className="w-4 h-4 text-[#D1FF00]" />
+                    <span>Manage Full Profile, Bio & Photo</span>
+                  </div>
+                  <span className="group-hover:translate-x-0.5 transition-transform">Open Hub →</span>
+                </button>
+              )}
             </div>
           )}
 

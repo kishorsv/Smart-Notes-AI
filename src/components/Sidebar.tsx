@@ -18,7 +18,9 @@ import {
   Zap,
   Layers,
   FolderOpen,
-  LayoutTemplate
+  LayoutTemplate,
+  User,
+  Radio
 } from 'lucide-react';
 import { NoteCategory } from '../types';
 
@@ -38,6 +40,7 @@ interface SidebarProps {
   isOpen: boolean;
   onCloseMobile?: () => void;
   onOpenTemplates?: () => void;
+  realtimeStatus?: 'connected' | 'reconnecting' | 'offline';
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -56,10 +59,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isOpen,
   onCloseMobile,
   onOpenTemplates,
+  realtimeStatus = 'connected',
 }) => {
   const navItems = [
     { id: 'home', label: 'Dashboard', icon: Home },
     { id: 'notes', label: 'My Notes', icon: FileText, badge: noteCount },
+    { id: 'profile', label: 'My Profile', icon: User },
     { id: 'ask-ai', label: 'Ask Second Brain', icon: Bot, highlight: true },
     { id: 'tasks', label: 'Smart Tasks', icon: CheckSquare, badge: taskCount },
     { id: 'graph', label: 'Knowledge Graph', icon: Network },
@@ -261,7 +266,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           <div className="flex items-center justify-between text-[9px] text-[#888888] uppercase tracking-widest font-mono">
-            <span>Health: Stable</span>
+            <span className="flex items-center gap-1.5">
+              <span className={`w-1.5 h-1.5 rounded-full ${
+                realtimeStatus === 'connected' ? 'bg-[#D1FF00] animate-pulse' : realtimeStatus === 'reconnecting' ? 'bg-amber-400 animate-ping' : 'bg-zinc-600'
+              }`} />
+              <span className={realtimeStatus === 'connected' ? 'text-[#D1FF00]' : 'text-zinc-400'}>
+                {realtimeStatus === 'connected' ? 'Live Synced' : realtimeStatus === 'reconnecting' ? 'Reconnecting' : 'Offline'}
+              </span>
+            </span>
             <span>Latency: 12ms</span>
           </div>
         </div>

@@ -1,9 +1,20 @@
 import { Note, SmartTask, DailyBrief, KnowledgeMemoryItem, IdeaFusionItem, KnowledgeGapItem, DuplicateGroup, UserProfile } from '../types';
 
 export const INITIAL_USER: UserProfile = {
+  user_id: 'user_kishor_01',
   name: 'Kishor',
+  full_name: 'Kishor',
+  username: 'kishor',
   email: 'kishukishorsv123@gmail.com',
+  phone: '+1 (555) 234-5678',
+  date_of_birth: '1998-05-14',
+  gender: 'Male',
+  location: 'San Francisco, CA',
+  bio: 'Building the next-generation AI-powered second brain platform. Exploring Graph RAG, React 19 architecture, and cognitive knowledge synthesis.',
+  website: 'https://smart-notes-ai-ten.vercel.app',
+  profession: 'Staff AI Engineer & Knowledge Architect',
   avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
   streakDays: 7,
   totalNotes: 6,
   wordsCaptured: 2480,
@@ -12,6 +23,8 @@ export const INITIAL_USER: UserProfile = {
   useCases: ['Coding', 'Study', 'Research', 'Ideas'],
   theme: 'dark',
   aiModel: 'gemini-3.7-flash',
+  created_at: '2026-08-01T00:00:00.000Z',
+  updated_at: '2026-10-03T12:00:00.000Z'
 };
 
 export const INITIAL_NOTES: Note[] = [

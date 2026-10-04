@@ -28,6 +28,9 @@ interface NavbarProps {
   onOpenFocusMode: () => void;
   onOpenSettings: () => void;
   onToggleLanding: () => void;
+  realtimeStatus?: 'connected' | 'reconnecting' | 'offline';
+  onOpenStatus?: () => void;
+  onOpenAuth?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -41,14 +44,22 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenFocusMode,
   onOpenSettings,
   onToggleLanding,
+  realtimeStatus = 'connected',
+  onOpenStatus,
+  onOpenAuth,
 }) => {
   const [isNewMenuOpen, setIsNewMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setIsNewMenuOpen(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setIsUserMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -83,12 +94,20 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="h-4 w-[1px] bg-[#2A2A2C] hidden md:block" />
 
         {/* Live Operational Status Indicator */}
-        <div className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full bg-[#161618] border border-[#2A2A2C] text-[#888888] text-xs">
-          <span className="w-2 h-2 rounded-full bg-[#D1FF00] animate-pulse" />
+        <button
+          onClick={onOpenStatus}
+          className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full bg-[#161618] hover:bg-[#202024] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[#888888] text-xs transition-colors cursor-pointer"
+          title="Click to view live system diagnostics"
+        >
+          <span className={`w-2 h-2 rounded-full ${
+            realtimeStatus === 'connected' ? 'bg-[#D1FF00] animate-pulse' : realtimeStatus === 'reconnecting' ? 'bg-amber-400 animate-ping' : 'bg-zinc-500'
+          }`} />
           <span className="text-[10px] font-mono uppercase tracking-widest text-[#EDEDED]">
-            System Status: <span className="text-[#D1FF00] font-bold">Operational</span>
+            System Status: <span className={realtimeStatus === 'connected' ? 'text-[#D1FF00] font-bold' : 'text-amber-400 font-bold'}>
+              {realtimeStatus === 'connected' ? 'Live Operational' : realtimeStatus === 'reconnecting' ? 'Reconnecting' : 'Offline'}
+            </span>
           </span>
-        </div>
+        </button>
       </div>
 
       {/* Center Search / Universal Command Trigger */}
@@ -210,20 +229,82 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
 
-        {/* User Avatar & Settings */}
-        <button
-          onClick={onOpenSettings}
-          className="flex items-center gap-2.5 p-1 pl-2 pr-2.5 rounded-2xl bg-[#161618] hover:bg-[#1F1F22] border border-[#2A2A2C] text-xs transition-colors"
-        >
-          <img
-            src={user.avatar}
-            alt={user.name}
-            className="w-6 h-6 rounded-xl object-cover ring-1 ring-[#D1FF00]/30"
-            referrerPolicy="no-referrer"
-          />
-          <span className="font-semibold text-xs text-[#EDEDED] hidden sm:inline">{user.name}</span>
-          <Sliders className="w-3.5 h-3.5 text-[#888888]" />
-        </button>
+        {/* User Avatar & Dropdown */}
+        <div className="relative" ref={userMenuRef}>
+          <button
+            onClick={() => setIsUserMenuOpen((prev) => !prev)}
+            className="flex items-center gap-2.5 p-1 pl-2 pr-2.5 rounded-2xl bg-[#161618] hover:bg-[#1F1F22] border border-[#2A2A2C] text-xs transition-colors"
+          >
+            <img
+              src={user.avatar_url || user.avatar}
+              alt={user.full_name || user.name}
+              className="w-6 h-6 rounded-xl object-cover ring-1 ring-[#D1FF00]/30"
+              referrerPolicy="no-referrer"
+            />
+            <span className="font-semibold text-xs text-[#EDEDED] hidden sm:inline">{user.full_name || user.name}</span>
+            <ChevronDown className="w-3.5 h-3.5 text-[#888888]" />
+          </button>
+
+          {isUserMenuOpen && (
+            <div className="absolute right-0 mt-2 w-64 bg-[#161618] border border-[#2A2A2C] rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="px-3 py-2 border-b border-[#2A2A2C] mb-1">
+                <div className="font-bold text-xs text-[#EDEDED] truncate">{user.full_name || user.name}</div>
+                <div className="text-[10px] text-[#D1FF00] font-mono">@{user.username || 'kishor'}</div>
+                <div className="text-[10px] text-[#888888] font-mono truncate">{user.email}</div>
+              </div>
+
+              <button
+                onClick={() => {
+                  onNavigate('profile');
+                  setIsUserMenuOpen(false);
+                }}
+                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#EDEDED] hover:bg-[#2A2A2C] flex items-center gap-2.5 transition-colors"
+              >
+                <div className="w-6 h-6 rounded-lg bg-[#D1FF00]/10 flex items-center justify-center text-[#D1FF00]">
+                  <Sparkles className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <div className="font-bold text-[#D1FF00]">My Profile & Photo</div>
+                  <div className="text-[10px] text-[#888888]">Edit credentials, bio, links</div>
+                </div>
+              </button>
+
+              {onOpenAuth && (
+                <button
+                  onClick={() => {
+                    onOpenAuth();
+                    setIsUserMenuOpen(false);
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#EDEDED] hover:bg-[#2A2A2C] flex items-center gap-2.5 transition-colors"
+                >
+                  <div className="w-6 h-6 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+                    <Sliders className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <div className="font-bold">Security & Accounts</div>
+                    <div className="text-[10px] text-[#888888]">Switch user or sign out</div>
+                  </div>
+                </button>
+              )}
+
+              <button
+                onClick={() => {
+                  onOpenSettings();
+                  setIsUserMenuOpen(false);
+                }}
+                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#EDEDED] hover:bg-[#2A2A2C] flex items-center gap-2.5 transition-colors"
+              >
+                <div className="w-6 h-6 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-400">
+                  <Sliders className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <div className="font-bold">Settings & Backups</div>
+                  <div className="text-[10px] text-[#888888]">Export, AI reasoning, shortcuts</div>
+                </div>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

@@ -10,6 +10,8 @@ import {
 import { Note, SmartTask, DailyBrief, UserProfile, NoteCategory, NoteTemplate } from './types';
 import { TemplatesModal } from './components/TemplatesModal';
 import { processTemplatePlaceholders } from './data/templatesData';
+import { api } from './services/api';
+import { realtime, RealtimeStatus } from './services/realtime';
 
 // Components
 import { Navbar } from './components/Navbar';
@@ -28,6 +30,9 @@ import { CommandPalette } from './components/CommandPalette';
 import { FocusModeModal } from './components/FocusModeModal';
 import { SettingsModal } from './components/SettingsModal';
 import { LandingPageModal } from './components/LandingPageModal';
+import { ProfileView } from './components/ProfileView';
+import { AuthModal } from './components/AuthModal';
+import { SystemStatusModal } from './components/SystemStatusModal';
 
 export function App() {
   // 1. Core State
@@ -58,15 +63,96 @@ export function App() {
   const [askAIQuery, setAskAIQuery] = useState<string>('');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  // 3. Modals & Audio State
+  // 3. Modals, Realtime & Audio State
+  const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>('connected');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isTemplatesModalOpen, setIsTemplatesModalOpen] = useState(false);
   const [focusModeNote, setFocusModeNote] = useState<Note | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLandingOpen, setIsLandingOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isSystemStatusOpen, setIsSystemStatusOpen] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
-  // Save to localStorage
+  // 4. Connect to Real-Time SSE Stream & Fetch Real Database
+  useEffect(() => {
+    let isMounted = true;
+    const currentUserId = user.user_id || 'user_kishor_01';
+    realtime.init(currentUserId);
+
+    const unsubscribeStatus = realtime.onStatusChange((status) => {
+      if (isMounted) setRealtimeStatus(status);
+    });
+
+    const unsubscribeEvents = realtime.onEvent((event) => {
+      if (!isMounted) return;
+
+      if (event.type === 'note:created') {
+        setNotes((prev) => {
+          if (prev.some((n) => n.id === event.data.id)) return prev;
+          return [event.data, ...prev];
+        });
+      } else if (event.type === 'note:updated') {
+        setNotes((prev) =>
+          prev.map((n) => (n.id === event.data.id ? { ...n, ...event.data } : n))
+        );
+      } else if (event.type === 'note:deleted') {
+        setNotes((prev) => prev.filter((n) => n.id !== event.data.id));
+      } else if (event.type === 'task:created') {
+        setTasks((prev) => {
+          if (prev.some((t) => t.id === event.data.id)) return prev;
+          return [event.data, ...prev];
+        });
+      } else if (event.type === 'task:updated') {
+        setTasks((prev) =>
+          prev.map((t) => (t.id === event.data.id ? { ...t, ...event.data } : t))
+        );
+      } else if (event.type === 'task:deleted') {
+        setTasks((prev) => prev.filter((t) => t.id !== event.data.id));
+      } else if (event.type === 'profile:updated') {
+        setUser((prev) => ({ ...prev, ...event.data }));
+      }
+    });
+
+    // Initial database synchronization
+    const syncDatabase = async () => {
+      try {
+        const [fetchedNotes, fetchedTasks, fetchedProfile] = await Promise.allSettled([
+          api.getNotes(),
+          api.getTasks(),
+          api.getProfile(),
+        ]);
+
+        if (isMounted) {
+          if (fetchedNotes.status === 'fulfilled' && Array.isArray(fetchedNotes.value) && fetchedNotes.value.length > 0) {
+            setNotes(fetchedNotes.value);
+            if (!selectedNoteId) {
+              setSelectedNoteId(fetchedNotes.value[0].id);
+            }
+          }
+          if (fetchedTasks.status === 'fulfilled' && Array.isArray(fetchedTasks.value) && fetchedTasks.value.length > 0) {
+            setTasks(fetchedTasks.value);
+          }
+          if (fetchedProfile.status === 'fulfilled' && fetchedProfile.value) {
+            setUser((prev) => ({ ...prev, ...fetchedProfile.value }));
+          }
+        }
+      } catch (err) {
+        console.warn('Initial database sync error, falling back to cache:', err);
+      }
+    };
+
+    syncDatabase();
+
+    return () => {
+      isMounted = false;
+      unsubscribeStatus();
+      unsubscribeEvents();
+      realtime.close();
+    };
+  }, []);
+
+  // Save local cache for offline resilience
   useEffect(() => {
     localStorage.setItem('smart_notes_data', JSON.stringify(notes));
   }, [notes]);
@@ -95,8 +181,8 @@ export function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [notes]);
 
-  // Handlers
-  const handleCreateNewNote = () => {
+  // Handlers connected to real database
+  const handleCreateNewNote = async () => {
     const newNote: Note = {
       id: 'note-' + Date.now(),
       title: 'Untitled Thought',
@@ -118,21 +204,28 @@ export function App() {
     setNotes((prev) => [newNote, ...prev]);
     setSelectedNoteId(newNote.id);
     setCurrentView('notes');
+
+    try {
+      await api.createNote(newNote);
+    } catch (e) {
+      console.warn('Note created locally, database sync error:', e);
+    }
   };
 
-  const handleSelectTemplate = (template: NoteTemplate, mode: 'create-new' | 'apply-current' = 'create-new') => {
+  const handleSelectTemplate = async (template: NoteTemplate, mode: 'create-new' | 'apply-current' = 'create-new') => {
     const processed = processTemplatePlaceholders(template.content, template.defaultTitle);
 
     if (mode === 'apply-current' && selectedNoteId) {
       const active = notes.find((n) => n.id === selectedNoteId);
       if (active) {
-        handleSaveNote({
+        const updates = {
           id: active.id,
           title: active.title.startsWith('Untitled') || !active.title ? processed.title : active.title,
           content: processed.content,
           category: template.category,
           tags: Array.from(new Set([...(active.tags || []), ...template.tags])),
-        });
+        };
+        handleSaveNote(updates);
         setCurrentView('notes');
         return;
       }
@@ -160,9 +253,15 @@ export function App() {
     setNotes((prev) => [newNote, ...prev]);
     setSelectedNoteId(newNote.id);
     setCurrentView('notes');
+
+    try {
+      await api.createNote(newNote);
+    } catch (e) {
+      console.warn('Template note created locally, database sync error:', e);
+    }
   };
 
-  const handleSaveNote = (updatedFields: Partial<Note>) => {
+  const handleSaveNote = async (updatedFields: Partial<Note>) => {
     setNotes((prev) =>
       prev.map((n) =>
         n.id === updatedFields.id
@@ -170,13 +269,27 @@ export function App() {
           : n
       )
     );
+
+    if (updatedFields.id) {
+      try {
+        await api.updateNote(updatedFields.id, updatedFields);
+      } catch (e) {
+        console.warn('Note updated locally, database sync error:', e);
+      }
+    }
   };
 
-  const handleDeleteNote = (id: string) => {
+  const handleDeleteNote = async (id: string) => {
     setNotes((prev) => prev.filter((n) => n.id !== id));
     if (selectedNoteId === id) {
       const remaining = notes.filter((n) => n.id !== id);
       setSelectedNoteId(remaining[0]?.id || null);
+    }
+
+    try {
+      await api.deleteNote(id);
+    } catch (e) {
+      console.warn('Note deleted locally, database sync error:', e);
     }
   };
 
@@ -211,8 +324,10 @@ export function App() {
       totalNotes: (prev.totalNotes || notes.length) + 1,
     }));
 
-    // Trigger AI analysis asynchronously
     try {
+      await api.createNote(newNote);
+
+      // Trigger AI analysis asynchronously
       const res = await fetch('/api/ai/analyze-note', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -227,23 +342,95 @@ export function App() {
     }
   };
 
-  const handleToggleTask = (taskId: string) => {
+  const handleToggleTask = async (taskId: string) => {
+    const target = tasks.find((t) => t.id === taskId);
+    const newCompleted = target ? !target.completed : true;
+
     setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, completed: !t.completed } : t))
+      prev.map((t) => (t.id === taskId ? { ...t, completed: newCompleted } : t))
     );
+
+    try {
+      await api.updateTask(taskId, { completed: newCompleted });
+    } catch (e) {
+      console.warn('Task updated locally, database sync error:', e);
+    }
   };
 
-  const handleDeleteTask = (taskId: string) => {
+  const handleDeleteTask = async (taskId: string) => {
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
+
+    try {
+      await api.deleteTask(taskId);
+    } catch (e) {
+      console.warn('Task deleted locally, database sync error:', e);
+    }
   };
 
-  const handleAddTask = (taskData: Omit<SmartTask, 'id' | 'createdAt'>) => {
+  const handleAddTask = async (taskData: Omit<SmartTask, 'id' | 'createdAt'>) => {
     const newTask: SmartTask = {
       ...taskData,
       id: 'task-' + Date.now(),
       createdAt: new Date().toISOString(),
     };
     setTasks((prev) => [newTask, ...prev]);
+
+    try {
+      await api.createTask(newTask);
+    } catch (e) {
+      console.warn('Task created locally, database sync error:', e);
+    }
+  };
+
+  const handleUpdateProfile = async (updatedFields: Partial<UserProfile>) => {
+    setUser((prev) => ({ ...prev, ...updatedFields }));
+    try {
+      const res = await api.updateProfile(updatedFields);
+      if (res) {
+        setUser((prev) => ({ ...prev, ...res }));
+      }
+    } catch (e) {
+      console.warn('Profile updated locally, database sync error:', e);
+    }
+  };
+
+  const handleAuthSuccess = async (authUser: any, authProfile: UserProfile) => {
+    setUser(authProfile);
+    api.setUserId(authUser.id);
+    realtime.setUserId(authUser.id);
+
+    // Refresh user's data from server
+    try {
+      const [fetchedNotes, fetchedTasks] = await Promise.all([
+        api.getNotes(),
+        api.getTasks(),
+      ]);
+      setNotes(fetchedNotes);
+      setTasks(fetchedTasks);
+      if (fetchedNotes.length > 0) {
+        setSelectedNoteId(fetchedNotes[0].id);
+      }
+    } catch (e) {
+      console.error('Error fetching data for logged-in user:', e);
+    }
+  };
+
+  const handleLogout = async () => {
+    await api.logout();
+    setUser(INITIAL_USER);
+    api.setUserId('user_kishor_01');
+    realtime.setUserId('user_kishor_01');
+    try {
+      const [fetchedNotes, fetchedTasks] = await Promise.all([
+        api.getNotes(),
+        api.getTasks(),
+      ]);
+      setNotes(fetchedNotes);
+      setTasks(fetchedTasks);
+    } catch (e) {
+      setNotes(INITIAL_NOTES);
+      setTasks(INITIAL_TASKS);
+    }
   };
 
   const handlePlayDailyBriefAudio = () => {
@@ -297,6 +484,9 @@ export function App() {
         }}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onToggleLanding={() => setIsLandingOpen(true)}
+        realtimeStatus={realtimeStatus}
+        onOpenStatus={() => setIsSystemStatusOpen(true)}
+        onOpenAuth={() => setIsAuthModalOpen(true)}
       />
 
       {/* 2. Main Workspace Layout */}
@@ -324,6 +514,7 @@ export function App() {
           isOpen={isMobileSidebarOpen}
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
           onOpenTemplates={() => setIsTemplatesModalOpen(true)}
+          realtimeStatus={realtimeStatus}
         />
 
         {/* Dynamic View Canvas */}
@@ -367,6 +558,15 @@ export function App() {
               onSelectCategory={setSelectedCategory}
               selectedTag={selectedTag}
               onSelectTag={setSelectedTag}
+            />
+          )}
+
+          {currentView === 'profile' && (
+            <ProfileView
+              user={user}
+              notes={notes}
+              onUpdateUser={handleUpdateProfile}
+              onNavigate={(v) => setCurrentView(v)}
             />
           )}
 
@@ -473,6 +673,7 @@ export function App() {
                 };
                 setNotes((prev) => [newN, ...prev]);
                 setSelectedNoteId(newN.id);
+                api.createNote(newN).catch((e) => console.warn(e));
               }}
               onNavigate={(v) => setCurrentView(v)}
             />
@@ -519,7 +720,22 @@ export function App() {
         onClose={() => setIsSettingsOpen(false)}
         user={user}
         notes={notes}
-        onUpdateUser={(up) => setUser((prev) => ({ ...prev, ...up }))}
+        onUpdateUser={handleUpdateProfile}
+        onOpenProfile={() => setCurrentView('profile')}
+      />
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        currentUser={user}
+        onAuthSuccess={handleAuthSuccess}
+        onLogout={handleLogout}
+      />
+
+      <SystemStatusModal
+        isOpen={isSystemStatusOpen}
+        onClose={() => setIsSystemStatusOpen(false)}
+        realtimeStatus={realtimeStatus}
       />
 
       <LandingPageModal
@@ -531,3 +747,4 @@ export function App() {
   );
 }
 export default App;
+
