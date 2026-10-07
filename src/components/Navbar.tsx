@@ -102,32 +102,37 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Live Operational Status Indicator */}
         <button
           onClick={onOpenStatus}
-          className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full bg-[#161618] hover:bg-[#202024] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[#888888] text-xs transition-colors cursor-pointer"
+          className="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-[#161618] hover:bg-[#202024] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[#888888] text-xs transition-colors cursor-pointer shrink-0"
           title="Click to view live system diagnostics"
         >
-          <span className={`w-2 h-2 rounded-full ${
+          <span className={`w-2 h-2 rounded-full shrink-0 ${
             realtimeStatus === 'connected' ? 'bg-[#D1FF00] animate-pulse' : realtimeStatus === 'reconnecting' ? 'bg-amber-400 animate-ping' : 'bg-zinc-500'
           }`} />
-          <span className="text-[10px] font-mono uppercase tracking-widest text-[#EDEDED]">
-            System Status: <span className={realtimeStatus === 'connected' ? 'text-[#D1FF00] font-bold' : 'text-amber-400 font-bold'}>
-              {realtimeStatus === 'connected' ? 'Live Operational' : realtimeStatus === 'reconnecting' ? 'Reconnecting' : 'Offline'}
+          <span className="text-[10px] font-mono uppercase tracking-widest text-[#EDEDED] whitespace-nowrap">
+            Status: <span className={realtimeStatus === 'connected' ? 'text-[#D1FF00] font-bold' : 'text-amber-400 font-bold'}>
+              {realtimeStatus === 'connected' ? 'Live' : realtimeStatus === 'reconnecting' ? 'Reconnecting' : 'Offline'}
             </span>
           </span>
         </button>
       </div>
 
       {/* Center Search / Universal Command Trigger */}
-      <div className="flex-1 max-w-md mx-6 hidden md:block">
+      <div className="flex-1 max-w-md mx-2 sm:mx-4 lg:mx-6 hidden md:block min-w-0">
         <button
+          type="button"
           onClick={onOpenCommand}
-          className="w-full h-10 px-4 rounded-2xl bg-[#161618] hover:bg-[#1A1A1D] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[#888888] hover:text-[#EDEDED] flex items-center justify-between text-xs transition-all shadow-inner group"
+          className="w-full h-10 px-3.5 sm:px-4 rounded-2xl bg-[#161618] hover:bg-[#1A1A1D] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[#888888] hover:text-[#EDEDED] flex items-center justify-between text-xs transition-all shadow-inner group overflow-hidden cursor-pointer"
+          title="Search notes, query brain, or type / (⌘K)"
         >
-          <div className="flex items-center gap-2.5">
-            <Search className="w-3.5 h-3.5 text-[#888888] group-hover:text-[#D1FF00] transition-colors" />
-            <span className="text-xs">Search notes, query brain, or type <code className="text-[#D1FF00]">/</code>...</span>
+          <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
+            <Search className="w-3.5 h-3.5 text-[#888888] group-hover:text-[#D1FF00] transition-colors shrink-0" />
+            <span className="text-xs truncate whitespace-nowrap text-left text-zinc-400 group-hover:text-zinc-200">
+              <span className="hidden xl:inline">Search notes, query brain, or type <code className="text-[#D1FF00] font-mono">/</code>...</span>
+              <span className="xl:hidden">Search notes or type <code className="text-[#D1FF00] font-mono">/</code>...</span>
+            </span>
           </div>
-          <div className="flex items-center gap-1">
-            <kbd className="px-2 py-0.5 rounded-lg bg-[#2A2A2C] text-[10px] font-mono text-[#D1FF00] border border-white/5 flex items-center">
+          <div className="flex items-center gap-1 shrink-0 ml-2">
+            <kbd className="px-2 py-0.5 rounded-lg bg-[#2A2A2C] text-[10px] font-mono text-[#D1FF00] border border-white/5 flex items-center font-bold shadow-sm select-none">
               <Command className="w-2.5 h-2.5 mr-0.5" /> K
             </kbd>
           </div>
