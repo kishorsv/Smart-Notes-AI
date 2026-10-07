@@ -35,7 +35,10 @@ import {
   Briefcase,
   PenTool,
   Target,
-  Square
+  Square,
+  Save,
+  AlertTriangle,
+  X
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Note, NoteCategory, SmartTask, NoteTemplate } from '../types';
@@ -85,7 +88,27 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [editorMode, setEditorMode] = useState<'write' | 'preview' | 'split'>('write');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+  // Manual explicit save action
+  const handleManualSave = async () => {
+    if (!activeNote) return;
+    setSaveStatus('saving');
+    try {
+      await onSaveNote({
+        id: activeNote.id,
+        title: title.trim() || 'Untitled Thought',
+        content,
+        category,
+        tags,
+      });
+      setSaveStatus('saved');
+    } catch (e) {
+      console.warn('Manual save error:', e);
+      setSaveStatus('error');
+    }
+  };
 
   // AI Note Chat state
   const [noteChatInput, setNoteChatInput] = useState('');
@@ -718,19 +741,44 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                 </select>
 
                 {/* Save status badge */}
-                <span className="text-[10px] font-mono text-[#888888] uppercase tracking-wider flex items-center gap-1.5">
-                  {saveStatus === 'saving' ? (
-                    <>
-                      <RefreshCw className="w-3 h-3 animate-spin text-[#D1FF00]" />
-                      <span>Saving...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Check className="w-3 h-3 text-[#D1FF00]" />
-                      <span>Synced</span>
-                    </>
-                  )}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono uppercase tracking-wider flex items-center gap-1.5">
+                    {saveStatus === 'saving' ? (
+                      <>
+                        <RefreshCw className="w-3 h-3 animate-spin text-[#D1FF00]" />
+                        <span className="text-[#888888]">Saving...</span>
+                      </>
+                    ) : saveStatus === 'error' ? (
+                      <>
+                        <AlertTriangle className="w-3 h-3 text-rose-400" />
+                        <button
+                          type="button"
+                          onClick={handleManualSave}
+                          className="text-rose-400 underline font-bold hover:text-rose-300"
+                        >
+                          Save failed (Retry)
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-3 h-3 text-[#D1FF00]" />
+                        <span className="text-[#888888]">Synced</span>
+                      </>
+                    )}
+                  </span>
+
+                  {/* Manual explicit Save button */}
+                  <button
+                    type="button"
+                    onClick={handleManualSave}
+                    disabled={saveStatus === 'saving'}
+                    className="px-2.5 py-1 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#D1FF00] border border-[#2A2A2C] hover:border-[#D1FF00]/40 flex items-center gap-1.5 transition-colors text-[10px] font-mono font-bold uppercase disabled:opacity-50"
+                    title="Manually save note to database immediately"
+                  >
+                    <Save className="w-3 h-3 text-[#D1FF00]" />
+                    <span className="hidden sm:inline">Save</span>
+                  </button>
+                </div>
 
                 {/* Live Word Count Badge */}
                 <div 
@@ -856,7 +904,8 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
 
                 {/* Delete */}
                 <button
-                  onClick={() => onDeleteNote(activeNote.id)}
+                  type="button"
+                  onClick={() => setIsDeleteModalOpen(true)}
                   className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-rose-400 border border-[#2A2A2C]"
                   title="Delete Note"
                 >
@@ -1405,6 +1454,66 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   Current version is the only recorded snapshot. Changes autosave automatically.
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {isDeleteModalOpen && activeNote && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-[#161618] border border-rose-500/30 rounded-3xl w-full max-w-md p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold uppercase tracking-tight text-[#EDEDED]">
+                    Delete Note
+                  </h3>
+                  <p className="text-[10px] font-mono text-[#888888]">
+                    Destructive Action
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDeleteModalOpen(false)}
+                className="text-[#888888] hover:text-white p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2 text-xs text-[#888888] leading-relaxed">
+              <p>
+                Are you sure you want to permanently delete <strong className="text-[#EDEDED]">"{activeNote.title || 'Untitled Thought'}"</strong>?
+              </p>
+              <p className="text-[11px] text-zinc-500">
+                This note and its linked AI summaries will be removed from your database.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsDeleteModalOpen(false)}
+                className="px-4 py-2 rounded-xl bg-[#0A0A0B] hover:bg-[#202024] text-[#EDEDED] border border-[#2A2A2C] text-xs font-mono font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsDeleteModalOpen(false);
+                  onDeleteNote(activeNote.id);
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-rose-900/20"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete Note</span>
+              </button>
             </div>
           </div>
         </div>

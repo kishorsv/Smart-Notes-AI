@@ -63,6 +63,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isRemovingPhoto, setIsRemovingPhoto] = useState(false);
+  const [isRemoveConfirmOpen, setIsRemoveConfirmOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -200,12 +201,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  // Remove Photo
-  const handleRemovePhoto = async () => {
-    if (!window.confirm('Are you sure you want to remove your profile photo? It will revert to the default avatar.')) {
-      return;
-    }
+  // Remove Photo Trigger
+  const handleRemovePhoto = () => {
+    setIsRemoveConfirmOpen(true);
+  };
 
+  const executeRemovePhoto = async () => {
+    setIsRemoveConfirmOpen(false);
     setIsRemovingPhoto(true);
     setErrorMessage(null);
     setSuccessMessage(null);
@@ -480,6 +482,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   alt={fullName || 'User Avatar'}
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+                  }}
                 />
 
                 {/* Uploading Spinner Overlay */}
@@ -1066,6 +1071,68 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </span>
         </div>
       </div>
+
+      {/* Remove Photo Confirmation Modal */}
+      {isRemoveConfirmOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-[#161618] border border-rose-500/30 rounded-3xl w-full max-w-md p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold uppercase tracking-tight text-[#EDEDED]">
+                    Remove Profile Photo
+                  </h3>
+                  <p className="text-[10px] font-mono text-[#888888]">
+                    Revert to Default Avatar
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsRemoveConfirmOpen(false)}
+                className="text-[#888888] hover:text-white p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#888888] leading-relaxed">
+              Are you sure you want to remove your profile photo? Your account will revert to the default system avatar.
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsRemoveConfirmOpen(false)}
+                className="px-4 py-2 rounded-xl bg-[#0A0A0B] hover:bg-[#202024] text-[#EDEDED] border border-[#2A2A2C] text-xs font-mono font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={executeRemovePhoto}
+                disabled={isRemovingPhoto}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-rose-900/20 disabled:opacity-50"
+              >
+                {isRemovingPhoto ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Removing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Remove Photo</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

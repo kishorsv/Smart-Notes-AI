@@ -357,8 +357,23 @@ export async function startServer() {
         return sendError(res, "Email address is required.", "VALIDATION_ERROR", 400);
       }
 
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(cleanEmail)) {
+        return sendError(res, "Please provide a valid email address.", "VALIDATION_ERROR", 400);
+      }
+
       let user = db.users?.find((u) => u.email.toLowerCase() === cleanEmail);
-      if (!user) {
+      if (user) {
+        // If account has password, verify it
+        if (user.password) {
+          if (!password) {
+            return sendError(res, "Password is required for this account.", "VALIDATION_ERROR", 400);
+          }
+          if (user.password !== password) {
+            return sendError(res, "Invalid email or password. Please check your credentials.", "UNAUTHORIZED", 401);
+          }
+        }
+      } else {
         // Create user on demand for streamlined login
         const newId = "user_" + Math.random().toString(36).substring(2, 9);
         const namePart = cleanEmail.split("@")[0] || "User";
@@ -407,7 +422,7 @@ export async function startServer() {
       });
     } catch (err: any) {
       console.error("POST /api/auth/login error:", err);
-      return sendError(res, "Failed to authenticate.", "AUTH_ERROR", 500);
+      return sendError(res, "Failed to authenticate. Please try again.", "AUTH_ERROR", 500);
     }
   });
 
@@ -423,9 +438,22 @@ export async function startServer() {
         return sendError(res, "Name and email are required.", "VALIDATION_ERROR", 400);
       }
 
+      if (cleanName.length < 2) {
+        return sendError(res, "Name must be at least 2 characters long.", "VALIDATION_ERROR", 400);
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(cleanEmail)) {
+        return sendError(res, "Please provide a valid email address.", "VALIDATION_ERROR", 400);
+      }
+
+      if (password && password.length < 4) {
+        return sendError(res, "Password must be at least 4 characters long.", "VALIDATION_ERROR", 400);
+      }
+
       const existing = db.users?.find((u) => u.email.toLowerCase() === cleanEmail);
       if (existing) {
-        return sendError(res, "An account with this email already exists. Please log in.", "CONFLICT", 409);
+        return sendError(res, "An account with this email already exists. Please sign in instead.", "CONFLICT", 409);
       }
 
       const newId = "user_" + Math.random().toString(36).substring(2, 9);
@@ -471,7 +499,7 @@ export async function startServer() {
       }, 201);
     } catch (err: any) {
       console.error("POST /api/auth/signup error:", err);
-      return sendError(res, "Failed to create account.", "AUTH_ERROR", 500);
+      return sendError(res, "Failed to create account. Please try again.", "AUTH_ERROR", 500);
     }
   });
 

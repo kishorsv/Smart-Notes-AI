@@ -108,6 +108,8 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
     }
   ]);
 
+  const [genError, setGenError] = useState<string | null>(null);
+
   const [quizIndex, setQuizIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [quizScore, setQuizScore] = useState(0);
@@ -116,6 +118,7 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
   // Generate study materials from AI
   const handleGenerateStudyMaterials = async () => {
     setIsGenerating(true);
+    setGenError(null);
     try {
       const res = await fetch('/api/ai/study-materials', {
         method: 'POST',
@@ -140,9 +143,12 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
           setQuizScore(0);
           setQuizFinished(false);
         }
+      } else {
+        setGenError('AI service is temporarily busy. Practicing with stored decks.');
       }
     } catch (e) {
-      console.error(e);
+      console.warn('Study materials generation error:', e);
+      setGenError('Network connection interrupted. Default flashcards and quizzes are active.');
     } finally {
       setIsGenerating(false);
     }
@@ -233,6 +239,15 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
           </button>
         </div>
       </div>
+
+      {genError && (
+        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono flex items-center justify-between animate-in fade-in duration-150">
+          <span>{genError}</span>
+          <button onClick={() => setGenError(null)} className="text-amber-300 hover:text-white px-2">
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Mode Tabs */}
       <div className="flex items-center gap-2 border-b border-[#2A2A2C] pb-3">

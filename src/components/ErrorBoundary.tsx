@@ -1,0 +1,86 @@
+import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { AlertTriangle, RefreshCw, Home, ShieldCheck } from 'lucide-react';
+
+interface Props {
+  children: ReactNode;
+  fallback?: ReactNode;
+}
+
+interface State {
+  hasError: boolean;
+  error: Error | null;
+}
+
+export class ErrorBoundary extends Component<Props, State> {
+  public state: State = {
+    hasError: false,
+    error: null,
+  };
+
+  public static getDerivedStateFromError(error: Error): State {
+    return { hasError: true, error };
+  }
+
+  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('Uncaught error in component tree:', error, errorInfo);
+  }
+
+  private handleReset = () => {
+    this.setState({ hasError: false, error: null });
+    window.location.reload();
+  };
+
+  private handleClearCache = () => {
+    try {
+      localStorage.removeItem('smart_auth_token');
+    } catch (e) {}
+    this.setState({ hasError: false, error: null });
+    window.location.reload();
+  };
+
+  public render() {
+    if (this.state.hasError) {
+      if (this.props.fallback) {
+        return this.props.fallback;
+      }
+
+      return (
+        <div className="min-h-screen bg-[#050608] text-[#EDEDED] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-[#161618] border border-[#2A2A2C] rounded-3xl p-8 shadow-2xl text-center space-y-6 animate-in fade-in duration-200">
+            <div className="w-14 h-14 rounded-2xl bg-[#D1FF00]/10 border border-[#D1FF00]/30 text-[#D1FF00] flex items-center justify-center mx-auto shadow-lg shadow-[#D1FF00]/10">
+              <AlertTriangle className="w-7 h-7" />
+            </div>
+
+            <div className="space-y-2">
+              <h1 className="text-xl font-bold font-display uppercase tracking-tight text-[#EDEDED]">
+                Something went wrong
+              </h1>
+              <p className="text-xs text-[#888888] leading-relaxed">
+                Smart Notes AI caught an unexpected error. Your notes and knowledge data remain safely stored.
+              </p>
+            </div>
+
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                onClick={this.handleReset}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Reload Application</span>
+              </button>
+
+              <button
+                onClick={this.handleClearCache}
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#0A0A0B] hover:bg-[#202024] text-[#888888] hover:text-[#EDEDED] border border-[#2A2A2C] text-xs font-mono transition-all"
+              >
+                Reset Session
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}

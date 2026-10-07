@@ -20,6 +20,8 @@ interface SettingsModalProps {
   notes: Note[];
   onUpdateUser: (user: Partial<UserProfile>) => void;
   onOpenProfile?: () => void;
+  theme?: 'dark' | 'light';
+  onToggleTheme?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -29,6 +31,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   notes,
   onUpdateUser,
   onOpenProfile,
+  theme = 'dark',
+  onToggleTheme,
 }) => {
   const [tab, setTab] = useState<'general' | 'ai' | 'backup' | 'shortcuts'>('general');
   const [name, setName] = useState(user.name);
@@ -116,6 +120,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   className="w-full px-4 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
+
+              {/* Theme Settings */}
+              {onToggleTheme && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono text-zinc-400">Interface Theme</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => { if (theme !== 'dark') onToggleTheme(); }}
+                      className={`py-2 px-3 rounded-xl border text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors ${
+                        theme === 'dark'
+                          ? 'bg-[#161618] border-[#D1FF00] text-[#D1FF00]'
+                          : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      <span>Dark Theme (Default)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { if (theme !== 'light') onToggleTheme(); }}
+                      className={`py-2 px-3 rounded-xl border text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors ${
+                        theme === 'light'
+                          ? 'bg-zinc-100 border-black text-black'
+                          : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      <span>Light Theme</span>
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="p-4 rounded-2xl bg-zinc-900/60 border border-white/5 space-y-2">
                 <div className="flex items-center justify-between text-xs">

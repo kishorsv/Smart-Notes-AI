@@ -44,19 +44,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) {
+    if (loading) return;
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
       setError('Please provide your email address.');
       return;
     }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
-      const res = await api.login(email.trim(), password);
+      const res = await api.login(trimmedEmail, password);
       setSuccess('Authenticated successfully.');
       onAuthSuccess(res.user, res.profile);
       setTimeout(() => {
         onClose();
-      }, 700);
+      }, 600);
     } catch (err: any) {
       setError(err.message || 'Login failed. Please check your credentials.');
     } finally {
@@ -66,19 +76,41 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim()) {
-      setError('Name and email are required.');
+    if (loading) return;
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+
+    if (!trimmedName || !trimmedEmail) {
+      setError('Full Name and email address are required.');
       return;
     }
+
+    if (trimmedName.length < 2) {
+      setError('Full Name must be at least 2 characters.');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
+    if (password && password.length < 4) {
+      setError('Password must be at least 4 characters long.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
-      const res = await api.signup(name.trim(), email.trim(), password);
+      const res = await api.signup(trimmedName, trimmedEmail, password);
       setSuccess('Account created and logged in.');
       onAuthSuccess(res.user, res.profile);
       setTimeout(() => {
         onClose();
-      }, 700);
+      }, 600);
     } catch (err: any) {
       setError(err.message || 'Signup failed. Please try again.');
     } finally {

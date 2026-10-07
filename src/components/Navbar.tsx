@@ -13,7 +13,9 @@ import {
   Activity,
   LayoutTemplate,
   ChevronDown,
-  FileText
+  FileText,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { UserProfile } from '../types';
 
@@ -31,6 +33,8 @@ interface NavbarProps {
   realtimeStatus?: 'connected' | 'reconnecting' | 'offline';
   onOpenStatus?: () => void;
   onOpenAuth?: () => void;
+  theme?: 'dark' | 'light';
+  onToggleTheme?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -47,6 +51,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   realtimeStatus = 'connected',
   onOpenStatus,
   onOpenAuth,
+  theme = 'dark',
+  onToggleTheme,
 }) => {
   const [isNewMenuOpen, setIsNewMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -138,6 +144,24 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <Search className="w-4 h-4 text-[#D1FF00]" />
         </button>
+
+        {/* Dark / Light Mode Toggle */}
+        {onToggleTheme && (
+          <button
+            onClick={onToggleTheme}
+            className="p-2.5 rounded-2xl bg-[#161618] hover:bg-[#1F1F22] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#888888] hover:text-[#EDEDED] text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4 text-[#D1FF00]" />
+            ) : (
+              <Moon className="w-4 h-4 text-[#EDEDED]" />
+            )}
+            <span className="hidden xl:inline text-[10px] font-bold uppercase tracking-widest text-[#EDEDED]">
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </span>
+          </button>
+        )}
 
         {/* Landing Showcase Tour */}
         <button

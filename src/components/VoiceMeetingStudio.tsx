@@ -29,6 +29,7 @@ export const VoiceMeetingStudio: React.FC<VoiceMeetingStudioProps> = ({
   const [isRecording, setIsRecording] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
   const [intelligence, setIntelligence] = useState<MeetingIntelligence | null>({
     title: 'Product Engineering Sync & Architecture Review',
     summary: 'Team aligned on React 19 migration, Suspense streaming boundaries, and Redis cache stampede protection with XFetch.',
@@ -50,7 +51,7 @@ export const VoiceMeetingStudio: React.FC<VoiceMeetingStudioProps> = ({
   const toggleRecording = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert("Speech recognition is not supported in this browser. You can type or paste meeting transcripts manually.");
+      setNoticeMessage("Speech recognition is not supported in this browser. You can type or paste meeting transcripts manually.");
       return;
     }
 
@@ -121,6 +122,15 @@ export const VoiceMeetingStudio: React.FC<VoiceMeetingStudioProps> = ({
 
   return (
     <div className="p-4 sm:p-8 max-w-5xl mx-auto space-y-6 animate-in fade-in duration-300">
+      {noticeMessage && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono flex items-center justify-between animate-in fade-in duration-150">
+          <span>{noticeMessage}</span>
+          <button onClick={() => setNoticeMessage(null)} className="text-amber-300 hover:text-white px-2">
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* Hero */}
       <div className="rounded-3xl bg-[#161618] border border-[#2A2A2C] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">

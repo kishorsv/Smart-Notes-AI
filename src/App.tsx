@@ -33,8 +33,36 @@ import { LandingPageModal } from './components/LandingPageModal';
 import { ProfileView } from './components/ProfileView';
 import { AuthModal } from './components/AuthModal';
 import { SystemStatusModal } from './components/SystemStatusModal';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 export function App() {
+  // Theme management (Dark / Light)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('smart_theme');
+    return (saved === 'light' || saved === 'dark') ? saved : 'dark';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('smart_theme', theme);
+    const root = document.documentElement;
+    if (theme === 'light') {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      root.setAttribute('data-theme', 'light');
+    } else {
+      root.classList.remove('light');
+      root.classList.add('dark');
+      root.setAttribute('data-theme', 'dark');
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  // Online / Offline state
+  const [isOnline, setIsOnline] = useState<boolean>(typeof navigator !== 'undefined' ? navigator.onLine : true);
+
   // 1. Core State
   const [notes, setNotes] = useState<Note[]>(() => {
     const saved = localStorage.getItem('smart_notes_data');
@@ -144,11 +172,33 @@ export function App() {
 
     syncDatabase();
 
+    const handleOnline = () => {
+      setIsOnline(true);
+      realtime.reconnect();
+      api.getNotes().then((fetched) => {
+        if (Array.isArray(fetched) && fetched.length > 0) setNotes(fetched);
+      }).catch(() => {});
+    };
+
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    const unsubscribeSession = api.onSessionExpired(() => {
+      setIsAuthModalOpen(true);
+    });
+
     return () => {
       isMounted = false;
       unsubscribeStatus();
       unsubscribeEvents();
       realtime.close();
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      unsubscribeSession();
     };
   }, []);
 
@@ -468,26 +518,37 @@ export function App() {
   const computedTags = Array.from(allTagsMap.entries()).map(([name, count]) => ({ name, count }));
 
   return (
-    <div className="min-h-screen bg-[#050608] text-white flex flex-col font-sans selection:bg-indigo-500/30 selection:text-indigo-200">
-      {/* 1. Main Navbar */}
-      <Navbar
-        user={user}
-        currentView={currentView}
-        onNavigate={(v) => setCurrentView(v)}
-        onOpenCommand={() => setIsCommandPaletteOpen(true)}
-        onNewNote={handleCreateNewNote}
-        onOpenTemplates={() => setIsTemplatesModalOpen(true)}
-        onOpenVoiceStudio={() => setCurrentView('voice-studio')}
-        onOpenFocusMode={() => {
-          const target = notes.find((n) => n.id === selectedNoteId) || notes[0];
-          if (target) setFocusModeNote(target);
-        }}
-        onOpenSettings={() => setIsSettingsOpen(true)}
-        onToggleLanding={() => setIsLandingOpen(true)}
-        realtimeStatus={realtimeStatus}
-        onOpenStatus={() => setIsSystemStatusOpen(true)}
-        onOpenAuth={() => setIsAuthModalOpen(true)}
-      />
+    <ErrorBoundary>
+      <div className={`min-h-screen ${theme === 'light' ? 'bg-[#F4F4F5] text-[#18181B]' : 'bg-[#050608] text-white'} flex flex-col font-sans selection:bg-indigo-500/30 selection:text-indigo-200`}>
+        {/* Network Offline Alert Banner */}
+        {!isOnline && (
+          <div className="bg-amber-500/20 border-b border-amber-500/40 text-amber-300 px-4 py-2 text-xs font-mono text-center flex items-center justify-center gap-2 z-40">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+            <span>Working Offline — Notes are saved locally and will synchronize automatically when internet reconnects.</span>
+          </div>
+        )}
+
+        {/* 1. Main Navbar */}
+        <Navbar
+          user={user}
+          currentView={currentView}
+          onNavigate={(v) => setCurrentView(v)}
+          onOpenCommand={() => setIsCommandPaletteOpen(true)}
+          onNewNote={handleCreateNewNote}
+          onOpenTemplates={() => setIsTemplatesModalOpen(true)}
+          onOpenVoiceStudio={() => setCurrentView('voice-studio')}
+          onOpenFocusMode={() => {
+            const target = notes.find((n) => n.id === selectedNoteId) || notes[0];
+            if (target) setFocusModeNote(target);
+          }}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+          onToggleLanding={() => setIsLandingOpen(true)}
+          realtimeStatus={realtimeStatus}
+          onOpenStatus={() => setIsSystemStatusOpen(true)}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
 
       {/* 2. Main Workspace Layout */}
       <div className="flex-1 flex overflow-hidden">
@@ -722,6 +783,8 @@ export function App() {
         notes={notes}
         onUpdateUser={handleUpdateProfile}
         onOpenProfile={() => setCurrentView('profile')}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       <AuthModal
@@ -744,6 +807,7 @@ export function App() {
         onEnterApp={() => setCurrentView('home')}
       />
     </div>
+    </ErrorBoundary>
   );
 }
 export default App;

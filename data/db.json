@@ -5,6 +5,13 @@
       "email": "kishukishorsv123@gmail.com",
       "name": "Kishor",
       "created_at": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "user_awgjnxf",
+      "email": "alex.test@example.com",
+      "name": "Alex Rivera",
+      "password": "secretpass",
+      "created_at": "2026-10-07T14:39:46.694Z"
     }
   ],
   "profiles": [
@@ -38,6 +45,37 @@
       "aiModel": "gemini-3.7-flash",
       "created_at": "2026-08-01T00:00:00.000Z",
       "updated_at": "2026-10-04T06:07:07.658Z"
+    },
+    {
+      "user_id": "user_awgjnxf",
+      "name": "Alex Rivera",
+      "full_name": "Alex Rivera",
+      "username": "alextest",
+      "email": "alex.test@example.com",
+      "phone": "+1 (555) 234-5678",
+      "date_of_birth": "1998-05-14",
+      "gender": "Male",
+      "location": "San Francisco, CA",
+      "bio": "Building the next-generation AI-powered second brain platform. Exploring Graph RAG, React 19 architecture, and cognitive knowledge synthesis.",
+      "website": "https://smart-notes-ai-ten.vercel.app",
+      "profession": "Staff AI Engineer & Knowledge Architect",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      "streakDays": 7,
+      "totalNotes": 6,
+      "wordsCaptured": 2480,
+      "topicsExplored": 18,
+      "knowledgeActivityScore": 88,
+      "useCases": [
+        "Coding",
+        "Study",
+        "Research",
+        "Ideas"
+      ],
+      "theme": "dark",
+      "aiModel": "gemini-3.7-flash",
+      "created_at": "2026-10-07T14:39:46.694Z",
+      "updated_at": "2026-10-07T14:39:46.694Z"
     }
   ],
   "notes": [
@@ -518,6 +556,187 @@
         "note-2"
       ],
       "user_id": "user_kishor_01"
+    },
+    {
+      "id": "note-1791383986694-khkk",
+      "title": "React 19 Server Components & Render Pipeline Optimization",
+      "category": "Study",
+      "tags": [
+        "React",
+        "Performance",
+        "Frontend",
+        "JavaScript",
+        "WebDev",
+        "read-later"
+      ],
+      "isFavorite": true,
+      "isPinned": true,
+      "isArchived": false,
+      "createdAt": "2026-10-07T14:39:46.694Z",
+      "updatedAt": "2026-10-07T14:39:46.694Z",
+      "content": "# React 19 Server Components & Render Pipeline Optimization\n\nReact 19 fundamentally changes rendering dynamics by separating server actions and React Server Components (RSC) from traditional client trees. \n\n## Key Architectural Principles\n1. **Zero Bundle Impact for Data Fetching**: Heavy libraries (markdown parsers, date formatters, ORMs) execute exclusively on the server, streaming lightweight JSON-like Flight payloads down to the client.\n2. **Selective Hydration & Transitions**: Use `useTransition` to keep the interface interactive while background data updates stream into suspense boundaries.\n3. **Actions & Optimistic UI**: With `useOptimistic` and `useActionState`, UI updates render instantaneously before server confirmations return.\n\n## Action Items\n- Benchmark Flight payload serialization latency for list views with over 500 items.\n- Replace client-side date-fns formatting with server-side pre-rendering by Friday.\n- Refactor dashboard widgets into granular `<Suspense>` slots to avoid blocking paint.\n\n## Important Contacts & Deadlines\n- Review with Alex Rivera (Lead Architect) on Aug 28th.\n- Target release deadline: September 5, 2026.",
+      "analysis": {
+        "executiveSummary": "Comprehensive architectural guide for React 19 RSC and render optimizations, highlighting zero bundle footprint, Suspense streaming, and optimistic state updates.",
+        "keyInsights": [
+          "RSC Flight payloads completely eliminate library bundle overhead on the client.",
+          "useOptimistic provides instantaneous visual confirmation before server roundtrips.",
+          "Granular Suspense boundaries prevent large lists from blocking browser main thread paints."
+        ],
+        "actionItems": [
+          "Benchmark Flight payload serialization latency for lists > 500 items",
+          "Replace client-side date-fns formatting with server-side pre-rendering by Friday",
+          "Refactor dashboard widgets into granular Suspense slots"
+        ],
+        "entities": [
+          {
+            "name": "Alex Rivera",
+            "type": "person"
+          },
+          {
+            "name": "React 19",
+            "type": "technology"
+          },
+          {
+            "name": "Flight Payload",
+            "type": "concept"
+          },
+          {
+            "name": "Suspense",
+            "type": "technology"
+          },
+          {
+            "name": "Aug 28th",
+            "type": "date"
+          },
+          {
+            "name": "September 5, 2026",
+            "type": "date"
+          }
+        ],
+        "topic": "React Performance",
+        "subtopics": [
+          "Server Components",
+          "Optimistic UI",
+          "Hydration Pipeline",
+          "Bundle Optimization"
+        ],
+        "sentiment": "analytical",
+        "importance": "high",
+        "complexity": "advanced",
+        "readingTimeMinutes": 3,
+        "smartTags": [
+          "#React",
+          "#Frontend",
+          "#Performance",
+          "#Architecture"
+        ],
+        "suggestedCategory": "Study",
+        "relatedConcepts": [
+          "Next.js App Router",
+          "Web Performance",
+          "Micro-frontends",
+          "State Management"
+        ]
+      },
+      "versions": [
+        {
+          "id": "v1",
+          "title": "React 19 Notes",
+          "content": "Initial thoughts on React 19 server components and performance hooks.",
+          "savedAt": "2026-08-20T14:20:00Z",
+          "summaryChange": "Initial draft"
+        },
+        {
+          "id": "v2",
+          "title": "React 19 Server Components & Render Pipeline Optimization",
+          "content": "Added code breakdown and Alex Rivera review date.",
+          "savedAt": "2026-08-25T09:15:00Z",
+          "summaryChange": "Added benchmarks and deadline"
+        }
+      ],
+      "relatedNoteIds": [
+        "note-2",
+        "note-4"
+      ],
+      "user_id": "user_awgjnxf"
+    },
+    {
+      "id": "note-1791383986694-q5gt",
+      "title": "Autonomous AI Agents: Memory Systems & Context Compression",
+      "category": "Research",
+      "tags": [
+        "AI",
+        "LLM",
+        "Agents",
+        "VectorDB",
+        "Memory",
+        "read-later"
+      ],
+      "isFavorite": true,
+      "isPinned": false,
+      "isArchived": false,
+      "createdAt": "2026-10-07T14:39:46.694Z",
+      "updatedAt": "2026-10-07T14:39:46.694Z",
+      "content": "# Autonomous AI Agents: Memory Systems & Context Compression\n\nBuilding persistent, long-running agentic systems requires multi-tiered cognitive memory architectures rather than simple sliding context windows.\n\n## Memory Hierarchy\n- **Episodic Memory**: Raw conversation logs stored chronologically with vector embeddings (pgvector / Pinecone).\n- **Semantic Memory**: Distilled facts, preferences, and world knowledge synthesized periodically by a background summarizer.\n- **Working Memory**: Dynamic scratchpad containing current task objectives, available tool definitions, and intermediate step outputs.\n\n## Compression Strategies\n1. **Hierarchical Summarization**: Summarize every 5 turns into an episodic checkpoint.\n2. **Key-Value State Caching**: Cache prefix tokens to avoid recalculating KV tensors on repetitive tool declarations.\n3. **Graph RAG**: Connect related entities in a knowledge graph so queries retrieve associative clusters instead of naive top-k cosine similarity chunks.\n\n## Project Milestone\n- Prototype Graph RAG retrieval for Smart Notes AI by September 1st.",
+      "analysis": {
+        "executiveSummary": "Explores 3-tier memory architectures (episodic, semantic, working) for autonomous AI agents, highlighting hierarchical summarization, KV caching, and Graph RAG.",
+        "keyInsights": [
+          "Sliding windows lose critical historical context; episodic + semantic tiering is essential.",
+          "Graph RAG outperforms naive vector search by capturing multi-hop concept connections.",
+          "Key-Value prefix caching drastically reduces inference cost on multi-tool loops."
+        ],
+        "actionItems": [
+          "Prototype Graph RAG retrieval for Smart Notes AI by September 1st",
+          "Implement episodic checkpointing after every 5 agent turns"
+        ],
+        "entities": [
+          {
+            "name": "Graph RAG",
+            "type": "concept"
+          },
+          {
+            "name": "pgvector",
+            "type": "technology"
+          },
+          {
+            "name": "Smart Notes AI",
+            "type": "project"
+          },
+          {
+            "name": "September 1st",
+            "type": "date"
+          }
+        ],
+        "topic": "AI Agent Architecture",
+        "subtopics": [
+          "Cognitive Memory",
+          "Vector Search",
+          "Graph RAG",
+          "Context Compression"
+        ],
+        "sentiment": "positive",
+        "importance": "high",
+        "complexity": "advanced",
+        "readingTimeMinutes": 4,
+        "smartTags": [
+          "#AI",
+          "#Agents",
+          "#GraphRAG",
+          "#Memory"
+        ],
+        "suggestedCategory": "Research",
+        "relatedConcepts": [
+          "Vector Databases",
+          "Prompt Engineering",
+          "LangGraph",
+          "Context Window Management"
+        ]
+      },
+      "relatedNoteIds": [
+        "note-1",
+        "note-3"
+      ],
+      "user_id": "user_awgjnxf"
     }
   ],
   "tasks": [

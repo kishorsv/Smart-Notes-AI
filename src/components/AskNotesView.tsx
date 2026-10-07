@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Note, AskAnswer } from '../types';
+import { api } from '../services/api';
 
 interface AskNotesViewProps {
   notes: Note[];
@@ -71,31 +72,27 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
     setIsLoading(true);
 
     try {
-      const res = await fetch('/api/ai/ask-notes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: queryText,
-          notes,
-          enableThinking,
-        }),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        const newAns: AskAnswer = {
-          id: 'ans-' + Date.now(),
-          question: queryText,
-          answer: data.answer || "I could not find an answer in your notes.",
-          sources: data.sources || [],
-          thinkingProcess: data.thinkingProcess,
-          timestamp: 'Just now',
-        };
-        setAnswers((prev) => [newAns, ...prev]);
-        setQuery('');
-      }
-    } catch (e) {
-      console.error(e);
+      const data = await api.askNotes(queryText, notes, enableThinking);
+      const newAns: AskAnswer = {
+        id: 'ans-' + Date.now(),
+        question: queryText,
+        answer: data.answer || "I could not find a relevant answer in your notes.",
+        sources: data.sources || [],
+        thinkingProcess: data.thinkingProcess,
+        timestamp: 'Just now',
+      };
+      setAnswers((prev) => [newAns, ...prev]);
+      setQuery('');
+    } catch (e: any) {
+      console.warn('AI query error:', e);
+      const fallbackAns: AskAnswer = {
+        id: 'ans-' + Date.now(),
+        question: queryText,
+        answer: e?.message || "AI service is temporarily unavailable. Please check your network and try again.",
+        sources: [],
+        timestamp: 'Just now',
+      };
+      setAnswers((prev) => [fallbackAns, ...prev]);
     } finally {
       setIsLoading(false);
     }

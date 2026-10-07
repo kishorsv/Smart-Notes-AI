@@ -92,10 +92,31 @@ class ApiService {
     return headers;
   }
 
-  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  private authListeners: Set<() => void> = new Set();
+
+  public onSessionExpired(callback: () => void): () => void {
+    this.authListeners.add(callback);
+    return () => this.authListeners.delete(callback);
+  }
+
+  private notifySessionExpired() {
+    this.authListeners.forEach((fn) => {
+      try {
+        fn();
+      } catch (e) {
+        console.error('Error in auth listener:', e);
+      }
+    });
+  }
+
+  private async request<T>(endpoint: string, options: RequestInit = {}, timeoutMs: number = 25000): Promise<T> {
     const url = endpoint.startsWith('http') ? endpoint : endpoint;
+    const controller = new AbortController();
+    const timeoutTimer = setTimeout(() => controller.abort(), timeoutMs);
+
     const mergedOptions: RequestInit = {
       ...options,
+      signal: options.signal || controller.signal,
       headers: {
         ...this.getHeaders(),
         ...(options.headers || {}),
@@ -104,7 +125,19 @@ class ApiService {
 
     try {
       const response = await fetch(url, mergedOptions);
-      const json = await response.json();
+      clearTimeout(timeoutTimer);
+
+      if (response.status === 401) {
+        this.notifySessionExpired();
+      }
+
+      let json: any;
+      const text = await response.text();
+      try {
+        json = text ? JSON.parse(text) : {};
+      } catch {
+        json = { error: { message: `Server returned unexpected format (HTTP ${response.status})` } };
+      }
 
       if (!response.ok) {
         const errorMsg = json.error?.message || json.error || `Request failed with status ${response.status}`;
@@ -118,7 +151,11 @@ class ApiService {
 
       return json as T;
     } catch (err: any) {
-      console.error(`API Error on [${options.method || 'GET'} ${endpoint}]:`, err.message);
+      clearTimeout(timeoutTimer);
+      if (err.name === 'AbortError') {
+        throw new Error('Request timed out. Please check your network and try again.');
+      }
+      console.warn(`API Error on [${options.method || 'GET'} ${endpoint}]:`, err.message);
       throw err;
     }
   }
@@ -263,6 +300,72 @@ class ApiService {
   public async removeAvatar(): Promise<{ avatar_url: string; profile: UserProfile }> {
     return this.request<{ avatar_url: string; profile: UserProfile }>(`/api/profile/avatar?userId=${encodeURIComponent(this.userId)}`, {
       method: 'DELETE',
+    });
+  }
+
+  // ----------------------------------------------------------------
+  // AI COGNITIVE SERVICES
+  // ----------------------------------------------------------------
+  public async analyzeNote(title: string, content: string): Promise<any> {
+    return this.request('/api/ai/analyze-note', {
+      method: 'POST',
+      body: JSON.stringify({ title, content }),
+    });
+  }
+
+  public async askNotes(query: string, notes: any[], enableThinking = false): Promise<any> {
+    return this.request('/api/ai/ask-notes', {
+      method: 'POST',
+      body: JSON.stringify({ query, notes, enableThinking }),
+    }, 30000);
+  }
+
+  public async noteChat(note: any, message: string, history: any[] = []): Promise<any> {
+    return this.request('/api/ai/note-chat', {
+      method: 'POST',
+      body: JSON.stringify({ note, message, history }),
+    });
+  }
+
+  public async transformNote(content: string, transformType: string, title = ''): Promise<any> {
+    return this.request('/api/ai/transform', {
+      method: 'POST',
+      body: JSON.stringify({ content, transformType, title }),
+    });
+  }
+
+  public async imageToNote(imageBase64: string, mimeType: string): Promise<any> {
+    return this.request('/api/ai/image-to-note', {
+      method: 'POST',
+      body: JSON.stringify({ imageBase64, mimeType }),
+    });
+  }
+
+  public async generateStudyMaterials(noteTitle: string, content: string, mode: 'flashcards' | 'quiz'): Promise<any> {
+    return this.request('/api/ai/study-materials', {
+      method: 'POST',
+      body: JSON.stringify({ noteTitle, content, mode }),
+    });
+  }
+
+  public async processMeeting(transcript: string, meetingTitle: string): Promise<any> {
+    return this.request('/api/ai/meeting-intelligence', {
+      method: 'POST',
+      body: JSON.stringify({ transcript, meetingTitle }),
+    });
+  }
+
+  public async getIdeaFusion(notes: any[]): Promise<any> {
+    return this.request('/api/ai/idea-fusion', {
+      method: 'POST',
+      body: JSON.stringify({ notes }),
+    });
+  }
+
+  public async getKnowledgeGaps(notes: any[]): Promise<any> {
+    return this.request('/api/ai/knowledge-gaps', {
+      method: 'POST',
+      body: JSON.stringify({ notes }),
     });
   }
 
