@@ -172,6 +172,62 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
   const paragraphCount = content.trim() ? content.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length : 0;
   const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
 
+  // Long-form note scroll progress tracking (write, preview, and split modes)
+  const editorTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const previewContainerRef = useRef<HTMLDivElement | null>(null);
+  const scrollRafRef = useRef<number | null>(null);
+  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const [isNoteScrollable, setIsNoteScrollable] = useState<boolean>(false);
+
+  const measureScrollProgress = (el?: HTMLElement | null) => {
+    const target =
+      el ||
+      (editorMode === 'preview' ? previewContainerRef.current : editorTextareaRef.current) ||
+      previewContainerRef.current;
+
+    if (!target) {
+      setIsNoteScrollable(false);
+      setScrollProgress(0);
+      return;
+    }
+
+    const maxScroll = target.scrollHeight - target.clientHeight;
+    if (maxScroll <= 24) {
+      setIsNoteScrollable(false);
+      setScrollProgress(0);
+      return;
+    }
+
+    setIsNoteScrollable(true);
+    const pct = Math.min(100, Math.max(0, Math.round((target.scrollTop / maxScroll) * 100)));
+    setScrollProgress(pct);
+  };
+
+  const handleEditorScroll = (e: React.UIEvent<HTMLElement>) => {
+    const target = e.currentTarget;
+    if (scrollRafRef.current !== null) {
+      cancelAnimationFrame(scrollRafRef.current);
+    }
+    scrollRafRef.current = requestAnimationFrame(() => {
+      measureScrollProgress(target);
+      scrollRafRef.current = null;
+    });
+  };
+
+  const handleScrollIndicatorClick = () => {
+    const target =
+      (editorMode === 'preview' ? previewContainerRef.current : editorTextareaRef.current) ||
+      previewContainerRef.current;
+    if (!target) return;
+    const destination = scrollProgress > 10 ? 0 : target.scrollHeight;
+    target.scrollTo({ top: destination, behavior: 'smooth' });
+  };
+
+  const remainingReadMinutes = Math.max(
+    0,
+    Math.ceil(readingTimeMinutes * ((100 - scrollProgress) / 100))
+  );
+
   // Speech to text / Dictate state
   const [isListening, setIsListening] = useState(false);
   const [dictateError, setDictateError] = useState<string | null>(null);
@@ -317,9 +373,40 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
     setTags(activeNote.tags || []);
   }, [activeNote?.tags]);
 
+  // Reset scroll position when switching notes and keep progress synced with content/mode/layout changes
+  useEffect(() => {
+    if (editorTextareaRef.current) editorTextareaRef.current.scrollTop = 0;
+    if (previewContainerRef.current) previewContainerRef.current.scrollTop = 0;
+    setScrollProgress(0);
+    const raf = requestAnimationFrame(() => measureScrollProgress());
+    return () => cancelAnimationFrame(raf);
+  }, [activeNote?.id]);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => measureScrollProgress());
+    const observedEls = [editorTextareaRef.current, previewContainerRef.current].filter(
+      Boolean
+    ) as HTMLElement[];
+
+    if (typeof ResizeObserver === 'undefined' || observedEls.length === 0) {
+      return () => cancelAnimationFrame(raf);
+    }
+
+    const observer = new ResizeObserver(() => measureScrollProgress());
+    observedEls.forEach((el) => observer.observe(el));
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [content, editorMode, activeNote?.id]);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      if (scrollRafRef.current !== null) {
+        cancelAnimationFrame(scrollRafRef.current);
+      }
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort();
@@ -1117,8 +1204,8 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
         {activeNote ? (
           <>
             {/* Top Editor Toolbar */}
-            <div className="h-14 border-b border-[#2A2A2C] px-6 flex items-center justify-between bg-[#161618]/80 backdrop-blur-sm shrink-0">
-              <div className="flex items-center gap-3">
+            <div className="relative h-14 border-b border-[#2A2A2C] px-6 flex items-center justify-between bg-[#161618]/80 backdrop-blur-sm shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
                 {/* Category Picker */}
                 <select
                   value={category}
@@ -1179,6 +1266,36 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   <span className="font-bold text-[#EDEDED]">{wordCount.toLocaleString()}</span>
                   <span className="text-[10px] text-[#888888] uppercase">words</span>
                 </div>
+
+                {/* Long-Form Scroll Progress Indicator */}
+                {isNoteScrollable && (
+                  <button
+                    type="button"
+                    onClick={handleScrollIndicatorClick}
+                    className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[10px] font-mono transition-all group shrink-0"
+                    title={
+                      scrollProgress >= 100
+                        ? 'Reached end of note — Click to scroll back to top'
+                        : `Reading progress: ${scrollProgress}%${remainingReadMinutes > 0 ? ` (~${remainingReadMinutes}m left)` : ''} — Click to ${scrollProgress > 10 ? 'scroll to top' : 'jump to bottom'}`
+                    }
+                    aria-label={`Scroll progress ${scrollProgress} percent`}
+                  >
+                    <div className="hidden md:block w-12 h-1.5 rounded-full bg-[#2A2A2C] overflow-hidden">
+                      <div
+                        className="h-full bg-[#D1FF00] rounded-full transition-[width] duration-150 ease-out"
+                        style={{ width: `${scrollProgress}%` }}
+                      />
+                    </div>
+                    <span className={`font-bold tabular-nums ${scrollProgress >= 100 ? 'text-[#D1FF00]' : 'text-[#EDEDED]'}`}>
+                      {scrollProgress}%
+                    </span>
+                    {scrollProgress < 100 && remainingReadMinutes > 0 && (
+                      <span className="hidden xl:inline text-[#888888]">
+                        ~{remainingReadMinutes}m left
+                      </span>
+                    )}
+                  </button>
+                )}
               </div>
 
               {/* Toolbar Actions */}
@@ -1302,6 +1419,23 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
+
+              {/* Razor-sharp Scroll Progress Rail pinned to Editor Header bottom */}
+              {isNoteScrollable && (
+                <div
+                  className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#2A2A2C]/60 overflow-hidden pointer-events-none"
+                  role="progressbar"
+                  aria-valuenow={scrollProgress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label="Note scroll progress"
+                >
+                  <div
+                    className="h-full bg-[#D1FF00] shadow-[0_0_8px_rgba(209,255,0,0.55)] transition-[width] duration-150 ease-out"
+                    style={{ width: `${scrollProgress}%` }}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Note Title & Tags Header */}
@@ -1557,8 +1691,10 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
               {editorMode !== 'preview' && (
                 <div className={`h-full ${editorMode === 'split' ? 'w-1/2 pr-4 border-r border-[#2A2A2C]' : 'w-full'}`}>
                   <textarea
+                    ref={editorTextareaRef}
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
+                    onScroll={handleEditorScroll}
                     placeholder="Write anything in Markdown... (Use 1-click transformers on the right)"
                     className="w-full h-full bg-transparent text-[#EDEDED] text-sm font-mono leading-relaxed resize-none focus:outline-none placeholder-[#888888]"
                   />
@@ -1566,7 +1702,11 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
               )}
 
               {editorMode !== 'write' && (
-                <div className={`h-full overflow-y-auto ${editorMode === 'split' ? 'w-1/2 pl-4' : 'w-full'} prose prose-invert max-w-none text-sm leading-relaxed text-[#EDEDED]`}>
+                <div
+                  ref={previewContainerRef}
+                  onScroll={handleEditorScroll}
+                  className={`h-full overflow-y-auto ${editorMode === 'split' ? 'w-1/2 pl-4' : 'w-full'} prose prose-invert max-w-none text-sm leading-relaxed text-[#EDEDED]`}
+                >
                   <ReactMarkdown>{content || '*Empty note preview*'}</ReactMarkdown>
                 </div>
               )}
