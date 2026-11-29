@@ -38,7 +38,12 @@ import {
   Square,
   Save,
   AlertTriangle,
-  X
+  X,
+  GripVertical,
+  Folder,
+  FolderOpen,
+  ChevronDown,
+  Undo2
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Note, NoteCategory, SmartTask, NoteTemplate } from '../types';
@@ -59,6 +64,13 @@ interface NotesWorkspaceProps {
   onSelectCategory: (cat: NoteCategory | 'All') => void;
   selectedTag: string | null;
   onSelectTag: (tag: string | null) => void;
+  draggingNoteId?: string | null;
+  onDraggingNoteChange?: (noteId: string | null) => void;
+  onDropNoteToCategory?: (noteId: string, category: NoteCategory) => void;
+  onDropNoteToTag?: (noteId: string, tag: string) => void;
+  dropFeedback?: { message: string; canUndo?: boolean } | null;
+  onUndoDrop?: () => void;
+  onDismissDropFeedback?: () => void;
 }
 
 export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
@@ -76,6 +88,13 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
   onSelectCategory,
   selectedTag,
   onSelectTag,
+  draggingNoteId: externalDraggingNoteId,
+  onDraggingNoteChange,
+  onDropNoteToCategory,
+  onDropNoteToTag,
+  dropFeedback: externalDropFeedback,
+  onUndoDrop,
+  onDismissDropFeedback,
 }) => {
   const activeNote = notes.find((n) => n.id === selectedNoteId) || notes[0];
 
@@ -90,6 +109,21 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+  // Drag-and-drop sidebar organizer state
+  const [localDraggingNoteId, setLocalDraggingNoteId] = useState<string | null>(null);
+  const [dragOverFolder, setDragOverFolder] = useState<NoteCategory | null>(null);
+  const [dragOverTag, setDragOverTag] = useState<string | null>(null);
+  const [isOrganizerExpanded, setIsOrganizerExpanded] = useState(true);
+  const [customSidebarTags, setCustomSidebarTags] = useState<string[]>([]);
+  const [isAddingSidebarTag, setIsAddingSidebarTag] = useState(false);
+  const [sidebarTagDraft, setSidebarTagDraft] = useState('');
+
+  const draggingNoteId = externalDraggingNoteId !== undefined ? externalDraggingNoteId : localDraggingNoteId;
+  const setDraggingNote = (id: string | null) => {
+    setLocalDraggingNoteId(id);
+    if (onDraggingNoteChange) onDraggingNoteChange(id);
+  };
 
   // Manual explicit save action
   const handleManualSave = async () => {
@@ -272,6 +306,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
     }
   }, [activeNote?.id]);
 
+  // Keep active note category & tags in sync when updated via drag-and-drop or real-time sync
+  useEffect(() => {
+    if (!activeNote) return;
+    setCategory(activeNote.category);
+  }, [activeNote?.category]);
+
+  useEffect(() => {
+    if (!activeNote) return;
+    setTags(activeNote.tags || []);
+  }, [activeNote?.tags]);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
@@ -286,7 +331,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
   // Auto-save debounce
   useEffect(() => {
     if (!activeNote) return;
-    if (title === activeNote.title && content === activeNote.content && category === activeNote.category) return;
+    const activeTags = activeNote.tags || [];
+    const tagsChanged =
+      tags.length !== activeTags.length || tags.some((t, idx) => t !== activeTags[idx]);
+    if (
+      title === activeNote.title &&
+      content === activeNote.content &&
+      category === activeNote.category &&
+      !tagsChanged
+    ) {
+      return;
+    }
 
     setSaveStatus('saving');
     const timer = setTimeout(() => {
@@ -587,6 +642,91 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
 
   const categoriesList: NoteCategory[] = ['Work', 'Study', 'Ideas', 'Projects', 'Research', 'Personal', 'General'];
 
+  // Compute unique tags across all notes + user-added sidebar drop tags
+  const sidebarTags = (() => {
+    const map = new Map<string, number>();
+    notes.forEach((n) => {
+      (n.tags || []).forEach((t) => {
+        const clean = t.trim().replace(/^#/, '');
+        if (clean) map.set(clean, (map.get(clean) || 0) + 1);
+      });
+    });
+    customSidebarTags.forEach((t) => {
+      if (!map.has(t)) map.set(t, 0);
+    });
+    return Array.from(map.entries()).map(([name, count]) => ({ name, count }));
+  })();
+
+  const draggedNote = draggingNoteId ? notes.find((n) => n.id === draggingNoteId) || null : null;
+
+  const extractDraggedNoteId = (e: React.DragEvent): string | null => {
+    const customId = e.dataTransfer.getData('application/x-smart-note-id');
+    if (customId) return customId;
+    const plain = e.dataTransfer.getData('text/plain');
+    if (plain?.startsWith('smart-note:')) return plain.slice('smart-note:'.length);
+    return draggingNoteId || null;
+  };
+
+  const handleNoteDragStart = (e: React.DragEvent, note: Note) => {
+    e.dataTransfer.effectAllowed = 'copyMove';
+    e.dataTransfer.setData('application/x-smart-note-id', note.id);
+    e.dataTransfer.setData('text/plain', `smart-note:${note.id}`);
+    setDraggingNote(note.id);
+  };
+
+  const handleNoteDragEnd = () => {
+    setDraggingNote(null);
+    setDragOverFolder(null);
+    setDragOverTag(null);
+  };
+
+  const handleFolderDrop = (e: React.DragEvent, targetFolder: NoteCategory) => {
+    e.preventDefault();
+    setDragOverFolder(null);
+    const noteId = extractDraggedNoteId(e);
+    setDraggingNote(null);
+    if (!noteId) return;
+
+    if (onDropNoteToCategory) {
+      onDropNoteToCategory(noteId, targetFolder);
+    } else {
+      onSaveNote({ id: noteId, category: targetFolder });
+    }
+  };
+
+  const handleTagDrop = (e: React.DragEvent, targetTag: string) => {
+    e.preventDefault();
+    setDragOverTag(null);
+    const noteId = extractDraggedNoteId(e);
+    setDraggingNote(null);
+    if (!noteId) return;
+
+    if (onDropNoteToTag) {
+      onDropNoteToTag(noteId, targetTag);
+    } else {
+      const target = notes.find((n) => n.id === noteId);
+      if (target) {
+        const clean = targetTag.replace(/^#/, '');
+        const existing = target.tags || [];
+        if (!existing.includes(clean)) {
+          onSaveNote({ id: noteId, tags: [...existing, clean] });
+        }
+      }
+    }
+  };
+
+  const handleCreateSidebarTag = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = sidebarTagDraft.trim().replace(/^#/, '').toLowerCase().replace(/\s+/g, '-');
+    if (clean && !customSidebarTags.includes(clean)) {
+      setCustomSidebarTags((prev) => [...prev, clean]);
+    }
+    setSidebarTagDraft('');
+    setIsAddingSidebarTag(false);
+  };
+
+  const showOrganizerPanel = isOrganizerExpanded || Boolean(draggingNoteId);
+
   return (
     <div className="flex-1 flex overflow-hidden h-[calc(100vh-4rem)]">
       {/* ---------------------------------------------------- */}
@@ -633,6 +773,237 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
           </div>
         </div>
 
+        {/* Folders & Tags Drag-and-Drop Organizer */}
+        <div className={`border-b border-[#2A2A2C] bg-[#0D0D0F] transition-colors ${draggingNoteId ? 'bg-[#12140C]' : ''}`}>
+          <div className="px-3.5 py-2 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setIsOrganizerExpanded((prev) => !prev)}
+              className="flex items-center gap-1.5 text-[10px] font-bold font-mono uppercase tracking-widest text-[#888888] hover:text-[#EDEDED] transition-colors"
+            >
+              <ChevronDown
+                className={`w-3 h-3 text-[#D1FF00] transition-transform ${showOrganizerPanel ? '' : '-rotate-90'}`}
+              />
+              <span>Folders & Tags</span>
+            </button>
+
+            <div className="flex items-center gap-2">
+              {draggingNoteId ? (
+                <span className="text-[9px] font-mono uppercase tracking-wider text-[#D1FF00] font-bold animate-pulse">
+                  Drop to organize
+                </span>
+              ) : (selectedCategory !== 'All' || selectedTag) ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectCategory('All');
+                    onSelectTag(null);
+                  }}
+                  className="text-[9px] font-mono uppercase font-bold text-[#D1FF00] hover:underline"
+                >
+                  Clear filter
+                </button>
+              ) : (
+                <span className="text-[9px] font-mono text-[#666666]">
+                  Drag notes here
+                </span>
+              )}
+            </div>
+          </div>
+
+          {showOrganizerPanel && (
+            <div className="px-3 pb-3 space-y-2.5">
+              {/* Folders Drop Targets */}
+              <div className="space-y-1">
+                <div className="flex flex-wrap gap-1">
+                  <button
+                    type="button"
+                    onClick={() => onSelectCategory('All')}
+                    className={`px-2 py-1 rounded-lg text-[10px] font-mono flex items-center gap-1 transition-all border ${
+                      selectedCategory === 'All'
+                        ? 'bg-[#161618] text-[#D1FF00] border-[#D1FF00]/40 font-bold'
+                        : 'bg-[#161618]/50 text-[#888888] hover:text-[#EDEDED] border-[#2A2A2C]'
+                    }`}
+                  >
+                    <FolderOpen className="w-2.5 h-2.5" />
+                    <span>All</span>
+                    <span className="opacity-70">{notes.length}</span>
+                  </button>
+                  {categoriesList.map((cat) => {
+                    const count = notes.filter((n) => n.category === cat).length;
+                    const isDropHovered = dragOverFolder === cat;
+                    const isAlreadyInFolder = draggedNote?.category === cat;
+                    const isSelected = selectedCategory === cat;
+
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => onSelectCategory(cat)}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
+                          if (dragOverFolder !== cat) setDragOverFolder(cat);
+                        }}
+                        onDragLeave={(e) => {
+                          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                            setDragOverFolder((prev) => (prev === cat ? null : prev));
+                          }
+                        }}
+                        onDrop={(e) => handleFolderDrop(e, cat)}
+                        title={`Click to filter by ${cat}, or drop a note here to move it into ${cat}`}
+                        className={`px-2 py-1 rounded-lg text-[10px] font-mono flex items-center gap-1 transition-all border ${
+                          isDropHovered
+                            ? 'bg-[#D1FF00] text-black border-[#D1FF00] font-bold scale-105 shadow-[0_0_12px_rgba(209,255,0,0.35)]'
+                            : draggingNoteId
+                              ? isAlreadyInFolder
+                                ? 'bg-[#161618]/40 text-[#666666] border-dashed border-[#2A2A2C]'
+                                : 'bg-[#161618] text-[#EDEDED] border-dashed border-[#D1FF00]/45 hover:border-[#D1FF00]'
+                              : isSelected
+                                ? 'bg-[#161618] text-[#D1FF00] border-[#D1FF00]/50 font-bold'
+                                : 'bg-[#161618]/50 text-[#888888] hover:text-[#EDEDED] hover:bg-[#161618] border-[#2A2A2C]'
+                        }`}
+                      >
+                        <Folder className={`w-2.5 h-2.5 ${isDropHovered ? 'text-black' : isSelected ? 'text-[#D1FF00]' : 'text-[#888888]'}`} />
+                        <span>{cat}</span>
+                        <span className={`text-[9px] ${isDropHovered ? 'text-black/80' : 'opacity-65'}`}>
+                          {isDropHovered ? (isAlreadyInFolder ? '✓' : '↓') : count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Tags Drop Targets */}
+              <div className="space-y-1.5 pt-1 border-t border-[#2A2A2C]/60">
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-mono uppercase tracking-widest text-[#777777] flex items-center gap-1">
+                    <Tag className="w-2.5 h-2.5 text-[#D1FF00]" />
+                    <span>Tags</span>
+                  </span>
+                  {!isAddingSidebarTag && (
+                    <button
+                      type="button"
+                      onClick={() => setIsAddingSidebarTag(true)}
+                      className="text-[9px] font-mono uppercase text-[#888888] hover:text-[#D1FF00] transition-colors flex items-center gap-0.5"
+                      title="Add a tag drop target"
+                    >
+                      <Plus className="w-2.5 h-2.5" />
+                      <span>New Tag</span>
+                    </button>
+                  )}
+                </div>
+
+                {isAddingSidebarTag && (
+                  <form onSubmit={handleCreateSidebarTag} className="flex items-center gap-1">
+                    <input
+                      type="text"
+                      value={sidebarTagDraft}
+                      onChange={(e) => setSidebarTagDraft(e.target.value)}
+                      placeholder="tag-name..."
+                      autoFocus
+                      className="flex-1 px-2 py-1 rounded-lg bg-[#161618] border border-[#D1FF00]/50 text-[10px] font-mono text-[#EDEDED] placeholder-[#666666] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="px-2 py-1 rounded-lg bg-[#D1FF00] text-black text-[10px] font-mono font-bold"
+                    >
+                      Add
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAddingSidebarTag(false);
+                        setSidebarTagDraft('');
+                      }}
+                      className="p-1 text-[#888888] hover:text-[#EDEDED]"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </form>
+                )}
+
+                <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto pr-0.5">
+                  {sidebarTags.map((t) => {
+                    const isDropHovered = dragOverTag === t.name;
+                    const alreadyHasTag = draggedNote?.tags?.some((nt) => nt.replace(/^#/, '') === t.name);
+                    const isSelected = selectedTag === t.name;
+
+                    return (
+                      <button
+                        key={t.name}
+                        type="button"
+                        onClick={() => onSelectTag(isSelected ? null : t.name)}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'copy';
+                          if (dragOverTag !== t.name) setDragOverTag(t.name);
+                        }}
+                        onDragLeave={(e) => {
+                          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                            setDragOverTag((prev) => (prev === t.name ? null : prev));
+                          }
+                        }}
+                        onDrop={(e) => handleTagDrop(e, t.name)}
+                        title={`Click to filter by #${t.name}, or drop a note here to attach #${t.name}`}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-mono transition-all border ${
+                          isDropHovered
+                            ? 'bg-[#D1FF00] text-black border-[#D1FF00] font-bold scale-105 shadow-[0_0_10px_rgba(209,255,0,0.35)]'
+                            : draggingNoteId
+                              ? alreadyHasTag
+                                ? 'bg-[#161618]/40 text-[#666666] border-dashed border-[#2A2A2C]'
+                                : 'bg-[#161618] text-[#EDEDED] border-dashed border-[#D1FF00]/40 hover:border-[#D1FF00]'
+                              : isSelected
+                                ? 'bg-[#D1FF00] text-black border-[#D1FF00] font-bold'
+                                : 'bg-[#161618] hover:bg-[#202024] text-[#888888] hover:text-[#EDEDED] border-[#2A2A2C]'
+                        }`}
+                      >
+                        {isDropHovered && !alreadyHasTag ? `+ #${t.name}` : `#${t.name}`}
+                      </button>
+                    );
+                  })}
+                  {sidebarTags.length === 0 && (
+                    <span className="text-[10px] font-mono text-[#666666]">
+                      No tags yet — click "+ New Tag" to create a drop target.
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Inline Drag-and-Drop Feedback Toast */}
+        {externalDropFeedback && (
+          <div className="mx-2.5 mt-2 px-3 py-2 rounded-xl bg-[#D1FF00]/12 border border-[#D1FF00]/45 text-[11px] font-mono text-[#EDEDED] flex items-center justify-between gap-2 animate-in fade-in slide-in-from-top-1 duration-150">
+            <span className="line-clamp-2 leading-snug text-[#D1FF00]">{externalDropFeedback.message}</span>
+            <div className="flex items-center gap-1 shrink-0">
+              {externalDropFeedback.canUndo && onUndoDrop && (
+                <button
+                  type="button"
+                  onClick={onUndoDrop}
+                  className="px-1.5 py-0.5 rounded-md bg-[#D1FF00] text-black font-bold text-[10px] uppercase flex items-center gap-0.5 hover:bg-[#bce600] transition-colors"
+                  title="Undo change"
+                >
+                  <Undo2 className="w-2.5 h-2.5" />
+                  <span>Undo</span>
+                </button>
+              )}
+              {onDismissDropFeedback && (
+                <button
+                  type="button"
+                  onClick={onDismissDropFeedback}
+                  className="p-0.5 text-[#888888] hover:text-[#EDEDED]"
+                  aria-label="Dismiss notification"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Notes scroll list */}
         <div className="flex-1 overflow-y-auto p-2 space-y-2">
           {filteredNotes.length === 0 ? (
@@ -662,21 +1033,31 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
           ) : (
             filteredNotes.map((note) => {
               const isSelected = activeNote?.id === note.id;
+              const isDragging = draggingNoteId === note.id;
               return (
                 <div
                   key={note.id}
+                  draggable
+                  onDragStart={(e) => handleNoteDragStart(e, note)}
+                  onDragEnd={handleNoteDragEnd}
                   onClick={() => onSelectNote(note.id)}
                   className={`
-                    p-3.5 rounded-2xl cursor-pointer transition-all border text-left space-y-1.5 relative group
-                    ${isSelected 
-                      ? 'bg-[#161618] border-[#D1FF00]/60 shadow-md' 
-                      : 'bg-[#161618]/60 hover:bg-[#161618] border-[#2A2A2C] hover:border-[#D1FF00]/30'}
+                    p-3.5 rounded-2xl cursor-grab active:cursor-grabbing transition-all border text-left space-y-1.5 relative group select-none
+                    ${isDragging
+                      ? 'opacity-45 scale-[0.98] border-dashed border-[#D1FF00] bg-[#161618]'
+                      : isSelected 
+                        ? 'bg-[#161618] border-[#D1FF00]/60 shadow-md' 
+                        : 'bg-[#161618]/60 hover:bg-[#161618] border-[#2A2A2C] hover:border-[#D1FF00]/30'}
                   `}
+                  title="Click to edit, or drag onto a folder or tag to organize"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase tracking-wider bg-[#2A2A2C] text-[#EDEDED] font-bold">
-                      {note.category}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <GripVertical className="w-3 h-3 text-[#666666] group-hover:text-[#D1FF00] transition-colors shrink-0" />
+                      <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase tracking-wider bg-[#2A2A2C] text-[#EDEDED] font-bold">
+                        {note.category}
+                      </span>
+                    </div>
                     <div className="flex items-center gap-1">
                       {note.isPinned && <Pin className="w-3 h-3 text-[#D1FF00] fill-[#D1FF00]" />}
                       {note.isFavorite && <Star className="w-3 h-3 text-[#D1FF00] fill-[#D1FF00]" />}
@@ -704,13 +1085,22 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                     {note.analysis?.executiveSummary || note.content.replace(/^#.*\n/, '').slice(0, 90) || 'Empty note...'}
                   </p>
 
-                  {note.analysis?.entities && note.analysis.entities.length > 0 && (
+                  {((note.tags && note.tags.length > 0) || (note.analysis?.entities && note.analysis.entities.length > 0)) && (
                     <div className="flex flex-wrap gap-1 pt-0.5">
-                      {note.analysis.entities.slice(0, 2).map((ent, idx) => (
-                        <span key={idx} className="text-[9px] px-1.5 py-0.5 rounded bg-[#2A2A2C] text-[#EDEDED] font-mono">
-                          {ent.name}
+                      {(note.tags || []).slice(0, 3).map((tag) => (
+                        <span
+                          key={tag}
+                          className="text-[9px] px-1.5 py-0.5 rounded bg-[#0A0A0B] border border-[#2A2A2C] text-[#D1FF00]/90 font-mono"
+                        >
+                          #{tag.replace(/^#/, '')}
                         </span>
                       ))}
+                      {(!note.tags || note.tags.length === 0) &&
+                        note.analysis?.entities?.slice(0, 2).map((ent, idx) => (
+                          <span key={idx} className="text-[9px] px-1.5 py-0.5 rounded bg-[#2A2A2C] text-[#EDEDED] font-mono">
+                            {ent.name}
+                          </span>
+                        ))}
                     </div>
                   )}
                 </div>

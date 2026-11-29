@@ -1,4 +1,5 @@
 import React from 'react';
+import { Logo } from './Logo';
 import { 
   Sparkles, 
   BrainCircuit, 
@@ -41,6 +42,10 @@ export const LandingPageModal: React.FC<LandingPageModalProps> = ({
         {/* Hero Section */}
         <div className="p-8 sm:p-12 text-center relative overflow-hidden space-y-4">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.25)_0%,transparent_60%)] pointer-events-none" />
+
+          <div className="flex justify-center mb-2">
+            <Logo size="xl" />
+          </div>
 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-mono">
             <Sparkles className="w-3.5 h-3.5 text-indigo-400" />

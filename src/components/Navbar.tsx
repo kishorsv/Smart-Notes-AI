@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Logo } from './Logo';
 import { 
   Sparkles, 
   Search, 
@@ -75,27 +76,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="h-16 border-b border-[#2A2A2C] bg-[#0A0A0B]/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-8 flex items-center justify-between">
       {/* Left Brand & View Title */}
       <div className="flex items-center gap-4">
-        <button 
-          onClick={() => onNavigate('home')}
-          className="flex items-center gap-3 text-left group transition-all"
-        >
-          <div className="w-9 h-9 bg-[#D1FF00] rounded-2xl flex items-center justify-center text-black font-bold shadow-lg shadow-[#D1FF00]/15 group-hover:scale-105 transition-transform">
-            <div className="w-3.5 h-3.5 bg-black rotate-45" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-display font-bold text-sm sm:text-base tracking-tighter uppercase text-[#EDEDED] group-hover:text-[#D1FF00] transition-colors">
-                Smart Notes AI
-              </span>
-              <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full text-[#D1FF00] bg-[#D1FF00]/10 border border-[#D1FF00]/40">
-                PRO
-              </span>
-            </div>
-            <p className="text-[10px] text-[#888888] uppercase tracking-widest font-mono hidden sm:block">
-              Bento Knowledge Engine
-            </p>
-          </div>
-        </button>
+        <Logo 
+          showText 
+          size="md" 
+          onClick={() => onNavigate('home')} 
+        />
 
         <div className="h-4 w-[1px] bg-[#2A2A2C] hidden md:block" />
 

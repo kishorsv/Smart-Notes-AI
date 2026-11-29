@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Home, 
   FileText, 
@@ -41,6 +41,9 @@ interface SidebarProps {
   onCloseMobile?: () => void;
   onOpenTemplates?: () => void;
   realtimeStatus?: 'connected' | 'reconnecting' | 'offline';
+  draggingNoteId?: string | null;
+  onDropNoteToCategory?: (noteId: string, category: NoteCategory) => void;
+  onDropNoteToTag?: (noteId: string, tag: string) => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -60,7 +63,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
   onOpenTemplates,
   realtimeStatus = 'connected',
+  draggingNoteId = null,
+  onDropNoteToCategory,
+  onDropNoteToTag,
 }) => {
+  const [dragOverCategory, setDragOverCategory] = useState<NoteCategory | null>(null);
+  const [dragOverTag, setDragOverTag] = useState<string | null>(null);
+
+  const extractDraggedNoteId = (e: React.DragEvent): string | null => {
+    const customId = e.dataTransfer.getData('application/x-smart-note-id');
+    if (customId) return customId;
+    const text = e.dataTransfer.getData('text/plain');
+    if (text?.startsWith('smart-note:')) return text.slice('smart-note:'.length);
+    return draggingNoteId || null;
+  };
   const navItems = [
     { id: 'home', label: 'Dashboard', icon: Home },
     { id: 'notes', label: 'My Notes', icon: FileText, badge: noteCount },
@@ -156,8 +172,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Categories / Partitions */}
         <div>
           <div className="flex items-center justify-between px-3 pb-2.5">
-            <span className="text-[10px] font-bold tracking-widest text-[#888888] uppercase font-mono">
-              Partitions
+            <span className="text-[10px] font-bold tracking-widest text-[#888888] uppercase font-mono flex items-center gap-1.5">
+              <span>Partitions</span>
+              {draggingNoteId && (
+                <span className="text-[9px] text-[#D1FF00] animate-pulse">• Drop here</span>
+              )}
             </span>
             {selectedCategory !== 'All' && (
               <button 
@@ -186,26 +205,56 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
               <span className="text-[10px] font-mono text-[#888888]">{noteCount}</span>
             </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.name}
-                onClick={() => {
-                  onSelectCategory(cat.name);
-                  onNavigate('notes');
-                }}
-                className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs transition-colors ${
-                  selectedCategory === cat.name && currentView === 'notes'
-                    ? 'bg-[#161618] text-[#D1FF00] border border-[#D1FF00]/30 font-semibold'
-                    : 'text-[#888888] hover:text-[#EDEDED] hover:bg-[#161618]'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className={`w-1.5 h-1.5 rounded-full ${selectedCategory === cat.name ? 'bg-[#D1FF00]' : 'bg-[#2A2A2C]'}`} />
-                  <span>{cat.name}</span>
-                </div>
-                <span className="text-[10px] font-mono text-[#888888]">{cat.count}</span>
-              </button>
-            ))}
+            {categories.map((cat) => {
+              const isDropTarget = dragOverCategory === cat.name;
+              return (
+                <button
+                  key={cat.name}
+                  onClick={() => {
+                    onSelectCategory(cat.name);
+                    onNavigate('notes');
+                  }}
+                  onDragOver={(e) => {
+                    if (!onDropNoteToCategory) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (dragOverCategory !== cat.name) setDragOverCategory(cat.name);
+                  }}
+                  onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                      setDragOverCategory((prev) => (prev === cat.name ? null : prev));
+                    }
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOverCategory(null);
+                    const noteId = extractDraggedNoteId(e);
+                    if (noteId && onDropNoteToCategory) {
+                      onDropNoteToCategory(noteId, cat.name);
+                    }
+                  }}
+                  className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs transition-all border ${
+                    isDropTarget
+                      ? 'bg-[#D1FF00]/15 text-[#D1FF00] border-[#D1FF00] font-bold scale-[1.02] shadow-[0_0_12px_rgba(209,255,0,0.2)]'
+                      : draggingNoteId
+                        ? 'border-dashed border-[#D1FF00]/30 bg-[#161618]/50 text-[#EDEDED] hover:border-[#D1FF00]'
+                        : selectedCategory === cat.name && currentView === 'notes'
+                          ? 'bg-[#161618] text-[#D1FF00] border-[#D1FF00]/30 font-semibold'
+                          : 'border-transparent text-[#888888] hover:text-[#EDEDED] hover:bg-[#161618]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                      isDropTarget || selectedCategory === cat.name ? 'bg-[#D1FF00]' : 'bg-[#2A2A2C]'
+                    }`} />
+                    <span>{cat.name}</span>
+                  </div>
+                  <span className={`text-[10px] font-mono ${isDropTarget ? 'text-[#D1FF00] font-bold' : 'text-[#888888]'}`}>
+                    {isDropTarget ? 'Drop' : cat.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -213,8 +262,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {tags.length > 0 && (
           <div>
             <div className="flex items-center justify-between px-3 pb-2.5">
-              <span className="text-[10px] font-bold tracking-widest text-[#888888] uppercase font-mono">
-                Index Tags
+              <span className="text-[10px] font-bold tracking-widest text-[#888888] uppercase font-mono flex items-center gap-1.5">
+                <span>Index Tags</span>
+                {draggingNoteId && (
+                  <span className="text-[9px] text-[#D1FF00] animate-pulse">• Drop to tag</span>
+                )}
               </span>
               {selectedTag && (
                 <button 
@@ -226,22 +278,48 @@ export const Sidebar: React.FC<SidebarProps> = ({
               )}
             </div>
             <div className="flex flex-wrap gap-1.5 px-2">
-              {tags.slice(0, 8).map((t) => (
-                <button
-                  key={t.name}
-                  onClick={() => {
-                    onSelectTag(selectedTag === t.name ? null : t.name);
-                    onNavigate('notes');
-                  }}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-mono uppercase tracking-wider transition-all ${
-                    selectedTag === t.name
-                      ? 'bg-[#D1FF00] text-black font-bold shadow-sm'
-                      : 'bg-[#161618] hover:bg-[#2A2A2C] text-[#888888] hover:text-[#EDEDED] border border-[#2A2A2C]'
-                  }`}
-                >
-                  #{t.name.replace(/^#/, '')}
-                </button>
-              ))}
+              {tags.slice(0, 8).map((t) => {
+                const isDropTarget = dragOverTag === t.name;
+                return (
+                  <button
+                    key={t.name}
+                    onClick={() => {
+                      onSelectTag(selectedTag === t.name ? null : t.name);
+                      onNavigate('notes');
+                    }}
+                    onDragOver={(e) => {
+                      if (!onDropNoteToTag) return;
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'copy';
+                      if (dragOverTag !== t.name) setDragOverTag(t.name);
+                    }}
+                    onDragLeave={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                        setDragOverTag((prev) => (prev === t.name ? null : prev));
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragOverTag(null);
+                      const noteId = extractDraggedNoteId(e);
+                      if (noteId && onDropNoteToTag) {
+                        onDropNoteToTag(noteId, t.name);
+                      }
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-mono uppercase tracking-wider transition-all border ${
+                      isDropTarget
+                        ? 'bg-[#D1FF00] text-black border-[#D1FF00] font-bold scale-105 shadow-[0_0_12px_rgba(209,255,0,0.35)]'
+                        : draggingNoteId
+                          ? 'bg-[#161618] text-[#EDEDED] border-dashed border-[#D1FF00]/40 hover:border-[#D1FF00]'
+                          : selectedTag === t.name
+                            ? 'bg-[#D1FF00] text-black border-[#D1FF00] font-bold shadow-sm'
+                            : 'bg-[#161618] hover:bg-[#2A2A2C] text-[#888888] hover:text-[#EDEDED] border-[#2A2A2C]'
+                    }`}
+                  >
+                    {isDropTarget ? `+ #${t.name.replace(/^#/, '')}` : `#${t.name.replace(/^#/, '')}`}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

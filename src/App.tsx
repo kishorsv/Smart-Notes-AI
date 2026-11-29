@@ -91,6 +91,13 @@ export function App() {
   const [askAIQuery, setAskAIQuery] = useState<string>('');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
+  // Drag-and-drop categorization state
+  const [draggingNoteId, setDraggingNoteId] = useState<string | null>(null);
+  const [dropFeedback, setDropFeedback] = useState<{
+    message: string;
+    undoPayload?: { noteId: string; prevCategory?: NoteCategory; prevTags?: string[] };
+  } | null>(null);
+
   // 3. Modals, Realtime & Audio State
   const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>('connected');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
@@ -327,6 +334,71 @@ export function App() {
         console.warn('Note updated locally, database sync error:', e);
       }
     }
+  };
+
+  // Drag-and-drop categorization handlers
+  const showDropFeedback = (
+    message: string,
+    undoPayload?: { noteId: string; prevCategory?: NoteCategory; prevTags?: string[] }
+  ) => {
+    setDropFeedback({ message, undoPayload });
+  };
+
+  useEffect(() => {
+    if (!dropFeedback) return;
+    const timer = setTimeout(() => setDropFeedback(null), 4500);
+    return () => clearTimeout(timer);
+  }, [dropFeedback]);
+
+  const handleDropNoteToCategory = (noteId: string, targetCategory: NoteCategory) => {
+    const targetNote = notes.find((n) => n.id === noteId);
+    setDraggingNoteId(null);
+    if (!targetNote) return;
+
+    if (targetNote.category === targetCategory) {
+      showDropFeedback(`"${targetNote.title || 'Untitled Note'}" is already in ${targetCategory}`);
+      return;
+    }
+
+    const prevCategory = targetNote.category;
+    handleSaveNote({ id: noteId, category: targetCategory });
+    showDropFeedback(`Moved "${targetNote.title || 'Untitled Note'}" to ${targetCategory}`, {
+      noteId,
+      prevCategory,
+    });
+  };
+
+  const handleDropNoteToTag = (noteId: string, rawTag: string) => {
+    const cleanTag = rawTag.trim().replace(/^#/, '');
+    setDraggingNoteId(null);
+    if (!cleanTag) return;
+
+    const targetNote = notes.find((n) => n.id === noteId);
+    if (!targetNote) return;
+
+    const existingTags = (targetNote.tags || []).map((t) => t.replace(/^#/, ''));
+    if (existingTags.includes(cleanTag)) {
+      showDropFeedback(`"${targetNote.title || 'Untitled Note'}" already has #${cleanTag}`);
+      return;
+    }
+
+    const prevTags = targetNote.tags || [];
+    const updatedTags = [...prevTags, cleanTag];
+    handleSaveNote({ id: noteId, tags: updatedTags });
+    showDropFeedback(`Tagged "${targetNote.title || 'Untitled Note'}" with #${cleanTag}`, {
+      noteId,
+      prevTags,
+    });
+  };
+
+  const handleUndoDrop = () => {
+    if (!dropFeedback?.undoPayload) return;
+    const { noteId, prevCategory, prevTags } = dropFeedback.undoPayload;
+    const updates: Partial<Note> = { id: noteId };
+    if (prevCategory !== undefined) updates.category = prevCategory;
+    if (prevTags !== undefined) updates.tags = prevTags;
+    handleSaveNote(updates);
+    setDropFeedback(null);
   };
 
   const handleDeleteNote = async (id: string) => {
@@ -576,6 +648,9 @@ export function App() {
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
           onOpenTemplates={() => setIsTemplatesModalOpen(true)}
           realtimeStatus={realtimeStatus}
+          draggingNoteId={draggingNoteId}
+          onDropNoteToCategory={handleDropNoteToCategory}
+          onDropNoteToTag={handleDropNoteToTag}
         />
 
         {/* Dynamic View Canvas */}
@@ -619,6 +694,17 @@ export function App() {
               onSelectCategory={setSelectedCategory}
               selectedTag={selectedTag}
               onSelectTag={setSelectedTag}
+              draggingNoteId={draggingNoteId}
+              onDraggingNoteChange={setDraggingNoteId}
+              onDropNoteToCategory={handleDropNoteToCategory}
+              onDropNoteToTag={handleDropNoteToTag}
+              dropFeedback={
+                dropFeedback
+                  ? { message: dropFeedback.message, canUndo: Boolean(dropFeedback.undoPayload) }
+                  : null
+              }
+              onUndoDrop={handleUndoDrop}
+              onDismissDropFeedback={() => setDropFeedback(null)}
             />
           )}
 

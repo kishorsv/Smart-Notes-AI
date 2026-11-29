@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Logo } from './Logo';
 import { 
   ShieldCheck, 
   X, 
@@ -123,16 +124,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <div className="bg-[#0C0F17] border border-[#2A2A2C] rounded-3xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
         {/* Header */}
         <div className="px-6 py-4 border-b border-[#2A2A2C] flex items-center justify-between bg-zinc-900/60">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#D1FF00]/10 border border-[#D1FF00]/30 flex items-center justify-center text-[#D1FF00]">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
+          <div className="flex items-center gap-3">
+            <Logo size="sm" />
             <div>
               <h2 className="text-sm font-bold text-white font-display uppercase tracking-tight">
                 Authentication & Security
               </h2>
               <p className="text-[10px] text-[#888888] font-mono">
-                Isolated User Workspace
+                Smart Notes AI • Isolated User Workspace
               </p>
             </div>
           </div>
