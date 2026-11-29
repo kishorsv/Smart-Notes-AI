@@ -132,16 +132,16 @@ export const VoiceMeetingStudio: React.FC<VoiceMeetingStudioProps> = ({
       )}
 
       {/* Hero */}
-      <div className="rounded-3xl bg-[#161618] border border-[#2A2A2C] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="rounded-3xl bg-[#131C31] border border-[#253352] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D1FF00]/10 border border-[#D1FF00]/40 text-[#D1FF00] text-[10px] uppercase font-bold font-mono tracking-widest">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-[#F59E0B] text-[10px] uppercase font-bold font-mono tracking-widest">
             <Mic className="w-3.5 h-3.5" />
             <span>Voice & Meeting Intelligence Studio</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#EDEDED]">
+          <h1 className="text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#F8FAFC]">
             Voice Capture & Meeting Intel
           </h1>
-          <p className="text-xs sm:text-sm text-[#888888] max-w-xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl leading-relaxed">
             Live audio dictation and meeting intelligence engine extracting decisions, tasks, assignees, and summaries straight into your notes.
           </p>
         </div>
@@ -152,7 +152,7 @@ export const VoiceMeetingStudio: React.FC<VoiceMeetingStudioProps> = ({
           className={`px-6 py-3.5 rounded-2xl text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl transition-all ${
             isRecording
               ? 'bg-rose-600 text-white animate-pulse shadow-rose-600/30'
-              : 'bg-[#D1FF00] hover:bg-[#bce600] text-black shadow-[#D1FF00]/10'
+              : 'bg-[#F59E0B] hover:bg-[#D97706] text-black shadow-[#F59E0B]/10'
           }`}
         >
           {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -161,9 +161,9 @@ export const VoiceMeetingStudio: React.FC<VoiceMeetingStudioProps> = ({
       </div>
 
       {/* Transcript Input & Controls */}
-      <div className="p-6 rounded-3xl bg-[#161618] border border-[#2A2A2C] space-y-4 shadow-xl">
+      <div className="p-6 rounded-3xl bg-[#131C31] border border-[#253352] space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-[#EDEDED] font-mono">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-[#F8FAFC] font-mono">
             Audio Transcript & Voice Buffer
           </h3>
           {isRecording && (
@@ -177,14 +177,14 @@ export const VoiceMeetingStudio: React.FC<VoiceMeetingStudioProps> = ({
           value={transcript}
           onChange={(e) => setTranscript(e.target.value)}
           placeholder="Speak into microphone or paste meeting transcript here (e.g. 'Alex suggested migrating to React 19 by Friday. Kishor will audit Redis caching. Launch target is Sept 5.')..."
-          className="w-full h-32 p-4 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] text-xs sm:text-sm text-[#EDEDED] placeholder-[#888888] font-mono resize-none focus:outline-none focus:border-[#D1FF00]"
+          className="w-full h-32 p-4 rounded-2xl bg-[#0B1120] border border-[#253352] text-xs sm:text-sm text-[#F8FAFC] placeholder-[#94A3B8] font-mono resize-none focus:outline-none focus:border-[#F59E0B]"
         />
 
         <div className="flex justify-end gap-3">
           <button
             onClick={handleProcessMeeting}
             disabled={isProcessing || !transcript.trim()}
-            className="px-5 py-2.5 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] disabled:opacity-40 text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-md shadow-[#D1FF00]/10 transition-all"
+            className="px-5 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] disabled:opacity-40 text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-md shadow-[#F59E0B]/10 transition-all"
           >
             <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>{isProcessing ? 'Extracting Intelligence...' : 'Synthesize Meeting Intel'}</span>
@@ -194,20 +194,20 @@ export const VoiceMeetingStudio: React.FC<VoiceMeetingStudioProps> = ({
 
       {/* Synthesized Intelligence Results */}
       {intelligence && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-[#161618] border border-[#2A2A2C] space-y-6 shadow-xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#2A2A2C]">
+        <div className="p-6 sm:p-8 rounded-3xl bg-[#131C31] border border-[#253352] space-y-6 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#253352]">
             <div>
-              <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase bg-[#2A2A2C] text-[#D1FF00] font-bold">
+              <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase bg-[#253352] text-[#F59E0B] font-bold">
                 Meeting Synthesis
               </span>
-              <h2 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-[#EDEDED] mt-1">
+              <h2 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-[#F8FAFC] mt-1">
                 {intelligence.title}
               </h2>
             </div>
 
             <button
               onClick={handleSaveToNotes}
-              className="px-4 py-2 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-[#D1FF00]/10 transition-all shrink-0"
+              className="px-4 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-[#F59E0B]/10 transition-all shrink-0"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Save As Note to Second Brain</span>
@@ -217,21 +217,21 @@ export const VoiceMeetingStudio: React.FC<VoiceMeetingStudioProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Summary & Decisions */}
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] space-y-2">
-                <span className="text-[10px] font-mono uppercase text-[#D1FF00] font-bold tracking-wider">
+              <div className="p-4 rounded-2xl bg-[#0B1120] border border-[#253352] space-y-2">
+                <span className="text-[10px] font-mono uppercase text-[#F59E0B] font-bold tracking-wider">
                   Executive Summary
                 </span>
-                <p className="text-xs text-[#888888] leading-relaxed">{intelligence.summary}</p>
+                <p className="text-xs text-[#94A3B8] leading-relaxed">{intelligence.summary}</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] space-y-2">
-                <span className="text-[10px] font-mono uppercase text-[#D1FF00] font-bold tracking-wider">
+              <div className="p-4 rounded-2xl bg-[#0B1120] border border-[#253352] space-y-2">
+                <span className="text-[10px] font-mono uppercase text-[#F59E0B] font-bold tracking-wider">
                   Key Decisions
                 </span>
-                <ul className="text-xs text-[#EDEDED] space-y-1">
+                <ul className="text-xs text-[#F8FAFC] space-y-1">
                   {intelligence.decisions.map((dec, i) => (
                     <li key={i} className="flex items-start gap-1.5">
-                      <span className="text-[#D1FF00] font-bold">•</span>
+                      <span className="text-[#F59E0B] font-bold">•</span>
                       <span>{dec}</span>
                     </li>
                   ))}
@@ -240,19 +240,19 @@ export const VoiceMeetingStudio: React.FC<VoiceMeetingStudioProps> = ({
             </div>
 
             {/* Action Items with Assignees */}
-            <div className="p-4 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] space-y-3">
-              <span className="text-[10px] font-mono uppercase text-[#D1FF00] font-bold tracking-wider flex items-center gap-1.5">
+            <div className="p-4 rounded-2xl bg-[#0B1120] border border-[#253352] space-y-3">
+              <span className="text-[10px] font-mono uppercase text-[#F59E0B] font-bold tracking-wider flex items-center gap-1.5">
                 <CheckSquare className="w-3.5 h-3.5" />
                 Action Items & Assignees
               </span>
 
               <div className="space-y-2">
                 {intelligence.actionItems.map((act, i) => (
-                  <div key={i} className="p-3 rounded-xl bg-[#161618] border border-[#2A2A2C] space-y-1">
-                    <p className="text-xs font-bold text-[#EDEDED]">{act.task}</p>
-                    <div className="flex items-center gap-3 text-[10px] font-mono text-[#888888]">
+                  <div key={i} className="p-3 rounded-xl bg-[#131C31] border border-[#253352] space-y-1">
+                    <p className="text-xs font-bold text-[#F8FAFC]">{act.task}</p>
+                    <div className="flex items-center gap-3 text-[10px] font-mono text-[#94A3B8]">
                       {act.assignee && (
-                        <span className="flex items-center gap-1 text-[#D1FF00]">
+                        <span className="flex items-center gap-1 text-[#F59E0B]">
                           <Users className="w-3 h-3" /> {act.assignee}
                         </span>
                       )}

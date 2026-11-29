@@ -121,16 +121,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
-      <div className="bg-[#0C0F17] border border-[#2A2A2C] rounded-3xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
+      <div className="bg-[#0F172A] border border-[#253352] rounded-3xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-[#2A2A2C] flex items-center justify-between bg-zinc-900/60">
+        <div className="px-6 py-4 border-b border-[#253352] flex items-center justify-between bg-zinc-900/60">
           <div className="flex items-center gap-3">
             <Logo size="sm" />
             <div>
               <h2 className="text-sm font-bold text-white font-display uppercase tracking-tight">
                 Authentication & Security
               </h2>
-              <p className="text-[10px] text-[#888888] font-mono">
+              <p className="text-[10px] text-[#94A3B8] font-mono">
                 Smart Notes AI • Isolated User Workspace
               </p>
             </div>
@@ -141,13 +141,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         {/* Tab Selector */}
-        <div className="flex border-b border-[#2A2A2C] text-xs font-mono bg-[#0A0A0B]">
+        <div className="flex border-b border-[#253352] text-xs font-mono bg-[#0B1120]">
           <button
             onClick={() => { setMode('status'); setError(null); }}
             className={`flex-1 py-3 text-center transition-colors border-b-2 ${
               mode === 'status'
-                ? 'border-[#D1FF00] text-[#D1FF00] font-bold'
-                : 'border-transparent text-[#888888] hover:text-[#EDEDED]'
+                ? 'border-[#F59E0B] text-[#F59E0B] font-bold'
+                : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
             Session Info
@@ -156,8 +156,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             onClick={() => { setMode('login'); setError(null); }}
             className={`flex-1 py-3 text-center transition-colors border-b-2 ${
               mode === 'login'
-                ? 'border-[#D1FF00] text-[#D1FF00] font-bold'
-                : 'border-transparent text-[#888888] hover:text-[#EDEDED]'
+                ? 'border-[#F59E0B] text-[#F59E0B] font-bold'
+                : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
             Sign In
@@ -166,8 +166,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             onClick={() => { setMode('signup'); setError(null); }}
             className={`flex-1 py-3 text-center transition-colors border-b-2 ${
               mode === 'signup'
-                ? 'border-[#D1FF00] text-[#D1FF00] font-bold'
-                : 'border-transparent text-[#888888] hover:text-[#EDEDED]'
+                ? 'border-[#F59E0B] text-[#F59E0B] font-bold'
+                : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
             Create Account
@@ -184,7 +184,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           )}
 
           {success && (
-            <div className="p-3 rounded-xl bg-[#D1FF00]/10 border border-[#D1FF00]/30 text-[#D1FF00] text-xs font-mono flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[#F59E0B] text-xs font-mono flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{success}</span>
             </div>
@@ -192,34 +192,34 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           {mode === 'status' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-[#161618] border border-[#2A2A2C] space-y-3">
+              <div className="p-4 rounded-2xl bg-[#131C31] border border-[#253352] space-y-3">
                 <div className="flex items-center gap-3">
                   <img
                     src={currentUser.avatar_url || currentUser.avatar}
                     alt={currentUser.name}
-                    className="w-12 h-12 rounded-2xl object-cover ring-2 ring-[#D1FF00]/30"
+                    className="w-12 h-12 rounded-2xl object-cover ring-2 ring-[#F59E0B]/30"
                   />
                   <div>
-                    <div className="text-sm font-bold text-[#EDEDED] font-display">
+                    <div className="text-sm font-bold text-[#F8FAFC] font-display">
                       {currentUser.full_name || currentUser.name}
                     </div>
-                    <div className="text-xs text-[#D1FF00] font-mono">
+                    <div className="text-xs text-[#F59E0B] font-mono">
                       @{currentUser.username || 'kishor'}
                     </div>
-                    <div className="text-[11px] text-[#888888] font-mono">
+                    <div className="text-[11px] text-[#94A3B8] font-mono">
                       {currentUser.email}
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#2A2A2C] text-[11px] font-mono space-y-1.5 text-[#888888]">
+                <div className="pt-2 border-t border-[#253352] text-[11px] font-mono space-y-1.5 text-[#94A3B8]">
                   <div className="flex justify-between">
                     <span>User ID:</span>
-                    <code className="text-[#EDEDED]">{currentUser.user_id || 'user_kishor_01'}</code>
+                    <code className="text-[#F8FAFC]">{currentUser.user_id || 'user_kishor_01'}</code>
                   </div>
                   <div className="flex justify-between">
                     <span>Role:</span>
-                    <span className="text-[#D1FF00] font-bold">Authenticated Creator</span>
+                    <span className="text-[#F59E0B] font-bold">Authenticated Creator</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Access Guard:</span>
@@ -232,7 +232,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setMode('login')}
-                  className="flex-1 py-2.5 rounded-xl bg-[#161618] hover:bg-[#202024] border border-[#2A2A2C] text-xs font-semibold text-[#EDEDED] transition-colors"
+                  className="flex-1 py-2.5 rounded-xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] text-xs font-semibold text-[#F8FAFC] transition-colors"
                 >
                   Switch User
                 </button>
@@ -254,30 +254,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {mode === 'login' && (
             <form onSubmit={handleLogin} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-xs font-mono text-[#888888]">Email Address</label>
+                <label className="text-xs font-mono text-[#94A3B8]">Email Address</label>
                 <div className="relative">
-                  <Mail className="w-3.5 h-3.5 absolute left-3 top-3 text-[#888888]" />
+                  <Mail className="w-3.5 h-3.5 absolute left-3 top-3 text-[#94A3B8]" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#161618] border border-[#2A2A2C] text-xs text-[#EDEDED] focus:border-[#D1FF00] focus:outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#131C31] border border-[#253352] text-xs text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-mono text-[#888888]">Password (Optional in demo)</label>
+                <label className="text-xs font-mono text-[#94A3B8]">Password (Optional in demo)</label>
                 <div className="relative">
-                  <Lock className="w-3.5 h-3.5 absolute left-3 top-3 text-[#888888]" />
+                  <Lock className="w-3.5 h-3.5 absolute left-3 top-3 text-[#94A3B8]" />
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#161618] border border-[#2A2A2C] text-xs text-[#EDEDED] focus:border-[#D1FF00] focus:outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#131C31] border border-[#253352] text-xs text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
                   />
                 </div>
               </div>
@@ -285,7 +285,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shadow-[#D1FF00]/15 disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shadow-[#F59E0B]/15 disabled:opacity-50"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-3.5 h-3.5 stroke-[2.5]" />}
                 <span>Sign In</span>
@@ -296,45 +296,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {mode === 'signup' && (
             <form onSubmit={handleSignup} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-xs font-mono text-[#888888]">Full Name</label>
+                <label className="text-xs font-mono text-[#94A3B8]">Full Name</label>
                 <div className="relative">
-                  <User className="w-3.5 h-3.5 absolute left-3 top-3 text-[#888888]" />
+                  <User className="w-3.5 h-3.5 absolute left-3 top-3 text-[#94A3B8]" />
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Rivera"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#161618] border border-[#2A2A2C] text-xs text-[#EDEDED] focus:border-[#D1FF00] focus:outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#131C31] border border-[#253352] text-xs text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-mono text-[#888888]">Email Address</label>
+                <label className="text-xs font-mono text-[#94A3B8]">Email Address</label>
                 <div className="relative">
-                  <Mail className="w-3.5 h-3.5 absolute left-3 top-3 text-[#888888]" />
+                  <Mail className="w-3.5 h-3.5 absolute left-3 top-3 text-[#94A3B8]" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="alex@example.com"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#161618] border border-[#2A2A2C] text-xs text-[#EDEDED] focus:border-[#D1FF00] focus:outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#131C31] border border-[#253352] text-xs text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-mono text-[#888888]">Password</label>
+                <label className="text-xs font-mono text-[#94A3B8]">Password</label>
                 <div className="relative">
-                  <Lock className="w-3.5 h-3.5 absolute left-3 top-3 text-[#888888]" />
+                  <Lock className="w-3.5 h-3.5 absolute left-3 top-3 text-[#94A3B8]" />
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Create a password"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#161618] border border-[#2A2A2C] text-xs text-[#EDEDED] focus:border-[#D1FF00] focus:outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#131C31] border border-[#253352] text-xs text-[#F8FAFC] focus:border-[#F59E0B] focus:outline-none"
                   />
                 </div>
               </div>
@@ -342,7 +342,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shadow-[#D1FF00]/15 disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shadow-[#F59E0B]/15 disabled:opacity-50"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-3.5 h-3.5 stroke-[2.5]" />}
                 <span>Create Isolated Account</span>

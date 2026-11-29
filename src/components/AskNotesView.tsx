@@ -122,17 +122,17 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
   return (
     <div className="p-4 sm:p-8 max-w-5xl mx-auto space-y-6 animate-in fade-in duration-300">
       {/* Header Bento Tile */}
-      <div className="rounded-3xl bg-[#161618] border border-[#2A2A2C] p-6 sm:p-8 relative overflow-hidden transition-all duration-300">
+      <div className="rounded-3xl bg-[#131C31] border border-[#253352] p-6 sm:p-8 relative overflow-hidden transition-all duration-300">
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D1FF00]/10 border border-[#D1FF00]/40 text-[#D1FF00] text-[10px] uppercase font-bold font-mono tracking-widest">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-[#F59E0B] text-[10px] uppercase font-bold font-mono tracking-widest">
             <Bot className="w-3.5 h-3.5" />
             <span>Retrieval-Augmented Generation (RAG)</span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#EDEDED]">
+          <h1 className="text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#F8FAFC]">
             Ask Your Second Brain
           </h1>
-          <p className="text-xs sm:text-sm text-[#888888] max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#94A3B8] max-w-2xl leading-relaxed">
             Query across your entire knowledge base. The AI synthesizes deep conceptual answers grounded strictly in your personal notes, with verifiable source citations.
           </p>
 
@@ -142,14 +142,14 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
               onClick={() => setEnableThinking(!enableThinking)}
               className={`px-3 py-1.5 rounded-xl border text-[11px] font-mono uppercase font-bold flex items-center gap-2 transition-all ${
                 enableThinking
-                  ? 'bg-[#D1FF00] text-black border-[#D1FF00] shadow-md'
-                  : 'bg-[#0A0A0B] text-[#888888] border-[#2A2A2C] hover:text-[#EDEDED]'
+                  ? 'bg-[#F59E0B] text-black border-[#F59E0B] shadow-md'
+                  : 'bg-[#0B1120] text-[#94A3B8] border-[#253352] hover:text-[#F8FAFC]'
               }`}
             >
-              <BrainCircuit className={`w-3.5 h-3.5 ${enableThinking ? 'text-black' : 'text-[#888888]'}`} />
+              <BrainCircuit className={`w-3.5 h-3.5 ${enableThinking ? 'text-black' : 'text-[#94A3B8]'}`} />
               <span>High Thinking Reasoning Mode {enableThinking ? '[ENABLED]' : '[OFF]'}</span>
             </button>
-            <span className="text-[10px] text-[#888888] font-mono uppercase tracking-widest hidden sm:inline">
+            <span className="text-[10px] text-[#94A3B8] font-mono uppercase tracking-widest hidden sm:inline">
               Indexed Across {notes.length} verified notes
             </span>
           </div>
@@ -165,19 +165,19 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
           }}
           className="relative"
         >
-          <div className="flex items-center p-2 rounded-2xl bg-[#161618] border border-[#2A2A2C] focus-within:border-[#D1FF00]/60 shadow-xl transition-all">
-            <Bot className="w-5 h-5 text-[#D1FF00] ml-3 shrink-0" />
+          <div className="flex items-center p-2 rounded-2xl bg-[#131C31] border border-[#253352] focus-within:border-[#F59E0B]/60 shadow-xl transition-all">
+            <Bot className="w-5 h-5 text-[#F59E0B] ml-3 shrink-0" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Ask anything about your notes (e.g. 'What did I learn about React performance?')..."
-              className="flex-1 px-4 py-2.5 bg-transparent text-xs sm:text-sm text-[#EDEDED] placeholder-[#888888] focus:outline-none"
+              className="flex-1 px-4 py-2.5 bg-transparent text-xs sm:text-sm text-[#F8FAFC] placeholder-[#94A3B8] focus:outline-none"
             />
             <button
               type="submit"
               disabled={isLoading || !query.trim()}
-              className="px-5 py-2.5 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black text-xs font-bold uppercase tracking-wider flex items-center gap-2 disabled:opacity-40 shadow-lg shadow-[#D1FF00]/10 transition-all"
+              className="px-5 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-black text-xs font-bold uppercase tracking-wider flex items-center gap-2 disabled:opacity-40 shadow-lg shadow-[#F59E0B]/10 transition-all"
             >
               <span>{isLoading ? 'Thinking...' : 'Ask Brain'}</span>
               <Send className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -187,7 +187,7 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
 
         {/* Suggested Queries */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-          <span className="text-[#888888] font-mono text-[10px] uppercase tracking-widest shrink-0">Try:</span>
+          <span className="text-[#94A3B8] font-mono text-[10px] uppercase tracking-widest shrink-0">Try:</span>
           {sampleQuestions.map((sq, i) => (
             <button
               key={i}
@@ -195,7 +195,7 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
                 setQuery(sq);
                 handleAsk(sq);
               }}
-              className="px-3 py-1.5 rounded-xl bg-[#161618] hover:bg-[#2A2A2C] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#888888] hover:text-[#EDEDED] text-[11px] shrink-0 transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-[#131C31] hover:bg-[#253352] border border-[#253352] hover:border-[#F59E0B]/40 text-[#94A3B8] hover:text-[#F8FAFC] text-[11px] shrink-0 transition-colors"
             >
               {sq}
             </button>
@@ -208,15 +208,15 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
         {answers.map((ans) => (
           <div
             key={ans.id}
-            className="rounded-3xl bg-[#161618] border border-[#2A2A2C] p-6 sm:p-8 space-y-5 transition-all"
+            className="rounded-3xl bg-[#131C31] border border-[#253352] p-6 sm:p-8 space-y-5 transition-all"
           >
             {/* Question Bar */}
-            <div className="flex items-start justify-between gap-4 pb-3 border-b border-[#2A2A2C]">
+            <div className="flex items-start justify-between gap-4 pb-3 border-b border-[#253352]">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-[#2A2A2C] text-[#D1FF00]">
+                <div className="p-2 rounded-xl bg-[#253352] text-[#F59E0B]">
                   <Bot className="w-4 h-4" />
                 </div>
-                <h3 className="text-base font-bold text-[#EDEDED] uppercase tracking-tight leading-snug">
+                <h3 className="text-base font-bold text-[#F8FAFC] uppercase tracking-tight leading-snug">
                   {ans.question}
                 </h3>
               </div>
@@ -225,7 +225,7 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={() => handleSpeechTTS(ans)}
-                  className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-[#2A2A2C] text-[#888888] hover:text-[#D1FF00] border border-[#2A2A2C] transition-colors"
+                  className="p-2 rounded-xl bg-[#0B1120] hover:bg-[#253352] text-[#94A3B8] hover:text-[#F59E0B] border border-[#253352] transition-colors"
                   title="Listen with Speech Synthesis"
                 >
                   {playingAudioId === ans.id ? (
@@ -239,10 +239,10 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
 
             {/* Thinking Process Accordion */}
             {ans.thinkingProcess && (
-              <div className="rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] overflow-hidden text-xs">
+              <div className="rounded-2xl bg-[#0B1120] border border-[#253352] overflow-hidden text-xs">
                 <button
                   onClick={() => toggleThinking(ans.id)}
-                  className="w-full px-4 py-2.5 flex items-center justify-between text-[#D1FF00] font-mono text-[11px] font-bold uppercase tracking-wider"
+                  className="w-full px-4 py-2.5 flex items-center justify-between text-[#F59E0B] font-mono text-[11px] font-bold uppercase tracking-wider"
                 >
                   <div className="flex items-center gap-2">
                     <BrainCircuit className="w-3.5 h-3.5" />
@@ -251,7 +251,7 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
                   {expandedThinking[ans.id] ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
                 {expandedThinking[ans.id] && (
-                  <div className="px-4 py-3 text-[#888888] font-mono text-[11px] border-t border-[#2A2A2C] leading-relaxed">
+                  <div className="px-4 py-3 text-[#94A3B8] font-mono text-[11px] border-t border-[#253352] leading-relaxed">
                     {ans.thinkingProcess}
                   </div>
                 )}
@@ -259,15 +259,15 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
             )}
 
             {/* Answer Content */}
-            <div className="prose prose-invert max-w-none text-xs sm:text-sm text-[#EDEDED] leading-relaxed">
+            <div className="prose prose-invert max-w-none text-xs sm:text-sm text-[#F8FAFC] leading-relaxed">
               <ReactMarkdown>{ans.answer}</ReactMarkdown>
             </div>
 
             {/* Grounded Sources */}
             {ans.sources && ans.sources.length > 0 && (
-              <div className="pt-4 border-t border-[#2A2A2C] space-y-3">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#888888] flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-[#D1FF00]" />
+              <div className="pt-4 border-t border-[#253352] space-y-3">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#94A3B8] flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5 text-[#F59E0B]" />
                   Grounded Sources ({ans.sources.length})
                 </span>
 
@@ -279,18 +279,18 @@ export const AskNotesView: React.FC<AskNotesViewProps> = ({
                         onSelectNote(src.noteId);
                         onNavigate('notes');
                       }}
-                      className="p-4 rounded-2xl bg-[#0A0A0B] hover:bg-[#121214] border border-[#2A2A2C] hover:border-[#D1FF00]/40 cursor-pointer group transition-all"
+                      className="p-4 rounded-2xl bg-[#0B1120] hover:bg-[#162038] border border-[#253352] hover:border-[#F59E0B]/40 cursor-pointer group transition-all"
                     >
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase tracking-wider bg-[#2A2A2C] text-[#EDEDED] font-bold">
+                        <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase tracking-wider bg-[#253352] text-[#F8FAFC] font-bold">
                           {src.category}
                         </span>
-                        <ArrowRight className="w-3 h-3 text-[#888888] group-hover:text-[#D1FF00] transition-transform group-hover:translate-x-0.5" />
+                        <ArrowRight className="w-3 h-3 text-[#94A3B8] group-hover:text-[#F59E0B] transition-transform group-hover:translate-x-0.5" />
                       </div>
-                      <h4 className="text-xs font-bold text-[#EDEDED] group-hover:text-[#D1FF00] transition-colors line-clamp-1">
+                      <h4 className="text-xs font-bold text-[#F8FAFC] group-hover:text-[#F59E0B] transition-colors line-clamp-1">
                         {src.title}
                       </h4>
-                      <p className="text-[11px] text-[#888888] line-clamp-2 mt-1">
+                      <p className="text-[11px] text-[#94A3B8] line-clamp-2 mt-1">
                         {src.snippet}
                       </p>
                     </div>

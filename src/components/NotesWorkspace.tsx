@@ -819,27 +819,27 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
       {/* ---------------------------------------------------- */}
       {/* COLUMN 1: Note List & Quick Selector */}
       {/* ---------------------------------------------------- */}
-      <div className="w-80 border-r border-[#2A2A2C] bg-[#0A0A0B] flex flex-col shrink-0 hidden md:flex">
+      <div className="w-80 border-r border-[#253352] bg-[#0B1120] flex flex-col shrink-0 hidden md:flex">
         {/* Top Header & Search */}
-        <div className="p-3.5 border-b border-[#2A2A2C] space-y-2.5">
+        <div className="p-3.5 border-b border-[#253352] space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold font-mono uppercase tracking-widest text-[#888888]">
+            <span className="text-[10px] font-bold font-mono uppercase tracking-widest text-[#94A3B8]">
               Notes Partition ({filteredNotes.length})
             </span>
             <div className="flex items-center gap-1.5">
               {onOpenTemplates && (
                 <button
                   onClick={onOpenTemplates}
-                  className="px-2 py-1 rounded-xl bg-[#161618] hover:bg-[#202024] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#EDEDED] font-mono text-[10px] uppercase font-bold flex items-center gap-1 transition-all"
+                  className="px-2 py-1 rounded-xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/40 text-[#F8FAFC] font-mono text-[10px] uppercase font-bold flex items-center gap-1 transition-all"
                   title="Browse Note Templates"
                 >
-                  <LayoutTemplate className="w-3 h-3 text-[#D1FF00]" />
+                  <LayoutTemplate className="w-3 h-3 text-[#F59E0B]" />
                   <span>Templates</span>
                 </button>
               )}
               <button
                 onClick={onNewNote}
-                className="px-2.5 py-1 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black font-bold text-xs flex items-center gap-1 transition-all"
+                className="px-2.5 py-1 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-black font-bold text-xs flex items-center gap-1 transition-all"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[3]" />
                 <span>New</span>
@@ -849,34 +849,34 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
 
           {/* Search bar */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#888888] absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-2.5" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter notes..."
-              className="w-full pl-8 pr-3 py-1.5 bg-[#161618] border border-[#2A2A2C] rounded-xl text-xs text-[#EDEDED] placeholder-[#888888] focus:outline-none focus:border-[#D1FF00]/60"
+              className="w-full pl-8 pr-3 py-1.5 bg-[#131C31] border border-[#253352] rounded-xl text-xs text-[#F8FAFC] placeholder-[#94A3B8] focus:outline-none focus:border-[#F59E0B]/60"
             />
           </div>
         </div>
 
         {/* Folders & Tags Drag-and-Drop Organizer */}
-        <div className={`border-b border-[#2A2A2C] bg-[#0D0D0F] transition-colors ${draggingNoteId ? 'bg-[#12140C]' : ''}`}>
+        <div className={`border-b border-[#253352] bg-[#0F172A] transition-colors ${draggingNoteId ? 'bg-[#162038]' : ''}`}>
           <div className="px-3.5 py-2 flex items-center justify-between">
             <button
               type="button"
               onClick={() => setIsOrganizerExpanded((prev) => !prev)}
-              className="flex items-center gap-1.5 text-[10px] font-bold font-mono uppercase tracking-widest text-[#888888] hover:text-[#EDEDED] transition-colors"
+              className="flex items-center gap-1.5 text-[10px] font-bold font-mono uppercase tracking-widest text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
             >
               <ChevronDown
-                className={`w-3 h-3 text-[#D1FF00] transition-transform ${showOrganizerPanel ? '' : '-rotate-90'}`}
+                className={`w-3 h-3 text-[#F59E0B] transition-transform ${showOrganizerPanel ? '' : '-rotate-90'}`}
               />
               <span>Folders & Tags</span>
             </button>
 
             <div className="flex items-center gap-2">
               {draggingNoteId ? (
-                <span className="text-[9px] font-mono uppercase tracking-wider text-[#D1FF00] font-bold animate-pulse">
+                <span className="text-[9px] font-mono uppercase tracking-wider text-[#F59E0B] font-bold animate-pulse">
                   Drop to organize
                 </span>
               ) : (selectedCategory !== 'All' || selectedTag) ? (
@@ -886,12 +886,12 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                     onSelectCategory('All');
                     onSelectTag(null);
                   }}
-                  className="text-[9px] font-mono uppercase font-bold text-[#D1FF00] hover:underline"
+                  className="text-[9px] font-mono uppercase font-bold text-[#F59E0B] hover:underline"
                 >
                   Clear filter
                 </button>
               ) : (
-                <span className="text-[9px] font-mono text-[#666666]">
+                <span className="text-[9px] font-mono text-[#64748B]">
                   Drag notes here
                 </span>
               )}
@@ -908,8 +908,8 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                     onClick={() => onSelectCategory('All')}
                     className={`px-2 py-1 rounded-lg text-[10px] font-mono flex items-center gap-1 transition-all border ${
                       selectedCategory === 'All'
-                        ? 'bg-[#161618] text-[#D1FF00] border-[#D1FF00]/40 font-bold'
-                        : 'bg-[#161618]/50 text-[#888888] hover:text-[#EDEDED] border-[#2A2A2C]'
+                        ? 'bg-[#131C31] text-[#F59E0B] border-[#F59E0B]/40 font-bold'
+                        : 'bg-[#131C31]/50 text-[#94A3B8] hover:text-[#F8FAFC] border-[#253352]'
                     }`}
                   >
                     <FolderOpen className="w-2.5 h-2.5" />
@@ -941,17 +941,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                         title={`Click to filter by ${cat}, or drop a note here to move it into ${cat}`}
                         className={`px-2 py-1 rounded-lg text-[10px] font-mono flex items-center gap-1 transition-all border ${
                           isDropHovered
-                            ? 'bg-[#D1FF00] text-black border-[#D1FF00] font-bold scale-105 shadow-[0_0_12px_rgba(209,255,0,0.35)]'
+                            ? 'bg-[#F59E0B] text-black border-[#F59E0B] font-bold scale-105 shadow-[0_0_12px_rgba(245,158,11,0.35)]'
                             : draggingNoteId
                               ? isAlreadyInFolder
-                                ? 'bg-[#161618]/40 text-[#666666] border-dashed border-[#2A2A2C]'
-                                : 'bg-[#161618] text-[#EDEDED] border-dashed border-[#D1FF00]/45 hover:border-[#D1FF00]'
+                                ? 'bg-[#131C31]/40 text-[#64748B] border-dashed border-[#253352]'
+                                : 'bg-[#131C31] text-[#F8FAFC] border-dashed border-[#F59E0B]/45 hover:border-[#F59E0B]'
                               : isSelected
-                                ? 'bg-[#161618] text-[#D1FF00] border-[#D1FF00]/50 font-bold'
-                                : 'bg-[#161618]/50 text-[#888888] hover:text-[#EDEDED] hover:bg-[#161618] border-[#2A2A2C]'
+                                ? 'bg-[#131C31] text-[#F59E0B] border-[#F59E0B]/50 font-bold'
+                                : 'bg-[#131C31]/50 text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#131C31] border-[#253352]'
                         }`}
                       >
-                        <Folder className={`w-2.5 h-2.5 ${isDropHovered ? 'text-black' : isSelected ? 'text-[#D1FF00]' : 'text-[#888888]'}`} />
+                        <Folder className={`w-2.5 h-2.5 ${isDropHovered ? 'text-black' : isSelected ? 'text-[#F59E0B]' : 'text-[#94A3B8]'}`} />
                         <span>{cat}</span>
                         <span className={`text-[9px] ${isDropHovered ? 'text-black/80' : 'opacity-65'}`}>
                           {isDropHovered ? (isAlreadyInFolder ? '✓' : '↓') : count}
@@ -963,17 +963,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
               </div>
 
               {/* Tags Drop Targets */}
-              <div className="space-y-1.5 pt-1 border-t border-[#2A2A2C]/60">
+              <div className="space-y-1.5 pt-1 border-t border-[#253352]/60">
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-mono uppercase tracking-widest text-[#777777] flex items-center gap-1">
-                    <Tag className="w-2.5 h-2.5 text-[#D1FF00]" />
+                  <span className="text-[9px] font-mono uppercase tracking-widest text-[#64748B] flex items-center gap-1">
+                    <Tag className="w-2.5 h-2.5 text-[#F59E0B]" />
                     <span>Tags</span>
                   </span>
                   {!isAddingSidebarTag && (
                     <button
                       type="button"
                       onClick={() => setIsAddingSidebarTag(true)}
-                      className="text-[9px] font-mono uppercase text-[#888888] hover:text-[#D1FF00] transition-colors flex items-center gap-0.5"
+                      className="text-[9px] font-mono uppercase text-[#94A3B8] hover:text-[#F59E0B] transition-colors flex items-center gap-0.5"
                       title="Add a tag drop target"
                     >
                       <Plus className="w-2.5 h-2.5" />
@@ -990,11 +990,11 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                       onChange={(e) => setSidebarTagDraft(e.target.value)}
                       placeholder="tag-name..."
                       autoFocus
-                      className="flex-1 px-2 py-1 rounded-lg bg-[#161618] border border-[#D1FF00]/50 text-[10px] font-mono text-[#EDEDED] placeholder-[#666666] focus:outline-none"
+                      className="flex-1 px-2 py-1 rounded-lg bg-[#131C31] border border-[#F59E0B]/50 text-[10px] font-mono text-[#F8FAFC] placeholder-[#64748B] focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="px-2 py-1 rounded-lg bg-[#D1FF00] text-black text-[10px] font-mono font-bold"
+                      className="px-2 py-1 rounded-lg bg-[#F59E0B] text-black text-[10px] font-mono font-bold"
                     >
                       Add
                     </button>
@@ -1004,7 +1004,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                         setIsAddingSidebarTag(false);
                         setSidebarTagDraft('');
                       }}
-                      className="p-1 text-[#888888] hover:text-[#EDEDED]"
+                      className="p-1 text-[#94A3B8] hover:text-[#F8FAFC]"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -1036,14 +1036,14 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                         title={`Click to filter by #${t.name}, or drop a note here to attach #${t.name}`}
                         className={`px-2 py-0.5 rounded-md text-[10px] font-mono transition-all border ${
                           isDropHovered
-                            ? 'bg-[#D1FF00] text-black border-[#D1FF00] font-bold scale-105 shadow-[0_0_10px_rgba(209,255,0,0.35)]'
+                            ? 'bg-[#F59E0B] text-black border-[#F59E0B] font-bold scale-105 shadow-[0_0_10px_rgba(245,158,11,0.35)]'
                             : draggingNoteId
                               ? alreadyHasTag
-                                ? 'bg-[#161618]/40 text-[#666666] border-dashed border-[#2A2A2C]'
-                                : 'bg-[#161618] text-[#EDEDED] border-dashed border-[#D1FF00]/40 hover:border-[#D1FF00]'
+                                ? 'bg-[#131C31]/40 text-[#64748B] border-dashed border-[#253352]'
+                                : 'bg-[#131C31] text-[#F8FAFC] border-dashed border-[#F59E0B]/40 hover:border-[#F59E0B]'
                               : isSelected
-                                ? 'bg-[#D1FF00] text-black border-[#D1FF00] font-bold'
-                                : 'bg-[#161618] hover:bg-[#202024] text-[#888888] hover:text-[#EDEDED] border-[#2A2A2C]'
+                                ? 'bg-[#F59E0B] text-black border-[#F59E0B] font-bold'
+                                : 'bg-[#131C31] hover:bg-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC] border-[#253352]'
                         }`}
                       >
                         {isDropHovered && !alreadyHasTag ? `+ #${t.name}` : `#${t.name}`}
@@ -1051,7 +1051,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                     );
                   })}
                   {sidebarTags.length === 0 && (
-                    <span className="text-[10px] font-mono text-[#666666]">
+                    <span className="text-[10px] font-mono text-[#64748B]">
                       No tags yet — click "+ New Tag" to create a drop target.
                     </span>
                   )}
@@ -1063,14 +1063,14 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
 
         {/* Inline Drag-and-Drop Feedback Toast */}
         {externalDropFeedback && (
-          <div className="mx-2.5 mt-2 px-3 py-2 rounded-xl bg-[#D1FF00]/12 border border-[#D1FF00]/45 text-[11px] font-mono text-[#EDEDED] flex items-center justify-between gap-2 animate-in fade-in slide-in-from-top-1 duration-150">
-            <span className="line-clamp-2 leading-snug text-[#D1FF00]">{externalDropFeedback.message}</span>
+          <div className="mx-2.5 mt-2 px-3 py-2 rounded-xl bg-[#F59E0B]/12 border border-[#F59E0B]/45 text-[11px] font-mono text-[#F8FAFC] flex items-center justify-between gap-2 animate-in fade-in slide-in-from-top-1 duration-150">
+            <span className="line-clamp-2 leading-snug text-[#F59E0B]">{externalDropFeedback.message}</span>
             <div className="flex items-center gap-1 shrink-0">
               {externalDropFeedback.canUndo && onUndoDrop && (
                 <button
                   type="button"
                   onClick={onUndoDrop}
-                  className="px-1.5 py-0.5 rounded-md bg-[#D1FF00] text-black font-bold text-[10px] uppercase flex items-center gap-0.5 hover:bg-[#bce600] transition-colors"
+                  className="px-1.5 py-0.5 rounded-md bg-[#F59E0B] text-black font-bold text-[10px] uppercase flex items-center gap-0.5 hover:bg-[#D97706] transition-colors"
                   title="Undo change"
                 >
                   <Undo2 className="w-2.5 h-2.5" />
@@ -1081,7 +1081,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={onDismissDropFeedback}
-                  className="p-0.5 text-[#888888] hover:text-[#EDEDED]"
+                  className="p-0.5 text-[#94A3B8] hover:text-[#F8FAFC]"
                   aria-label="Dismiss notification"
                 >
                   <X className="w-3 h-3" />
@@ -1094,22 +1094,22 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
         {/* Notes scroll list */}
         <div className="flex-1 overflow-y-auto p-2 space-y-2">
           {filteredNotes.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#888888] space-y-2">
-              <FileText className="w-8 h-8 mx-auto text-[#888888] opacity-40" />
+            <div className="p-6 text-center text-xs text-[#94A3B8] space-y-2">
+              <FileText className="w-8 h-8 mx-auto text-[#94A3B8] opacity-40" />
               <p>No notes found in this filter.</p>
               <div className="flex items-center justify-center gap-2 pt-1">
                 <button
                   onClick={onNewNote}
-                  className="text-[#D1FF00] hover:underline font-bold uppercase tracking-wider text-[11px]"
+                  className="text-[#F59E0B] hover:underline font-bold uppercase tracking-wider text-[11px]"
                 >
                   Create note
                 </button>
                 {onOpenTemplates && (
                   <>
-                    <span className="text-[#888888]">•</span>
+                    <span className="text-[#94A3B8]">•</span>
                     <button
                       onClick={onOpenTemplates}
-                      className="text-[#EDEDED] hover:text-[#D1FF00] hover:underline font-bold uppercase tracking-wider text-[11px]"
+                      className="text-[#F8FAFC] hover:text-[#F59E0B] hover:underline font-bold uppercase tracking-wider text-[11px]"
                     >
                       Browse Templates
                     </button>
@@ -1131,44 +1131,44 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   className={`
                     p-3.5 rounded-2xl cursor-grab active:cursor-grabbing transition-all border text-left space-y-1.5 relative group select-none
                     ${isDragging
-                      ? 'opacity-45 scale-[0.98] border-dashed border-[#D1FF00] bg-[#161618]'
+                      ? 'opacity-45 scale-[0.98] border-dashed border-[#F59E0B] bg-[#131C31]'
                       : isSelected 
-                        ? 'bg-[#161618] border-[#D1FF00]/60 shadow-md' 
-                        : 'bg-[#161618]/60 hover:bg-[#161618] border-[#2A2A2C] hover:border-[#D1FF00]/30'}
+                        ? 'bg-[#131C31] border-[#F59E0B]/60 shadow-md' 
+                        : 'bg-[#131C31]/60 hover:bg-[#131C31] border-[#253352] hover:border-[#F59E0B]/30'}
                   `}
                   title="Click to edit, or drag onto a folder or tag to organize"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <GripVertical className="w-3 h-3 text-[#666666] group-hover:text-[#D1FF00] transition-colors shrink-0" />
-                      <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase tracking-wider bg-[#2A2A2C] text-[#EDEDED] font-bold">
+                      <GripVertical className="w-3 h-3 text-[#64748B] group-hover:text-[#F59E0B] transition-colors shrink-0" />
+                      <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase tracking-wider bg-[#253352] text-[#F8FAFC] font-bold">
                         {note.category}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
-                      {note.isPinned && <Pin className="w-3 h-3 text-[#D1FF00] fill-[#D1FF00]" />}
-                      {note.isFavorite && <Star className="w-3 h-3 text-[#D1FF00] fill-[#D1FF00]" />}
+                      {note.isPinned && <Pin className="w-3 h-3 text-[#F59E0B] fill-[#F59E0B]" />}
+                      {note.isFavorite && <Star className="w-3 h-3 text-[#F59E0B] fill-[#F59E0B]" />}
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDownloadMarkdown(note);
                         }}
-                        className="opacity-0 group-hover:opacity-100 hover:text-[#D1FF00] p-1 rounded text-[#888888] transition-all hover:bg-[#2A2A2C]"
+                        className="opacity-0 group-hover:opacity-100 hover:text-[#F59E0B] p-1 rounded text-[#94A3B8] transition-all hover:bg-[#253352]"
                         title="Download note as Markdown (.md)"
                       >
                         <Download className="w-3 h-3" />
                       </button>
-                      <span className="text-[10px] text-[#888888] font-mono" title={`${isSelected ? wordCount : (note.content.trim() ? note.content.trim().split(/\s+/).filter(Boolean).length : 0)} words`}>
+                      <span className="text-[10px] text-[#94A3B8] font-mono" title={`${isSelected ? wordCount : (note.content.trim() ? note.content.trim().split(/\s+/).filter(Boolean).length : 0)} words`}>
                         {isSelected ? `${wordCount}w` : `${note.content.trim() ? note.content.trim().split(/\s+/).filter(Boolean).length : 0}w`}
                       </span>
                     </div>
                   </div>
 
-                  <h3 className={`text-xs font-bold uppercase tracking-tight line-clamp-1 ${isSelected ? 'text-[#D1FF00]' : 'text-[#EDEDED]'}`}>
+                  <h3 className={`text-xs font-bold uppercase tracking-tight line-clamp-1 ${isSelected ? 'text-[#F59E0B]' : 'text-[#F8FAFC]'}`}>
                     {note.title || 'Untitled Note'}
                   </h3>
 
-                  <p className="text-[11px] text-[#888888] line-clamp-2 leading-relaxed">
+                  <p className="text-[11px] text-[#94A3B8] line-clamp-2 leading-relaxed">
                     {note.analysis?.executiveSummary || note.content.replace(/^#.*\n/, '').slice(0, 90) || 'Empty note...'}
                   </p>
 
@@ -1177,14 +1177,14 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                       {(note.tags || []).slice(0, 3).map((tag) => (
                         <span
                           key={tag}
-                          className="text-[9px] px-1.5 py-0.5 rounded bg-[#0A0A0B] border border-[#2A2A2C] text-[#D1FF00]/90 font-mono"
+                          className="text-[9px] px-1.5 py-0.5 rounded bg-[#0B1120] border border-[#253352] text-[#F59E0B]/90 font-mono"
                         >
                           #{tag.replace(/^#/, '')}
                         </span>
                       ))}
                       {(!note.tags || note.tags.length === 0) &&
                         note.analysis?.entities?.slice(0, 2).map((ent, idx) => (
-                          <span key={idx} className="text-[9px] px-1.5 py-0.5 rounded bg-[#2A2A2C] text-[#EDEDED] font-mono">
+                          <span key={idx} className="text-[9px] px-1.5 py-0.5 rounded bg-[#253352] text-[#F8FAFC] font-mono">
                             {ent.name}
                           </span>
                         ))}
@@ -1200,17 +1200,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
       {/* ---------------------------------------------------- */}
       {/* COLUMN 2: Note Editor & Markdown Writing Canvas */}
       {/* ---------------------------------------------------- */}
-      <div className="flex-1 flex flex-col bg-[#0A0A0B] min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col bg-[#0B1120] min-w-0 overflow-hidden">
         {activeNote ? (
           <>
             {/* Top Editor Toolbar */}
-            <div className="relative h-14 border-b border-[#2A2A2C] px-6 flex items-center justify-between bg-[#161618]/80 backdrop-blur-sm shrink-0">
+            <div className="relative h-14 border-b border-[#253352] px-6 flex items-center justify-between bg-[#131C31]/80 backdrop-blur-sm shrink-0">
               <div className="flex items-center gap-3 min-w-0">
                 {/* Category Picker */}
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as NoteCategory)}
-                  className="bg-[#0A0A0B] border border-[#2A2A2C] text-xs font-mono font-semibold uppercase text-[#EDEDED] rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#D1FF00]/60"
+                  className="bg-[#0B1120] border border-[#253352] text-xs font-mono font-semibold uppercase text-[#F8FAFC] rounded-xl px-3 py-1.5 focus:outline-none focus:border-[#F59E0B]/60"
                 >
                   {categoriesList.map((cat) => (
                     <option key={cat} value={cat}>{cat}</option>
@@ -1222,8 +1222,8 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   <span className="text-[10px] font-mono uppercase tracking-wider flex items-center gap-1.5">
                     {saveStatus === 'saving' ? (
                       <>
-                        <RefreshCw className="w-3 h-3 animate-spin text-[#D1FF00]" />
-                        <span className="text-[#888888]">Saving...</span>
+                        <RefreshCw className="w-3 h-3 animate-spin text-[#F59E0B]" />
+                        <span className="text-[#94A3B8]">Saving...</span>
                       </>
                     ) : saveStatus === 'error' ? (
                       <>
@@ -1238,8 +1238,8 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                       </>
                     ) : (
                       <>
-                        <Check className="w-3 h-3 text-[#D1FF00]" />
-                        <span className="text-[#888888]">Synced</span>
+                        <Check className="w-3 h-3 text-[#F59E0B]" />
+                        <span className="text-[#94A3B8]">Synced</span>
                       </>
                     )}
                   </span>
@@ -1249,22 +1249,22 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                     type="button"
                     onClick={handleManualSave}
                     disabled={saveStatus === 'saving'}
-                    className="px-2.5 py-1 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#D1FF00] border border-[#2A2A2C] hover:border-[#D1FF00]/40 flex items-center gap-1.5 transition-colors text-[10px] font-mono font-bold uppercase disabled:opacity-50"
+                    className="px-2.5 py-1 rounded-xl bg-[#0B1120] hover:bg-[#131C31] text-[#94A3B8] hover:text-[#F59E0B] border border-[#253352] hover:border-[#F59E0B]/40 flex items-center gap-1.5 transition-colors text-[10px] font-mono font-bold uppercase disabled:opacity-50"
                     title="Manually save note to database immediately"
                   >
-                    <Save className="w-3 h-3 text-[#D1FF00]" />
+                    <Save className="w-3 h-3 text-[#F59E0B]" />
                     <span className="hidden sm:inline">Save</span>
                   </button>
                 </div>
 
                 {/* Live Word Count Badge */}
                 <div 
-                  className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0A0A0B] border border-[#2A2A2C] text-xs font-mono select-none"
+                  className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0B1120] border border-[#253352] text-xs font-mono select-none"
                   title={`Live count: ${wordCount.toLocaleString()} words, ${charCount.toLocaleString()} characters, ~${readingTimeMinutes} min read`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#D1FF00] animate-pulse" />
-                  <span className="font-bold text-[#EDEDED]">{wordCount.toLocaleString()}</span>
-                  <span className="text-[10px] text-[#888888] uppercase">words</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse" />
+                  <span className="font-bold text-[#F8FAFC]">{wordCount.toLocaleString()}</span>
+                  <span className="text-[10px] text-[#94A3B8] uppercase">words</span>
                 </div>
 
                 {/* Long-Form Scroll Progress Indicator */}
@@ -1272,7 +1272,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   <button
                     type="button"
                     onClick={handleScrollIndicatorClick}
-                    className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[10px] font-mono transition-all group shrink-0"
+                    className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1 rounded-xl bg-[#0B1120] hover:bg-[#131C31] border border-[#253352] hover:border-[#F59E0B]/50 text-[10px] font-mono transition-all group shrink-0"
                     title={
                       scrollProgress >= 100
                         ? 'Reached end of note — Click to scroll back to top'
@@ -1280,17 +1280,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                     }
                     aria-label={`Scroll progress ${scrollProgress} percent`}
                   >
-                    <div className="hidden md:block w-12 h-1.5 rounded-full bg-[#2A2A2C] overflow-hidden">
+                    <div className="hidden md:block w-12 h-1.5 rounded-full bg-[#253352] overflow-hidden">
                       <div
-                        className="h-full bg-[#D1FF00] rounded-full transition-[width] duration-150 ease-out"
+                        className="h-full bg-[#F59E0B] rounded-full transition-[width] duration-150 ease-out"
                         style={{ width: `${scrollProgress}%` }}
                       />
                     </div>
-                    <span className={`font-bold tabular-nums ${scrollProgress >= 100 ? 'text-[#D1FF00]' : 'text-[#EDEDED]'}`}>
+                    <span className={`font-bold tabular-nums ${scrollProgress >= 100 ? 'text-[#F59E0B]' : 'text-[#F8FAFC]'}`}>
                       {scrollProgress}%
                     </span>
                     {scrollProgress < 100 && remainingReadMinutes > 0 && (
-                      <span className="hidden xl:inline text-[#888888]">
+                      <span className="hidden xl:inline text-[#94A3B8]">
                         ~{remainingReadMinutes}m left
                       </span>
                     )}
@@ -1304,10 +1304,10 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                 {onOpenTemplates && (
                   <button
                     onClick={onOpenTemplates}
-                    className="px-2.5 py-1.5 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#D1FF00] border border-[#2A2A2C] hover:border-[#D1FF00]/40 flex items-center gap-1.5 transition-colors"
+                    className="px-2.5 py-1.5 rounded-xl bg-[#0B1120] hover:bg-[#131C31] text-[#94A3B8] hover:text-[#F59E0B] border border-[#253352] hover:border-[#F59E0B]/40 flex items-center gap-1.5 transition-colors"
                     title="Choose & Insert Note Template (Daily Meeting, Project Plan, Book Review, etc.)"
                   >
-                    <LayoutTemplate className="w-3.5 h-3.5 text-[#D1FF00]" />
+                    <LayoutTemplate className="w-3.5 h-3.5 text-[#F59E0B]" />
                     <span className="hidden sm:inline text-[10px] font-mono uppercase font-bold">Template</span>
                   </button>
                 )}
@@ -1317,8 +1317,8 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   onClick={toggleSpeechRecognition}
                   className={`px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs flex items-center gap-1.5 transition-all ${
                     isListening
-                      ? 'bg-[#D1FF00] text-black border-[#D1FF00] shadow-[0_0_16px_rgba(209,255,0,0.35)] font-bold'
-                      : 'bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#D1FF00] border-[#2A2A2C] hover:border-[#D1FF00]/40'
+                      ? 'bg-[#F59E0B] text-black border-[#F59E0B] shadow-[0_0_16px_rgba(245,158,11,0.35)] font-bold'
+                      : 'bg-[#0B1120] hover:bg-[#131C31] text-[#94A3B8] hover:text-[#F59E0B] border-[#253352] hover:border-[#F59E0B]/40'
                   }`}
                   title={isListening ? 'Stop Recording Voice' : 'Dictate: Stream voice directly into active note'}
                 >
@@ -1332,38 +1332,38 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                     </>
                   ) : (
                     <>
-                      <Mic className="w-3.5 h-3.5 text-[#D1FF00]" />
+                      <Mic className="w-3.5 h-3.5 text-[#F59E0B]" />
                       <span className="hidden sm:inline text-[10px] font-mono uppercase font-bold">Dictate</span>
                     </>
                   )}
                 </button>
 
                 {/* OCR Image Upload */}
-                <label className="px-2.5 py-1.5 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#EDEDED] border border-[#2A2A2C] cursor-pointer flex items-center gap-1.5">
-                  <ImageIcon className="w-3.5 h-3.5 text-[#D1FF00]" />
+                <label className="px-2.5 py-1.5 rounded-xl bg-[#0B1120] hover:bg-[#131C31] text-[#94A3B8] hover:text-[#F8FAFC] border border-[#253352] cursor-pointer flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5 text-[#F59E0B]" />
                   <span className="hidden sm:inline text-[10px] font-mono uppercase font-bold">OCR</span>
                   <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
                 </label>
 
                 {/* View Mode Toggle (Write / Split / Preview) */}
-                <div className="flex items-center bg-[#0A0A0B] border border-[#2A2A2C] rounded-xl p-0.5">
+                <div className="flex items-center bg-[#0B1120] border border-[#253352] rounded-xl p-0.5">
                   <button
                     onClick={() => setEditorMode('write')}
-                    className={`p-1.5 rounded-lg text-xs ${editorMode === 'write' ? 'bg-[#2A2A2C] text-[#D1FF00]' : 'text-[#888888] hover:text-[#EDEDED]'}`}
+                    className={`p-1.5 rounded-lg text-xs ${editorMode === 'write' ? 'bg-[#253352] text-[#F59E0B]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'}`}
                     title="Write Mode"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setEditorMode('split')}
-                    className={`p-1.5 rounded-lg text-xs ${editorMode === 'split' ? 'bg-[#2A2A2C] text-[#D1FF00]' : 'text-[#888888] hover:text-[#EDEDED]'}`}
+                    className={`p-1.5 rounded-lg text-xs ${editorMode === 'split' ? 'bg-[#253352] text-[#F59E0B]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'}`}
                     title="Split Mode"
                   >
                     <Split className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setEditorMode('preview')}
-                    className={`p-1.5 rounded-lg text-xs ${editorMode === 'preview' ? 'bg-[#2A2A2C] text-[#D1FF00]' : 'text-[#888888] hover:text-[#EDEDED]'}`}
+                    className={`p-1.5 rounded-lg text-xs ${editorMode === 'preview' ? 'bg-[#253352] text-[#F59E0B]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'}`}
                     title="Preview Mode"
                   >
                     <Eye className="w-3.5 h-3.5" />
@@ -1376,15 +1376,15 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   disabled={!activeNote}
                   className={`px-2.5 py-1.5 rounded-xl border flex items-center gap-1.5 transition-all ${
                     downloadSuccess
-                      ? 'bg-[#D1FF00]/20 text-[#D1FF00] border-[#D1FF00] shadow-[0_0_12px_rgba(209,255,0,0.25)]'
-                      : 'bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#D1FF00] border-[#2A2A2C] hover:border-[#D1FF00]/40'
+                      ? 'bg-[#F59E0B]/20 text-[#F59E0B] border-[#F59E0B] shadow-[0_0_12px_rgba(245,158,11,0.25)]'
+                      : 'bg-[#0B1120] hover:bg-[#131C31] text-[#94A3B8] hover:text-[#F59E0B] border-[#253352] hover:border-[#F59E0B]/40'
                   }`}
                   title="Download note as Markdown (.md)"
                 >
                   {downloadSuccess ? (
-                    <Check className="w-3.5 h-3.5 text-[#D1FF00]" />
+                    <Check className="w-3.5 h-3.5 text-[#F59E0B]" />
                   ) : (
-                    <Download className="w-3.5 h-3.5 text-[#D1FF00]" />
+                    <Download className="w-3.5 h-3.5 text-[#F59E0B]" />
                   )}
                   <span className="hidden sm:inline text-[10px] font-mono uppercase font-bold">
                     {downloadSuccess ? 'Downloaded!' : 'Export .MD'}
@@ -1394,7 +1394,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                 {/* Focus Mode */}
                 <button
                   onClick={() => onOpenFocusMode({ ...activeNote, title, content, category, tags })}
-                  className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#D1FF00] border border-[#2A2A2C]"
+                  className="p-2 rounded-xl bg-[#0B1120] hover:bg-[#131C31] text-[#94A3B8] hover:text-[#F59E0B] border border-[#253352]"
                   title="Focus Mode"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
@@ -1403,7 +1403,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                 {/* Version History */}
                 <button
                   onClick={() => setShowVersions(true)}
-                  className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-[#EDEDED] border border-[#2A2A2C]"
+                  className="p-2 rounded-xl bg-[#0B1120] hover:bg-[#131C31] text-[#94A3B8] hover:text-[#F8FAFC] border border-[#253352]"
                   title="Version History"
                 >
                   <History className="w-3.5 h-3.5" />
@@ -1413,7 +1413,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsDeleteModalOpen(true)}
-                  className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-[#161618] text-[#888888] hover:text-rose-400 border border-[#2A2A2C]"
+                  className="p-2 rounded-xl bg-[#0B1120] hover:bg-[#131C31] text-[#94A3B8] hover:text-rose-400 border border-[#253352]"
                   title="Delete Note"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -1423,7 +1423,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
               {/* Razor-sharp Scroll Progress Rail pinned to Editor Header bottom */}
               {isNoteScrollable && (
                 <div
-                  className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#2A2A2C]/60 overflow-hidden pointer-events-none"
+                  className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#253352]/60 overflow-hidden pointer-events-none"
                   role="progressbar"
                   aria-valuenow={scrollProgress}
                   aria-valuemin={0}
@@ -1431,7 +1431,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   aria-label="Note scroll progress"
                 >
                   <div
-                    className="h-full bg-[#D1FF00] shadow-[0_0_8px_rgba(209,255,0,0.55)] transition-[width] duration-150 ease-out"
+                    className="h-full bg-[#F59E0B] shadow-[0_0_8px_rgba(245,158,11,0.55)] transition-[width] duration-150 ease-out"
                     style={{ width: `${scrollProgress}%` }}
                   />
                 </div>
@@ -1445,21 +1445,21 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Note title..."
-                className="w-full text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#EDEDED] bg-transparent focus:outline-none placeholder-[#888888]"
+                className="w-full text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#F8FAFC] bg-transparent focus:outline-none placeholder-[#94A3B8]"
               />
 
               {/* Tag Pills & Adder */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <Tag className="w-3 h-3 text-[#888888] mr-1" />
+                <Tag className="w-3 h-3 text-[#94A3B8] mr-1" />
                 {tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#161618] text-[#D1FF00] text-[10px] font-mono border border-[#2A2A2C]"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#131C31] text-[#F59E0B] text-[10px] font-mono border border-[#253352]"
                   >
                     #{tag}
                     <button
                       onClick={() => handleRemoveTag(tag)}
-                      className="text-[#888888] hover:text-rose-400 ml-0.5"
+                      className="text-[#94A3B8] hover:text-rose-400 ml-0.5"
                     >
                       ×
                     </button>
@@ -1471,32 +1471,32 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   onChange={(e) => setNewTagInput(e.target.value)}
                   onKeyDown={handleAddTag}
                   placeholder="+ Add tag..."
-                  className="bg-transparent text-[#888888] text-xs font-mono px-2 py-0.5 focus:outline-none placeholder-[#888888] w-24"
+                  className="bg-transparent text-[#94A3B8] text-xs font-mono px-2 py-0.5 focus:outline-none placeholder-[#94A3B8] w-24"
                 />
               </div>
 
               {/* Live Writing Progress & Statistics Tracker */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#2A2A2C]/60 text-xs font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#253352]/60 text-xs font-mono">
                 <div className="flex items-center gap-3">
                   {/* Live Word Counter */}
-                  <div className="flex items-center gap-1.5 text-xs text-[#EDEDED]">
-                    <PenTool className="w-3.5 h-3.5 text-[#D1FF00]" />
-                    <span className="font-bold text-sm text-[#D1FF00]">{wordCount.toLocaleString()}</span>
-                    <span className="text-[10px] text-[#888888] uppercase font-semibold">words</span>
+                  <div className="flex items-center gap-1.5 text-xs text-[#F8FAFC]">
+                    <PenTool className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    <span className="font-bold text-sm text-[#F59E0B]">{wordCount.toLocaleString()}</span>
+                    <span className="text-[10px] text-[#94A3B8] uppercase font-semibold">words</span>
                   </div>
 
-                  <span className="text-[#2A2A2C]">/</span>
+                  <span className="text-[#253352]">/</span>
 
                   {/* Characters */}
-                  <div className="text-[11px] text-[#888888]">
+                  <div className="text-[11px] text-[#94A3B8]">
                     <span>{charCount.toLocaleString()} chars</span>
                   </div>
 
-                  <span className="text-[#2A2A2C]">/</span>
+                  <span className="text-[#253352]">/</span>
 
                   {/* Reading Time */}
-                  <div className="flex items-center gap-1 text-[11px] text-[#888888]">
-                    <Clock className="w-3 h-3 text-[#888888]" />
+                  <div className="flex items-center gap-1 text-[11px] text-[#94A3B8]">
+                    <Clock className="w-3 h-3 text-[#94A3B8]" />
                     <span>~{readingTimeMinutes}m read</span>
                   </div>
                 </div>
@@ -1504,18 +1504,18 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                 {/* Writing Progress Goal Tracker */}
                 <div className="flex items-center gap-2">
                   {writingGoal > 0 ? (
-                    <div className="flex items-center gap-2 bg-[#161618] border border-[#2A2A2C] px-2.5 py-1 rounded-xl">
-                      <Target className="w-3 h-3 text-[#D1FF00]" />
-                      <div className="w-20 sm:w-28 h-1.5 bg-[#2A2A2C] rounded-full overflow-hidden">
+                    <div className="flex items-center gap-2 bg-[#131C31] border border-[#253352] px-2.5 py-1 rounded-xl">
+                      <Target className="w-3 h-3 text-[#F59E0B]" />
+                      <div className="w-20 sm:w-28 h-1.5 bg-[#253352] rounded-full overflow-hidden">
                         <div 
-                          className="h-full bg-[#D1FF00] transition-all duration-300"
+                          className="h-full bg-[#F59E0B] transition-all duration-300"
                           style={{ width: `${Math.min(100, Math.round((wordCount / writingGoal) * 100))}%` }}
                         />
                       </div>
-                      <span className="text-[10px] font-bold text-[#EDEDED]">
+                      <span className="text-[10px] font-bold text-[#F8FAFC]">
                         {Math.round((wordCount / writingGoal) * 100)}%
                       </span>
-                      <span className="text-[10px] text-[#888888]">
+                      <span className="text-[10px] text-[#94A3B8]">
                         ({wordCount}/{writingGoal})
                       </span>
                     </div>
@@ -1524,10 +1524,10 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   {/* Goal Selector Toggle */}
                   <button
                     onClick={cycleWritingGoal}
-                    className="px-2.5 py-1 rounded-xl bg-[#161618] hover:bg-[#202024] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#888888] hover:text-[#D1FF00] text-[10px] uppercase font-bold flex items-center gap-1 transition-all"
+                    className="px-2.5 py-1 rounded-xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/40 text-[#94A3B8] hover:text-[#F59E0B] text-[10px] uppercase font-bold flex items-center gap-1 transition-all"
                     title="Set writing goal (250, 500, 750, 1000, 1500 words)"
                   >
-                    <Target className="w-3 h-3 text-[#D1FF00]" />
+                    <Target className="w-3 h-3 text-[#F59E0B]" />
                     <span>{writingGoal > 0 ? `Goal: ${writingGoal}w` : 'Set Goal'}</span>
                   </button>
                 </div>
@@ -1536,30 +1536,30 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
 
             {/* Dictate Mode Live Audio & Transcription Banner */}
             {isListening && (
-              <div className="mx-8 mb-3 p-3.5 rounded-2xl bg-gradient-to-r from-[#161618] via-[#1A1A1D] to-[#161618] border border-[#D1FF00]/50 shadow-[0_4px_24px_rgba(209,255,0,0.12)] animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="mx-8 mb-3 p-3.5 rounded-2xl bg-gradient-to-r from-[#131C31] via-[#1E293B] to-[#131C31] border border-[#F59E0B]/50 shadow-[0_4px_24px_rgba(245,158,11,0.12)] animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     {/* Animated Audio Equalizer Bars */}
-                    <div className="flex items-center gap-0.5 h-5 px-2 py-1 rounded-lg bg-[#0A0A0B] border border-[#2A2A2C]">
-                      <span className="w-1 bg-[#D1FF00] rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-2" />
-                      <span className="w-1 bg-[#D1FF00] rounded-full animate-[pulse_0.4s_ease-in-out_infinite_100ms] h-4" />
-                      <span className="w-1 bg-[#D1FF00] rounded-full animate-[pulse_0.7s_ease-in-out_infinite_200ms] h-3" />
-                      <span className="w-1 bg-[#D1FF00] rounded-full animate-[pulse_0.5s_ease-in-out_infinite_300ms] h-5" />
-                      <span className="w-1 bg-[#D1FF00] rounded-full animate-[pulse_0.4s_ease-in-out_infinite_150ms] h-3.5" />
+                    <div className="flex items-center gap-0.5 h-5 px-2 py-1 rounded-lg bg-[#0B1120] border border-[#253352]">
+                      <span className="w-1 bg-[#F59E0B] rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-2" />
+                      <span className="w-1 bg-[#F59E0B] rounded-full animate-[pulse_0.4s_ease-in-out_infinite_100ms] h-4" />
+                      <span className="w-1 bg-[#F59E0B] rounded-full animate-[pulse_0.7s_ease-in-out_infinite_200ms] h-3" />
+                      <span className="w-1 bg-[#F59E0B] rounded-full animate-[pulse_0.5s_ease-in-out_infinite_300ms] h-5" />
+                      <span className="w-1 bg-[#F59E0B] rounded-full animate-[pulse_0.4s_ease-in-out_infinite_150ms] h-3.5" />
                     </div>
 
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
-                        <span className="text-[11px] font-bold uppercase font-mono tracking-wider text-[#D1FF00]">
+                        <span className="text-[11px] font-bold uppercase font-mono tracking-wider text-[#F59E0B]">
                           Dictate Mode Active
                         </span>
-                        <span className="text-[10px] font-mono text-[#888888] hidden sm:inline">
+                        <span className="text-[10px] font-mono text-[#94A3B8] hidden sm:inline">
                           // Streaming voice directly into note content
                         </span>
                       </div>
                       {interimText && (
-                        <p className="text-xs font-mono text-[#EDEDED] mt-0.5 line-clamp-1 italic">
+                        <p className="text-xs font-mono text-[#F8FAFC] mt-0.5 line-clamp-1 italic">
                           "{interimText}"
                         </p>
                       )}
@@ -1573,7 +1573,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                         setContent((prev) => prev + '\n\n');
                         baseContentRef.current = content + '\n\n';
                       }}
-                      className="px-2.5 py-1 rounded-xl bg-[#0A0A0B] hover:bg-[#202024] text-[#EDEDED] border border-[#2A2A2C] text-[10px] font-mono uppercase font-bold flex items-center gap-1 transition-colors"
+                      className="px-2.5 py-1 rounded-xl bg-[#0B1120] hover:bg-[#1E293B] text-[#F8FAFC] border border-[#253352] text-[10px] font-mono uppercase font-bold flex items-center gap-1 transition-colors"
                       title="Insert a paragraph break"
                     >
                       <span>↵ New Line</span>
@@ -1581,7 +1581,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
 
                     <button
                       onClick={stopSpeechRecognition}
-                      className="px-3 py-1 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black font-bold text-xs uppercase font-mono flex items-center gap-1.5 shadow-md shadow-[#D1FF00]/20 transition-all"
+                      className="px-3 py-1 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-black font-bold text-xs uppercase font-mono flex items-center gap-1.5 shadow-md shadow-[#F59E0B]/20 transition-all"
                     >
                       <Square className="w-3 h-3 fill-black" />
                       <span>Stop Dictating</span>
@@ -1609,18 +1609,18 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
 
             {/* Quick-Start Template Banner if note is fresh / placeholder */}
             {(!content || content.includes('# Untitled Thought') || content.trim().length === 0) && (
-              <div className="mx-8 mb-3 p-3.5 rounded-2xl bg-[#161618] border border-[#2A2A2C] shadow-lg animate-in fade-in duration-200">
+              <div className="mx-8 mb-3 p-3.5 rounded-2xl bg-[#131C31] border border-[#253352] shadow-lg animate-in fade-in duration-200">
                 <div className="flex items-center justify-between mb-2.5">
                   <div className="flex items-center gap-2">
-                    <LayoutTemplate className="w-3.5 h-3.5 text-[#D1FF00]" />
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#EDEDED] font-mono">
+                    <LayoutTemplate className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#F8FAFC] font-mono">
                       Quick-Start with Pre-defined Template
                     </span>
                   </div>
                   {onOpenTemplates && (
                     <button
                       onClick={onOpenTemplates}
-                      className="text-[10px] font-mono uppercase text-[#D1FF00] hover:underline flex items-center gap-1 font-bold"
+                      className="text-[10px] font-mono uppercase text-[#F59E0B] hover:underline flex items-center gap-1 font-bold"
                     >
                       <span>Browse All Templates</span>
                       <ArrowRight className="w-3 h-3" />
@@ -1632,17 +1632,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   {/* Daily Meeting Tile */}
                   <button
                     onClick={() => handleApplyQuickTemplate('daily-meeting')}
-                    className="p-2.5 rounded-xl bg-[#0A0A0B] hover:bg-[#1A1A1D] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-left transition-all group"
+                    className="p-2.5 rounded-xl bg-[#0B1120] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/50 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2 mb-1">
-                      <div className="w-5 h-5 rounded-lg bg-[#D1FF00]/10 flex items-center justify-center text-[#D1FF00]">
+                      <div className="w-5 h-5 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B]">
                         <Calendar className="w-3 h-3" />
                       </div>
-                      <span className="text-xs font-bold uppercase tracking-tight text-[#EDEDED] group-hover:text-[#D1FF00]">
+                      <span className="text-xs font-bold uppercase tracking-tight text-[#F8FAFC] group-hover:text-[#F59E0B]">
                         Daily Meeting
                       </span>
                     </div>
-                    <p className="text-[10px] text-[#888888] line-clamp-1 font-mono">
+                    <p className="text-[10px] text-[#94A3B8] line-clamp-1 font-mono">
                       Standup syncs, blockers & commitments
                     </p>
                   </button>
@@ -1650,17 +1650,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   {/* Project Plan Tile */}
                   <button
                     onClick={() => handleApplyQuickTemplate('project-plan')}
-                    className="p-2.5 rounded-xl bg-[#0A0A0B] hover:bg-[#1A1A1D] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-left transition-all group"
+                    className="p-2.5 rounded-xl bg-[#0B1120] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/50 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2 mb-1">
-                      <div className="w-5 h-5 rounded-lg bg-[#D1FF00]/10 flex items-center justify-center text-[#D1FF00]">
+                      <div className="w-5 h-5 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B]">
                         <Briefcase className="w-3 h-3" />
                       </div>
-                      <span className="text-xs font-bold uppercase tracking-tight text-[#EDEDED] group-hover:text-[#D1FF00]">
+                      <span className="text-xs font-bold uppercase tracking-tight text-[#F8FAFC] group-hover:text-[#F59E0B]">
                         Project Plan
                       </span>
                     </div>
-                    <p className="text-[10px] text-[#888888] line-clamp-1 font-mono">
+                    <p className="text-[10px] text-[#94A3B8] line-clamp-1 font-mono">
                       Roadmap, OKRs & risk matrix
                     </p>
                   </button>
@@ -1668,17 +1668,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   {/* Book Review Tile */}
                   <button
                     onClick={() => handleApplyQuickTemplate('book-review')}
-                    className="p-2.5 rounded-xl bg-[#0A0A0B] hover:bg-[#1A1A1D] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-left transition-all group"
+                    className="p-2.5 rounded-xl bg-[#0B1120] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/50 text-left transition-all group"
                   >
                     <div className="flex items-center gap-2 mb-1">
-                      <div className="w-5 h-5 rounded-lg bg-[#D1FF00]/10 flex items-center justify-center text-[#D1FF00]">
+                      <div className="w-5 h-5 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B]">
                         <BookOpen className="w-3 h-3" />
                       </div>
-                      <span className="text-xs font-bold uppercase tracking-tight text-[#EDEDED] group-hover:text-[#D1FF00]">
+                      <span className="text-xs font-bold uppercase tracking-tight text-[#F8FAFC] group-hover:text-[#F59E0B]">
                         Book Review
                       </span>
                     </div>
-                    <p className="text-[10px] text-[#888888] line-clamp-1 font-mono">
+                    <p className="text-[10px] text-[#94A3B8] line-clamp-1 font-mono">
                       Core thesis, takeaways & critique
                     </p>
                   </button>
@@ -1689,14 +1689,14 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
             {/* Editor & Preview Area */}
             <div className="flex-1 overflow-hidden flex px-8 pb-4">
               {editorMode !== 'preview' && (
-                <div className={`h-full ${editorMode === 'split' ? 'w-1/2 pr-4 border-r border-[#2A2A2C]' : 'w-full'}`}>
+                <div className={`h-full ${editorMode === 'split' ? 'w-1/2 pr-4 border-r border-[#253352]' : 'w-full'}`}>
                   <textarea
                     ref={editorTextareaRef}
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     onScroll={handleEditorScroll}
                     placeholder="Write anything in Markdown... (Use 1-click transformers on the right)"
-                    className="w-full h-full bg-transparent text-[#EDEDED] text-sm font-mono leading-relaxed resize-none focus:outline-none placeholder-[#888888]"
+                    className="w-full h-full bg-transparent text-[#F8FAFC] text-sm font-mono leading-relaxed resize-none focus:outline-none placeholder-[#94A3B8]"
                   />
                 </div>
               )}
@@ -1705,7 +1705,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                 <div
                   ref={previewContainerRef}
                   onScroll={handleEditorScroll}
-                  className={`h-full overflow-y-auto ${editorMode === 'split' ? 'w-1/2 pl-4' : 'w-full'} prose prose-invert max-w-none text-sm leading-relaxed text-[#EDEDED]`}
+                  className={`h-full overflow-y-auto ${editorMode === 'split' ? 'w-1/2 pl-4' : 'w-full'} prose prose-invert max-w-none text-sm leading-relaxed text-[#F8FAFC]`}
                 >
                   <ReactMarkdown>{content || '*Empty note preview*'}</ReactMarkdown>
                 </div>
@@ -1713,23 +1713,23 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
             </div>
 
             {/* Bottom Status Bar */}
-            <div className="h-9 border-t border-[#2A2A2C] px-8 flex items-center justify-between text-[10px] font-mono text-[#888888] uppercase tracking-wider bg-[#0A0A0B]">
+            <div className="h-9 border-t border-[#253352] px-8 flex items-center justify-between text-[10px] font-mono text-[#94A3B8] uppercase tracking-wider bg-[#0B1120]">
               <div className="flex items-center gap-4">
-                <span className="flex items-center gap-1.5 text-[#EDEDED] font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#D1FF00] animate-pulse" />
-                  <span className="text-[#D1FF00]">{wordCount.toLocaleString()}</span> words
+                <span className="flex items-center gap-1.5 text-[#F8FAFC] font-bold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse" />
+                  <span className="text-[#F59E0B]">{wordCount.toLocaleString()}</span> words
                 </span>
                 <span>{charCount.toLocaleString()} characters</span>
                 <span>{paragraphCount} paragraphs</span>
                 <span>~{readingTimeMinutes} min read</span>
                 {writingGoal > 0 && (
-                  <span className="hidden md:inline-flex items-center gap-1 text-[#D1FF00]">
+                  <span className="hidden md:inline-flex items-center gap-1 text-[#F59E0B]">
                     <Target className="w-3 h-3" />
                     <span>Goal: {wordCount}/{writingGoal} words ({Math.min(100, Math.round((wordCount / writingGoal) * 100))}%)</span>
                   </span>
                 )}
                 {isListening && (
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#D1FF00]/10 border border-[#D1FF00]/40 text-[#D1FF00] font-bold text-[9px] animate-pulse">
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-[#F59E0B] font-bold text-[9px] animate-pulse">
                     <Mic className="w-2.5 h-2.5" />
                     <span>Streaming Voice</span>
                   </span>
@@ -1738,35 +1738,35 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => handleDownloadMarkdown()}
-                  className="text-[#888888] hover:text-[#D1FF00] flex items-center gap-1 transition-colors"
+                  className="text-[#94A3B8] hover:text-[#F59E0B] flex items-center gap-1 transition-colors"
                   title="Download note as Markdown (.md)"
                 >
-                  <Download className="w-3 h-3 text-[#D1FF00]" />
+                  <Download className="w-3 h-3 text-[#F59E0B]" />
                   <span>Download .md</span>
                 </button>
-                <span className="text-[#2A2A2C]">|</span>
-                <span className="text-[#D1FF00]">Markdown Engine // Active</span>
+                <span className="text-[#253352]">|</span>
+                <span className="text-[#F59E0B]">Markdown Engine // Active</span>
               </div>
             </div>
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
-            <FileText className="w-12 h-12 text-[#888888] opacity-40" />
-            <h3 className="text-base font-bold uppercase text-[#EDEDED]">No Note Selected</h3>
-            <p className="text-xs text-[#888888] max-w-sm">
+            <FileText className="w-12 h-12 text-[#94A3B8] opacity-40" />
+            <h3 className="text-base font-bold uppercase text-[#F8FAFC]">No Note Selected</h3>
+            <p className="text-xs text-[#94A3B8] max-w-sm">
               Select an existing note from the partition list or create a new structured note.
             </p>
             <div className="flex items-center gap-3">
               <button
                 onClick={onNewNote}
-                className="px-4 py-2 rounded-2xl bg-[#161618] hover:bg-[#202024] border border-[#2A2A2C] text-[#EDEDED] font-bold text-xs uppercase tracking-wider"
+                className="px-4 py-2 rounded-2xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] text-[#F8FAFC] font-bold text-xs uppercase tracking-wider"
               >
                 Blank Note
               </button>
               {onOpenTemplates && (
                 <button
                   onClick={onOpenTemplates}
-                  className="px-4 py-2 rounded-2xl bg-[#D1FF00] hover:bg-[#bce600] text-black font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-[#D1FF00]/15"
+                  className="px-4 py-2 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-black font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-[#F59E0B]/15"
                 >
                   <LayoutTemplate className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>Start from Template</span>
@@ -1781,19 +1781,19 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
       {/* COLUMN 3: Multi-Layer AI Intelligence Panel */}
       {/* ---------------------------------------------------- */}
       {activeNote && (
-        <div className="w-80 lg:w-96 border-l border-[#2A2A2C] bg-[#0A0A0B] flex flex-col shrink-0 overflow-hidden hidden xl:flex">
+        <div className="w-80 lg:w-96 border-l border-[#253352] bg-[#0B1120] flex flex-col shrink-0 overflow-hidden hidden xl:flex">
           {/* Header */}
-          <div className="p-3.5 border-b border-[#2A2A2C] flex items-center justify-between bg-[#161618]">
-            <div className="flex items-center gap-2 text-[#D1FF00]">
+          <div className="p-3.5 border-b border-[#253352] flex items-center justify-between bg-[#131C31]">
+            <div className="flex items-center gap-2 text-[#F59E0B]">
               <Sparkles className="w-4 h-4" />
-              <span className="text-xs font-bold uppercase tracking-wider text-[#EDEDED] font-mono">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#F8FAFC] font-mono">
                 Note Intelligence
               </span>
             </div>
             <button
               onClick={handleRunAnalysis}
               disabled={isAnalyzing}
-              className="px-2.5 py-1 rounded-xl bg-[#2A2A2C] hover:bg-[#333336] text-[#D1FF00] text-[10px] font-mono uppercase font-bold flex items-center gap-1 transition-all disabled:opacity-50"
+              className="px-2.5 py-1 rounded-xl bg-[#253352] hover:bg-[#334466] text-[#F59E0B] text-[10px] font-mono uppercase font-bold flex items-center gap-1 transition-all disabled:opacity-50"
             >
               <RefreshCw className={`w-3 h-3 ${isAnalyzing ? 'animate-spin' : ''}`} />
               <span>{isAnalyzing ? 'Analyzing' : 'Refresh AI'}</span>
@@ -1804,13 +1804,13 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {/* 1. Executive Summary */}
             <div className="space-y-2">
-              <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#888888] flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-[#D1FF00]" />
+              <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#94A3B8] flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-[#F59E0B]" />
                 Executive Summary
               </span>
-              <div className="p-3.5 rounded-2xl bg-[#161618] border border-[#2A2A2C] text-xs text-[#EDEDED] leading-relaxed">
+              <div className="p-3.5 rounded-2xl bg-[#131C31] border border-[#253352] text-xs text-[#F8FAFC] leading-relaxed">
                 {activeNote.analysis?.executiveSummary || (
-                  <span className="text-[#888888] italic">Click 'Refresh AI' to synthesize neural summary...</span>
+                  <span className="text-[#94A3B8] italic">Click 'Refresh AI' to synthesize neural summary...</span>
                 )}
               </div>
             </div>
@@ -1818,14 +1818,14 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
             {/* 2. Key Insights */}
             {activeNote.analysis?.keyInsights && activeNote.analysis.keyInsights.length > 0 && (
               <div className="space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#888888] flex items-center gap-1.5">
-                  <Zap className="w-3.5 h-3.5 text-[#D1FF00]" />
+                <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#94A3B8] flex items-center gap-1.5">
+                  <Zap className="w-3.5 h-3.5 text-[#F59E0B]" />
                   Key Insights
                 </span>
-                <ul className="space-y-1.5 text-xs text-[#EDEDED]">
+                <ul className="space-y-1.5 text-xs text-[#F8FAFC]">
                   {activeNote.analysis.keyInsights.map((insight, idx) => (
-                    <li key={idx} className="p-2.5 rounded-xl bg-[#161618] border border-[#2A2A2C] flex items-start gap-2">
-                      <span className="text-[#D1FF00] font-bold">•</span>
+                    <li key={idx} className="p-2.5 rounded-xl bg-[#131C31] border border-[#253352] flex items-start gap-2">
+                      <span className="text-[#F59E0B] font-bold">•</span>
                       <span>{insight}</span>
                     </li>
                   ))}
@@ -1836,13 +1836,13 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
             {/* 3. Action Items */}
             {activeNote.analysis?.actionItems && activeNote.analysis.actionItems.length > 0 && (
               <div className="space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#888888] flex items-center gap-1.5">
-                  <CheckSquare className="w-3.5 h-3.5 text-[#D1FF00]" />
+                <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#94A3B8] flex items-center gap-1.5">
+                  <CheckSquare className="w-3.5 h-3.5 text-[#F59E0B]" />
                   Extracted Action Items
                 </span>
                 <div className="space-y-1.5">
                   {activeNote.analysis.actionItems.map((act, idx) => (
-                    <div key={idx} className="p-2.5 rounded-xl bg-[#161618] border border-[#2A2A2C] flex items-center justify-between text-xs text-[#EDEDED]">
+                    <div key={idx} className="p-2.5 rounded-xl bg-[#131C31] border border-[#253352] flex items-center justify-between text-xs text-[#F8FAFC]">
                       <span className="truncate mr-2">{act}</span>
                       <button
                         onClick={() => {
@@ -1854,7 +1854,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                             sourceNoteTitle: activeNote.title,
                           });
                         }}
-                        className="px-2 py-0.5 rounded-lg bg-[#D1FF00] text-black font-bold text-[10px] font-mono uppercase shrink-0 transition-colors"
+                        className="px-2 py-0.5 rounded-lg bg-[#F59E0B] text-black font-bold text-[10px] font-mono uppercase shrink-0 transition-colors"
                       >
                         + Add
                       </button>
@@ -1866,7 +1866,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
 
             {/* 4. One-Click AI Transformations */}
             <div className="space-y-2">
-              <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#888888]">
+              <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#94A3B8]">
                 1-Click Note Transformers
               </span>
               <div className="grid grid-cols-2 gap-1.5">
@@ -1883,7 +1883,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   <button
                     key={tf.id}
                     onClick={() => handleTransform(tf.id)}
-                    className="py-2 px-2.5 rounded-xl bg-[#161618] hover:bg-[#2A2A2C] text-[#EDEDED] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[10px] font-mono uppercase font-bold text-left transition-colors truncate"
+                    className="py-2 px-2.5 rounded-xl bg-[#131C31] hover:bg-[#253352] text-[#F8FAFC] border border-[#253352] hover:border-[#F59E0B]/40 text-[10px] font-mono uppercase font-bold text-left transition-colors truncate"
                   >
                     / {tf.label}
                   </button>
@@ -1892,28 +1892,28 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
             </div>
 
             {/* 5. Ask This Note (Interactive Chat) */}
-            <div className="space-y-2 pt-2 border-t border-[#2A2A2C]">
-              <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#888888] flex items-center gap-1.5">
-                <Bot className="w-3.5 h-3.5 text-[#D1FF00]" />
+            <div className="space-y-2 pt-2 border-t border-[#253352]">
+              <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#94A3B8] flex items-center gap-1.5">
+                <Bot className="w-3.5 h-3.5 text-[#F59E0B]" />
                 Ask This Note
               </span>
 
               {noteChatHistory.length > 0 && (
-                <div className="space-y-2 max-h-44 overflow-y-auto p-2.5 rounded-2xl bg-[#161618] border border-[#2A2A2C]">
+                <div className="space-y-2 max-h-44 overflow-y-auto p-2.5 rounded-2xl bg-[#131C31] border border-[#253352]">
                   {noteChatHistory.map((msg, i) => (
                     <div
                       key={i}
                       className={`text-xs p-2.5 rounded-xl ${
                         msg.sender === 'user'
-                          ? 'bg-[#2A2A2C] text-[#D1FF00] ml-4'
-                          : 'bg-[#0A0A0B] text-[#EDEDED] mr-2'
+                          ? 'bg-[#253352] text-[#F59E0B] ml-4'
+                          : 'bg-[#0B1120] text-[#F8FAFC] mr-2'
                       }`}
                     >
                       {msg.text}
                     </div>
                   ))}
                   {isChatLoading && (
-                    <div className="text-[10px] text-[#888888] font-mono uppercase tracking-wider animate-pulse">
+                    <div className="text-[10px] text-[#94A3B8] font-mono uppercase tracking-wider animate-pulse">
                       Analyzing note context...
                     </div>
                   )}
@@ -1926,12 +1926,12 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   value={noteChatInput}
                   onChange={(e) => setNoteChatInput(e.target.value)}
                   placeholder="Ask a question about this note..."
-                  className="flex-1 px-3 py-2 rounded-xl bg-[#161618] border border-[#2A2A2C] text-xs text-[#EDEDED] placeholder-[#888888] focus:outline-none focus:border-[#D1FF00]/60"
+                  className="flex-1 px-3 py-2 rounded-xl bg-[#131C31] border border-[#253352] text-xs text-[#F8FAFC] placeholder-[#94A3B8] focus:outline-none focus:border-[#F59E0B]/60"
                 />
                 <button
                   type="submit"
                   disabled={!noteChatInput.trim() || isChatLoading}
-                  className="p-2 rounded-xl bg-[#D1FF00] text-black font-bold disabled:opacity-40"
+                  className="p-2 rounded-xl bg-[#F59E0B] text-black font-bold disabled:opacity-40"
                 >
                   <Send className="w-3.5 h-3.5 stroke-[2.5]" />
                 </button>
@@ -1944,27 +1944,27 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
       {/* Version History Modal */}
       {showVersions && activeNote && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#161618] border border-[#2A2A2C] rounded-3xl w-full max-w-xl p-6 space-y-4 shadow-2xl">
+          <div className="bg-[#131C31] border border-[#253352] rounded-3xl w-full max-w-xl p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold uppercase tracking-tight text-[#EDEDED] flex items-center gap-2">
-                <History className="w-4 h-4 text-[#D1FF00]" />
+              <h3 className="text-sm font-bold uppercase tracking-tight text-[#F8FAFC] flex items-center gap-2">
+                <History className="w-4 h-4 text-[#F59E0B]" />
                 Version History
               </h3>
-              <button onClick={() => setShowVersions(false)} className="text-[#888888] hover:text-white">
+              <button onClick={() => setShowVersions(false)} className="text-[#94A3B8] hover:text-white">
                 ✕
               </button>
             </div>
             <div className="space-y-2.5 max-h-96 overflow-y-auto">
               {activeNote.versions && activeNote.versions.length > 0 ? (
                 activeNote.versions.map((ver) => (
-                  <div key={ver.id} className="p-3.5 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] space-y-1.5">
+                  <div key={ver.id} className="p-3.5 rounded-2xl bg-[#0B1120] border border-[#253352] space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#EDEDED]">{ver.title}</span>
-                      <span className="text-[10px] font-mono text-[#888888]">
+                      <span className="text-xs font-bold text-[#F8FAFC]">{ver.title}</span>
+                      <span className="text-[10px] font-mono text-[#94A3B8]">
                         {new Date(ver.savedAt).toLocaleString()}
                       </span>
                     </div>
-                    <p className="text-xs text-[#888888] line-clamp-2">{ver.content}</p>
+                    <p className="text-xs text-[#94A3B8] line-clamp-2">{ver.content}</p>
                     <div className="pt-2 flex justify-end">
                       <button
                         onClick={() => {
@@ -1972,7 +1972,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                           setTitle(ver.title);
                           setShowVersions(false);
                         }}
-                        className="px-3 py-1 rounded-xl bg-[#D1FF00] text-black text-[10px] font-bold font-mono uppercase"
+                        className="px-3 py-1 rounded-xl bg-[#F59E0B] text-black text-[10px] font-bold font-mono uppercase"
                       >
                         Restore Snapshot
                       </button>
@@ -1980,7 +1980,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
                   </div>
                 ))
               ) : (
-                <div className="text-xs text-[#888888] py-4 text-center">
+                <div className="text-xs text-[#94A3B8] py-4 text-center">
                   Current version is the only recorded snapshot. Changes autosave automatically.
                 </div>
               )}
@@ -1992,17 +1992,17 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
       {/* Delete Confirmation Modal */}
       {isDeleteModalOpen && activeNote && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-[#161618] border border-rose-500/30 rounded-3xl w-full max-w-md p-6 space-y-5 shadow-2xl">
+          <div className="bg-[#131C31] border border-rose-500/30 rounded-3xl w-full max-w-md p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
                   <Trash2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold uppercase tracking-tight text-[#EDEDED]">
+                  <h3 className="text-sm font-bold uppercase tracking-tight text-[#F8FAFC]">
                     Delete Note
                   </h3>
-                  <p className="text-[10px] font-mono text-[#888888]">
+                  <p className="text-[10px] font-mono text-[#94A3B8]">
                     Destructive Action
                   </p>
                 </div>
@@ -2010,15 +2010,15 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="text-[#888888] hover:text-white p-1"
+                className="text-[#94A3B8] hover:text-white p-1"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-2 text-xs text-[#888888] leading-relaxed">
+            <div className="space-y-2 text-xs text-[#94A3B8] leading-relaxed">
               <p>
-                Are you sure you want to permanently delete <strong className="text-[#EDEDED]">"{activeNote.title || 'Untitled Thought'}"</strong>?
+                Are you sure you want to permanently delete <strong className="text-[#F8FAFC]">"{activeNote.title || 'Untitled Thought'}"</strong>?
               </p>
               <p className="text-[11px] text-zinc-500">
                 This note and its linked AI summaries will be removed from your database.
@@ -2029,7 +2029,7 @@ export const NotesWorkspace: React.FC<NotesWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-[#0A0A0B] hover:bg-[#202024] text-[#EDEDED] border border-[#2A2A2C] text-xs font-mono font-semibold"
+                className="px-4 py-2 rounded-xl bg-[#0B1120] hover:bg-[#1E293B] text-[#F8FAFC] border border-[#253352] text-xs font-mono font-semibold"
               >
                 Cancel
               </button>

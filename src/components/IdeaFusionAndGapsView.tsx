@@ -67,16 +67,16 @@ export const IdeaFusionAndGapsView: React.FC<IdeaFusionAndGapsViewProps> = ({
   return (
     <div className="p-4 sm:p-8 max-w-5xl mx-auto space-y-6 animate-in fade-in duration-300">
       {/* Hero */}
-      <div className="rounded-3xl bg-[#161618] border border-[#2A2A2C] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="rounded-3xl bg-[#131C31] border border-[#253352] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D1FF00]/10 border border-[#D1FF00]/40 text-[#D1FF00] text-[10px] uppercase font-bold font-mono tracking-widest">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-[#F59E0B] text-[10px] uppercase font-bold font-mono tracking-widest">
             <Lightbulb className="w-3.5 h-3.5" />
             <span>Creative Synthesis & Epistemic Diagnostics</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#EDEDED]">
+          <h1 className="text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#F8FAFC]">
             Idea Fusion & Knowledge Gaps
           </h1>
-          <p className="text-xs sm:text-sm text-[#888888] max-w-xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl leading-relaxed">
             Uncover unexpected cross-pollinations between distinct notes and identify missing concepts in your mental models.
           </p>
         </div>
@@ -84,7 +84,7 @@ export const IdeaFusionAndGapsView: React.FC<IdeaFusionAndGapsViewProps> = ({
         <button
           onClick={handleRefresh}
           disabled={isLoading}
-          className="px-4 py-2.5 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#D1FF00]/10 transition-all disabled:opacity-50"
+          className="px-4 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#F59E0B]/10 transition-all disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
           <span>{isLoading ? 'Synthesizing...' : 'Run Epistemic Synthesis'}</span>
@@ -92,11 +92,11 @@ export const IdeaFusionAndGapsView: React.FC<IdeaFusionAndGapsViewProps> = ({
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#2A2A2C] pb-3">
+      <div className="flex items-center gap-2 border-b border-[#253352] pb-3">
         <button
           onClick={() => setTab('fusion')}
           className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-colors ${
-            tab === 'fusion' ? 'bg-[#D1FF00] text-black shadow-sm' : 'text-[#888888] hover:text-[#EDEDED] bg-[#161618]'
+            tab === 'fusion' ? 'bg-[#F59E0B] text-black shadow-sm' : 'text-[#94A3B8] hover:text-[#F8FAFC] bg-[#131C31]'
           }`}
         >
           <Lightbulb className="w-3.5 h-3.5" />
@@ -105,7 +105,7 @@ export const IdeaFusionAndGapsView: React.FC<IdeaFusionAndGapsViewProps> = ({
         <button
           onClick={() => setTab('gaps')}
           className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-colors ${
-            tab === 'gaps' ? 'bg-[#D1FF00] text-black shadow-sm' : 'text-[#888888] hover:text-[#EDEDED] bg-[#161618]'
+            tab === 'gaps' ? 'bg-[#F59E0B] text-black shadow-sm' : 'text-[#94A3B8] hover:text-[#F8FAFC] bg-[#131C31]'
           }`}
         >
           <AlertCircle className="w-3.5 h-3.5" />
@@ -119,23 +119,23 @@ export const IdeaFusionAndGapsView: React.FC<IdeaFusionAndGapsViewProps> = ({
           {fusionsList.map((fusion) => (
             <div
               key={fusion.id}
-              className="p-6 sm:p-7 rounded-3xl bg-[#161618] border border-[#2A2A2C] space-y-4 shadow-xl"
+              className="p-6 sm:p-7 rounded-3xl bg-[#131C31] border border-[#253352] space-y-4 shadow-xl"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[9px] px-2.5 py-1 rounded-full font-mono uppercase bg-[#2A2A2C] text-[#D1FF00] font-bold">
+                <span className="text-[9px] px-2.5 py-1 rounded-full font-mono uppercase bg-[#253352] text-[#F59E0B] font-bold">
                   Breakthrough Hybrid
                 </span>
-                <span className="text-xs font-mono text-[#888888]">Cross-Domain Synthesis</span>
+                <span className="text-xs font-mono text-[#94A3B8]">Cross-Domain Synthesis</span>
               </div>
 
-              <h3 className="text-base sm:text-lg font-bold uppercase tracking-tight text-[#EDEDED]">{fusion.title}</h3>
-              <p className="text-xs sm:text-sm text-[#888888] leading-relaxed">
+              <h3 className="text-base sm:text-lg font-bold uppercase tracking-tight text-[#F8FAFC]">{fusion.title}</h3>
+              <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
                 {fusion.synopsis}
               </p>
 
               {/* Source note cards */}
               <div className="pt-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#888888] font-bold block mb-2">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#94A3B8] font-bold block mb-2">
                   Fused From Notes
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -149,12 +149,12 @@ export const IdeaFusionAndGapsView: React.FC<IdeaFusionAndGapsViewProps> = ({
                         onSelectNote(sn.id);
                         onNavigate('notes');
                       }}
-                      className="p-3.5 rounded-2xl bg-[#0A0A0B] hover:bg-[#121214] border border-[#2A2A2C] hover:border-[#D1FF00]/40 cursor-pointer group transition-all"
+                      className="p-3.5 rounded-2xl bg-[#0B1120] hover:bg-[#162038] border border-[#253352] hover:border-[#F59E0B]/40 cursor-pointer group transition-all"
                     >
-                      <h4 className="text-xs font-bold text-[#EDEDED] group-hover:text-[#D1FF00] transition-colors line-clamp-1">
+                      <h4 className="text-xs font-bold text-[#F8FAFC] group-hover:text-[#F59E0B] transition-colors line-clamp-1">
                         {sn.title}
                       </h4>
-                      <p className="text-[11px] text-[#888888] line-clamp-1 mt-0.5">
+                      <p className="text-[11px] text-[#94A3B8] line-clamp-1 mt-0.5">
                         {sn.connection || 'Related note'}
                       </p>
                     </div>
@@ -172,31 +172,31 @@ export const IdeaFusionAndGapsView: React.FC<IdeaFusionAndGapsViewProps> = ({
           {gapsList.map((gap) => (
             <div
               key={gap.id}
-              className="p-6 sm:p-7 rounded-3xl bg-[#161618] border border-[#2A2A2C] space-y-4 shadow-xl"
+              className="p-6 sm:p-7 rounded-3xl bg-[#131C31] border border-[#253352] space-y-4 shadow-xl"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[9px] px-2.5 py-1 rounded-full font-mono uppercase bg-[#2A2A2C] text-[#D1FF00] font-bold">
+                <span className="text-[9px] px-2.5 py-1 rounded-full font-mono uppercase bg-[#253352] text-[#F59E0B] font-bold">
                   Concept Gap Detected
                 </span>
-                <span className="text-xs font-mono text-[#888888]">Epistemic Scan</span>
+                <span className="text-xs font-mono text-[#94A3B8]">Epistemic Scan</span>
               </div>
 
-              <h3 className="text-base sm:text-lg font-bold uppercase tracking-tight text-[#EDEDED]">
+              <h3 className="text-base sm:text-lg font-bold uppercase tracking-tight text-[#F8FAFC]">
                 Missing: {gap.missingConcept}
               </h3>
-              <p className="text-xs sm:text-sm text-[#888888] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
                 {gap.reason || `You have notes covering ${gap.knownConcepts?.join(', ')}, but your second brain lacks depth on ${gap.missingConcept}.`}
               </p>
 
               {/* 3-Step Learning Plan */}
-              <div className="p-4 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] space-y-2">
-                <span className="text-[10px] font-mono uppercase text-[#D1FF00] font-bold tracking-wider block">
+              <div className="p-4 rounded-2xl bg-[#0B1120] border border-[#253352] space-y-2">
+                <span className="text-[10px] font-mono uppercase text-[#F59E0B] font-bold tracking-wider block">
                   Recommended Action Plan
                 </span>
-                <ul className="text-xs text-[#EDEDED] space-y-1.5">
+                <ul className="text-xs text-[#F8FAFC] space-y-1.5">
                   {(gap.learningSteps || gap.learningPlan || []).map((step, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle className="w-3.5 h-3.5 text-[#D1FF00] shrink-0 mt-0.5" />
+                      <CheckCircle className="w-3.5 h-3.5 text-[#F59E0B] shrink-0 mt-0.5" />
                       <span>{step}</span>
                     </li>
                   ))}

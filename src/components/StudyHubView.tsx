@@ -202,16 +202,16 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
   return (
     <div className="p-4 sm:p-8 max-w-5xl mx-auto space-y-6 animate-in fade-in duration-300">
       {/* Top Banner */}
-      <div className="rounded-3xl bg-[#161618] border border-[#2A2A2C] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="rounded-3xl bg-[#131C31] border border-[#253352] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D1FF00]/10 border border-[#D1FF00]/40 text-[#D1FF00] text-[10px] uppercase font-bold font-mono tracking-widest">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-[#F59E0B] text-[10px] uppercase font-bold font-mono tracking-widest">
             <GraduationCap className="w-3.5 h-3.5" />
             <span>Active Recall & Spaced Repetition</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#EDEDED]">
+          <h1 className="text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#F8FAFC]">
             Study Hub & Flashcards
           </h1>
-          <p className="text-xs sm:text-sm text-[#888888] max-w-xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl leading-relaxed">
             Transform your second brain into high-yield flashcards, practice quizzes, and revision guides powered by AI.
           </p>
         </div>
@@ -221,7 +221,7 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
           <select
             value={selectedNoteId}
             onChange={(e) => setSelectedNoteId(e.target.value)}
-            className="w-full sm:w-auto px-3 py-2 rounded-xl bg-[#0A0A0B] border border-[#2A2A2C] text-xs font-mono text-[#EDEDED] focus:outline-none focus:border-[#D1FF00]"
+            className="w-full sm:w-auto px-3 py-2 rounded-xl bg-[#0B1120] border border-[#253352] text-xs font-mono text-[#F8FAFC] focus:outline-none focus:border-[#F59E0B]"
           >
             <option value="all">All Stored Notes ({notes.length})</option>
             {notes.map((n) => (
@@ -232,7 +232,7 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
           <button
             onClick={handleGenerateStudyMaterials}
             disabled={isGenerating}
-            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black text-xs font-bold font-mono uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg shadow-[#D1FF00]/10 transition-all disabled:opacity-50"
+            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-black text-xs font-bold font-mono uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg shadow-[#F59E0B]/10 transition-all disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
             <span>{isGenerating ? 'Generating...' : 'Regenerate Deck'}</span>
@@ -250,13 +250,13 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
       )}
 
       {/* Mode Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#2A2A2C] pb-3">
+      <div className="flex items-center gap-2 border-b border-[#253352] pb-3">
         <button
           onClick={() => setTab('flashcards')}
           className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-colors ${
             tab === 'flashcards'
-              ? 'bg-[#D1FF00] text-black shadow-sm'
-              : 'text-[#888888] hover:text-[#EDEDED] bg-[#161618]'
+              ? 'bg-[#F59E0B] text-black shadow-sm'
+              : 'text-[#94A3B8] hover:text-[#F8FAFC] bg-[#131C31]'
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
@@ -267,8 +267,8 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
           onClick={() => setTab('quiz')}
           className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-colors ${
             tab === 'quiz'
-              ? 'bg-[#D1FF00] text-black shadow-sm'
-              : 'text-[#888888] hover:text-[#EDEDED] bg-[#161618]'
+              ? 'bg-[#F59E0B] text-black shadow-sm'
+              : 'text-[#94A3B8] hover:text-[#F8FAFC] bg-[#131C31]'
           }`}
         >
           <HelpCircle className="w-3.5 h-3.5" />
@@ -279,8 +279,8 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
           onClick={() => setTab('revision')}
           className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-colors ${
             tab === 'revision'
-              ? 'bg-[#D1FF00] text-black shadow-sm'
-              : 'text-[#888888] hover:text-[#EDEDED] bg-[#161618]'
+              ? 'bg-[#F59E0B] text-black shadow-sm'
+              : 'text-[#94A3B8] hover:text-[#F8FAFC] bg-[#131C31]'
           }`}
         >
           <BookOpen className="w-3.5 h-3.5" />
@@ -296,9 +296,9 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
           {!isDeckCompleted && activeCard ? (
             <div className="space-y-4">
               {/* Progress */}
-              <div className="flex items-center justify-between text-xs font-mono text-[#888888]">
+              <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8]">
                 <span>Card {currentCardIndex + 1} of {flashcards.length}</span>
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#161618] border border-[#2A2A2C] uppercase font-bold text-[#D1FF00]">
+                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#131C31] border border-[#253352] uppercase font-bold text-[#F59E0B]">
                   {activeCard.topic} • {activeCard.difficulty}
                 </span>
               </div>
@@ -306,27 +306,27 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
               {/* 3D-feeling Flip Card */}
               <div
                 onClick={() => setIsFlipped(!isFlipped)}
-                className="w-full min-h-[300px] p-8 rounded-3xl bg-[#161618] border border-[#2A2A2C] hover:border-[#D1FF00]/50 shadow-2xl cursor-pointer flex flex-col justify-between transition-all select-none group relative overflow-hidden"
+                className="w-full min-h-[300px] p-8 rounded-3xl bg-[#131C31] border border-[#253352] hover:border-[#F59E0B]/50 shadow-2xl cursor-pointer flex flex-col justify-between transition-all select-none group relative overflow-hidden"
               >
-                <div className="flex items-center justify-between text-xs font-mono text-[#888888]">
+                <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8]">
                   <span className="uppercase font-bold tracking-widest">{isFlipped ? 'Answer Key' : 'Question Prompt'}</span>
-                  <span className="text-[#D1FF00] flex items-center gap-1 group-hover:underline text-[11px]">
+                  <span className="text-[#F59E0B] flex items-center gap-1 group-hover:underline text-[11px]">
                     <RotateCw className="w-3 h-3" /> Click to flip
                   </span>
                 </div>
 
                 <div className="py-6 text-center space-y-3">
-                  <h3 className="text-lg sm:text-2xl font-bold uppercase tracking-tight text-[#EDEDED] leading-relaxed max-w-2xl mx-auto">
+                  <h3 className="text-lg sm:text-2xl font-bold uppercase tracking-tight text-[#F8FAFC] leading-relaxed max-w-2xl mx-auto">
                     {isFlipped ? activeCard.answer : activeCard.question}
                   </h3>
                   {isFlipped && (
-                    <p className="text-xs text-[#888888] font-mono">
+                    <p className="text-xs text-[#94A3B8] font-mono">
                       Domain: {activeCard.topic}
                     </p>
                   )}
                 </div>
 
-                <div className="flex items-center justify-center text-[11px] font-mono text-[#888888] uppercase tracking-wider">
+                <div className="flex items-center justify-center text-[11px] font-mono text-[#94A3B8] uppercase tracking-wider">
                   <span>Click card to reveal answer</span>
                 </div>
               </div>
@@ -335,7 +335,7 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
               <div className="flex items-center justify-center gap-4 pt-2">
                 <button
                   onClick={() => handleNextCard(false)}
-                  className="px-6 py-3 rounded-2xl bg-[#161618] hover:bg-[#2A2A2C] text-[#EDEDED] border border-[#2A2A2C] hover:border-rose-500/50 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all"
+                  className="px-6 py-3 rounded-2xl bg-[#131C31] hover:bg-[#253352] text-[#F8FAFC] border border-[#253352] hover:border-rose-500/50 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all"
                 >
                   <XCircle className="w-4 h-4 text-rose-400" />
                   <span>Needs Review</span>
@@ -343,7 +343,7 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
 
                 <button
                   onClick={() => handleNextCard(true)}
-                  className="px-6 py-3 rounded-2xl bg-[#D1FF00] hover:bg-[#bce600] text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-[#D1FF00]/10 transition-all"
+                  className="px-6 py-3 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-[#F59E0B]/10 transition-all"
                 >
                   <CheckCircle2 className="w-4 h-4 text-black stroke-[3]" />
                   <span>Mastered Concept</span>
@@ -351,10 +351,10 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
               </div>
             </div>
           ) : (
-            <div className="p-12 rounded-3xl bg-[#161618] border border-[#2A2A2C] text-center space-y-4 shadow-xl">
-              <Trophy className="w-16 h-16 mx-auto text-[#D1FF00]" />
-              <h2 className="text-2xl font-bold uppercase tracking-tight text-[#EDEDED]">Deck Completed</h2>
-              <p className="text-xs sm:text-sm text-[#888888] max-w-md mx-auto">
+            <div className="p-12 rounded-3xl bg-[#131C31] border border-[#253352] text-center space-y-4 shadow-xl">
+              <Trophy className="w-16 h-16 mx-auto text-[#F59E0B]" />
+              <h2 className="text-2xl font-bold uppercase tracking-tight text-[#F8FAFC]">Deck Completed</h2>
+              <p className="text-xs sm:text-sm text-[#94A3B8] max-w-md mx-auto">
                 You reviewed all {flashcards.length} flashcards in this session. Memory retention updated in your second brain.
               </p>
               <button
@@ -363,7 +363,7 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
                   setIsDeckCompleted(false);
                   setIsFlipped(false);
                 }}
-                className="px-6 py-2.5 rounded-xl bg-[#D1FF00] text-black text-xs font-mono font-bold uppercase tracking-wider"
+                className="px-6 py-2.5 rounded-xl bg-[#F59E0B] text-black text-xs font-mono font-bold uppercase tracking-wider"
               >
                 Restart Session
               </button>
@@ -378,13 +378,13 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
       {tab === 'quiz' && (
         <div className="space-y-6">
           {!quizFinished && activeQuiz ? (
-            <div className="p-6 sm:p-8 rounded-3xl bg-[#161618] border border-[#2A2A2C] space-y-6 shadow-xl">
-              <div className="flex items-center justify-between text-xs font-mono text-[#888888]">
+            <div className="p-6 sm:p-8 rounded-3xl bg-[#131C31] border border-[#253352] space-y-6 shadow-xl">
+              <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8]">
                 <span>Question {quizIndex + 1} of {quizQuestions.length}</span>
-                <span className="text-[#D1FF00] font-bold">Score: {quizScore} / {quizIndex + (selectedOption !== null ? 1 : 0)}</span>
+                <span className="text-[#F59E0B] font-bold">Score: {quizScore} / {quizIndex + (selectedOption !== null ? 1 : 0)}</span>
               </div>
 
-              <h3 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-[#EDEDED] leading-snug">
+              <h3 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-[#F8FAFC] leading-snug">
                 {activeQuiz.question}
               </h3>
 
@@ -405,8 +405,8 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
                         ${showCorrectness
                           ? isCorrect 
                             ? 'bg-emerald-950/40 border-emerald-500 text-emerald-200' 
-                            : isSelected ? 'bg-rose-950/40 border-rose-500 text-rose-200' : 'bg-[#0A0A0B] border-[#2A2A2C] text-[#888888] opacity-50'
-                          : 'bg-[#0A0A0B] hover:bg-[#121214] border-[#2A2A2C] text-[#EDEDED] hover:border-[#D1FF00]/40'}
+                            : isSelected ? 'bg-rose-950/40 border-rose-500 text-rose-200' : 'bg-[#0B1120] border-[#253352] text-[#94A3B8] opacity-50'
+                          : 'bg-[#0B1120] hover:bg-[#162038] border-[#253352] text-[#F8FAFC] hover:border-[#F59E0B]/40'}
                       `}
                     >
                       <span>{opt}</span>
@@ -419,12 +419,12 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
 
               {/* Explanation breakdown */}
               {selectedOption !== null && (
-                <div className="p-4 rounded-2xl bg-[#0A0A0B] border border-[#2A2A2C] text-xs text-[#EDEDED] space-y-2 animate-in fade-in">
-                  <div className="font-bold flex items-center gap-1.5 text-[#D1FF00] font-mono uppercase">
+                <div className="p-4 rounded-2xl bg-[#0B1120] border border-[#253352] text-xs text-[#F8FAFC] space-y-2 animate-in fade-in">
+                  <div className="font-bold flex items-center gap-1.5 text-[#F59E0B] font-mono uppercase">
                     <BrainCircuit className="w-4 h-4" />
                     <span>Conceptual Explanation</span>
                   </div>
-                  <p className="leading-relaxed text-[#888888]">{activeQuiz.explanation}</p>
+                  <p className="leading-relaxed text-[#94A3B8]">{activeQuiz.explanation}</p>
                 </div>
               )}
 
@@ -433,7 +433,7 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
                 <div className="flex justify-end pt-2">
                   <button
                     onClick={handleNextQuizQuestion}
-                    className="px-6 py-2.5 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2"
+                    className="px-6 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2"
                   >
                     <span>{quizIndex + 1 < quizQuestions.length ? 'Next Question' : 'Finish Quiz'}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -442,11 +442,11 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
               )}
             </div>
           ) : (
-            <div className="p-12 rounded-3xl bg-[#161618] border border-[#2A2A2C] text-center space-y-4 shadow-xl">
-              <Trophy className="w-16 h-16 mx-auto text-[#D1FF00]" />
-              <h2 className="text-2xl font-bold uppercase tracking-tight text-[#EDEDED]">Quiz Completed</h2>
-              <p className="text-sm text-[#888888]">
-                You scored <span className="text-[#D1FF00] font-bold">{quizScore} / {quizQuestions.length}</span> (
+            <div className="p-12 rounded-3xl bg-[#131C31] border border-[#253352] text-center space-y-4 shadow-xl">
+              <Trophy className="w-16 h-16 mx-auto text-[#F59E0B]" />
+              <h2 className="text-2xl font-bold uppercase tracking-tight text-[#F8FAFC]">Quiz Completed</h2>
+              <p className="text-sm text-[#94A3B8]">
+                You scored <span className="text-[#F59E0B] font-bold">{quizScore} / {quizQuestions.length}</span> (
                 {Math.round((quizScore / quizQuestions.length) * 100)}%).
               </p>
               <button
@@ -456,7 +456,7 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
                   setQuizScore(0);
                   setQuizFinished(false);
                 }}
-                className="px-6 py-2.5 rounded-xl bg-[#D1FF00] text-black text-xs font-mono font-bold uppercase tracking-wider"
+                className="px-6 py-2.5 rounded-xl bg-[#F59E0B] text-black text-xs font-mono font-bold uppercase tracking-wider"
               >
                 Retry Quiz
               </button>
@@ -471,9 +471,9 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
       {tab === 'revision' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {notes.map((n) => (
-            <div key={n.id} className="p-6 rounded-3xl bg-[#161618] border border-[#2A2A2C] space-y-3">
+            <div key={n.id} className="p-6 rounded-3xl bg-[#131C31] border border-[#253352] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase bg-[#2A2A2C] text-[#EDEDED] font-bold">
+                <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase bg-[#253352] text-[#F8FAFC] font-bold">
                   {n.category}
                 </span>
                 <button
@@ -481,24 +481,24 @@ export const StudyHubView: React.FC<StudyHubViewProps> = ({
                     onSelectNote(n.id);
                     onNavigate('notes');
                   }}
-                  className="text-xs text-[#D1FF00] hover:underline flex items-center gap-1 font-mono uppercase"
+                  className="text-xs text-[#F59E0B] hover:underline flex items-center gap-1 font-mono uppercase"
                 >
                   <span>Open Full Note</span>
                   <ArrowRight className="w-3 h-3" />
                 </button>
               </div>
 
-              <h3 className="text-sm font-bold uppercase tracking-tight text-[#EDEDED]">{n.title}</h3>
-              <p className="text-xs text-[#888888] leading-relaxed">
+              <h3 className="text-sm font-bold uppercase tracking-tight text-[#F8FAFC]">{n.title}</h3>
+              <p className="text-xs text-[#94A3B8] leading-relaxed">
                 {n.analysis?.executiveSummary || n.content.slice(0, 150)}
               </p>
 
               {n.analysis?.keyInsights && (
                 <div className="pt-2 space-y-1">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#888888] font-bold">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#94A3B8] font-bold">
                     Core Insights
                   </span>
-                  <ul className="text-xs text-[#888888] space-y-1">
+                  <ul className="text-xs text-[#94A3B8] space-y-1">
                     {n.analysis.keyInsights.slice(0, 3).map((ins, i) => (
                       <li key={i}>• {ins}</li>
                     ))}

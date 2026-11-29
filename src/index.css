@@ -1,78 +1,66 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
-    --bg-canvas: #0A0A0B;
-    --bg-bento: #161618;
-    --bg-bento-sub: #1F1F22;
-    --border-bento: #2A2A2C;
-    --accent-lime: #D1FF00;
-    --text-primary: #EDEDED;
-    --text-muted: #888888;
+    --bg-canvas: #0B1120;
+    --bg-deep: #080D1A;
+    --bg-bento: #131C31;
+    --bg-bento-sub: #1E293B;
+    --border-bento: #253352;
+    --accent-primary: #F59E0B;
+    --accent-hover: #D97706;
+    --accent-bright: #FBBF24;
+    --text-primary: #F8FAFC;
+    --text-muted: #94A3B8;
   }
 
   html.light {
-    --bg-canvas: #F4F4F5;
+    --bg-canvas: #F8FAFC;
+    --bg-deep: #F1F5F9;
     --bg-bento: #FFFFFF;
-    --bg-bento-sub: #E4E4E7;
-    --border-bento: #D4D4D8;
-    --accent-lime: #000000;
-    --text-primary: #18181B;
-    --text-muted: #71717A;
+    --bg-bento-sub: #F1F5F9;
+    --border-bento: #E2E8F0;
+    --accent-primary: #D97706;
+    --accent-hover: #B45309;
+    --accent-bright: #F59E0B;
+    --text-primary: #0F172A;
+    --text-muted: #475569;
   }
 
   body {
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-deep);
     color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   html.light body {
-    background-color: #F4F4F5;
-    color: #18181B;
+    background-color: #F8FAFC;
+    color: #0F172A;
   }
 
   * {
-    border-color: #2A2A2C;
-  }
-
-  html.light * {
-    border-color: #E4E4E7;
+    border-color: var(--border-bento);
   }
 }
 
-/* Bento Grid Card Classes */
+/* Elevated Surface Cards */
 .bento-card {
-  background-color: #161618;
-  border: 1px solid #2A2A2C;
-  border-radius: 1.5rem;
+  background-color: var(--bg-bento);
+  border: 1px solid var(--border-bento);
+  border-radius: 1.25rem;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .bento-card:hover {
-  border-color: rgba(209, 255, 0, 0.35);
+  border-color: rgba(245, 158, 11, 0.4);
 }
 
 .bento-card-highlight {
-  background-color: #D1FF00;
-  color: #000000;
-  border-radius: 1.5rem;
-}
-
-.bento-pill {
-  border: 1px solid #2A2A2C;
-  border-radius: 9999px;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.bento-pill-lime {
-  color: #D1FF00;
-  border-color: rgba(209, 255, 0, 0.4);
-  background-color: rgba(209, 255, 0, 0.08);
+  background-color: #F59E0B;
+  color: #0B1120;
+  border-radius: 1.25rem;
 }
 
 /* Custom modern scrollbar */
@@ -82,21 +70,21 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0A0A0B;
+  background: var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2A2A2C;
+  background: var(--border-bento);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3A3A3D;
+  background: #334466;
 }
 
 /* Typography Helpers */
 .font-display {
-  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .font-mono {
@@ -104,6 +92,15 @@
 }
 
 ::selection {
-  background-color: rgba(209, 255, 0, 0.3);
-  color: #D1FF00;
+  background-color: rgba(245, 158, 11, 0.28);
+  color: #FBBF24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

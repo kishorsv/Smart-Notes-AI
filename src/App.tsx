@@ -34,6 +34,7 @@ import { ProfileView } from './components/ProfileView';
 import { AuthModal } from './components/AuthModal';
 import { SystemStatusModal } from './components/SystemStatusModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { FrontPage } from './components/FrontPage';
 
 export function App() {
   // Theme management (Dark / Light)
@@ -84,7 +85,7 @@ export function App() {
   const [knowledgeGaps] = useState(INITIAL_KNOWLEDGE_GAPS);
 
   // 2. Navigation & Selection State
-  const [currentView, setCurrentView] = useState<string>('home');
+  const [currentView, setCurrentView] = useState<string>('front');
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(INITIAL_NOTES[0]?.id || null);
   const [selectedCategory, setSelectedCategory] = useState<NoteCategory | 'All'>('All');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -591,7 +592,28 @@ export function App() {
 
   return (
     <ErrorBoundary>
-      <div className={`min-h-screen ${theme === 'light' ? 'bg-[#F4F4F5] text-[#18181B]' : 'bg-[#050608] text-white'} flex flex-col font-sans selection:bg-indigo-500/30 selection:text-indigo-200`}>
+      {currentView === 'front' ? (
+        <>
+          <FrontPage
+            noteCount={notes.length}
+            wordsCaptured={user.wordsCaptured}
+            userName={user.name}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            onEnterWorkspace={(targetView = 'home') => setCurrentView(targetView)}
+            onCreateNewNote={handleCreateNewNote}
+            onOpenAuth={() => setIsAuthModalOpen(true)}
+          />
+          <AuthModal
+            isOpen={isAuthModalOpen}
+            onClose={() => setIsAuthModalOpen(false)}
+            currentUser={user}
+            onAuthSuccess={handleAuthSuccess}
+            onLogout={handleLogout}
+          />
+        </>
+      ) : (
+      <div className={`min-h-screen ${theme === 'light' ? 'bg-[#F8FAFC] text-[#0F172A]' : 'bg-[#080D1A] text-[#F8FAFC]'} flex flex-col font-sans selection:bg-[#F59E0B]/30 selection:text-[#FBBF24]`}>
         {/* Network Offline Alert Banner */}
         {!isOnline && (
           <div className="bg-amber-500/20 border-b border-amber-500/40 text-amber-300 px-4 py-2 text-xs font-mono text-center flex items-center justify-center gap-2 z-40">
@@ -614,7 +636,7 @@ export function App() {
             if (target) setFocusModeNote(target);
           }}
           onOpenSettings={() => setIsSettingsOpen(true)}
-          onToggleLanding={() => setIsLandingOpen(true)}
+          onToggleLanding={() => setCurrentView('front')}
           realtimeStatus={realtimeStatus}
           onOpenStatus={() => setIsSystemStatusOpen(true)}
           onOpenAuth={() => setIsAuthModalOpen(true)}
@@ -654,7 +676,7 @@ export function App() {
         />
 
         {/* Dynamic View Canvas */}
-        <main className="flex-1 overflow-y-auto min-w-0 bg-[#050608]">
+        <main className="flex-1 overflow-y-auto min-w-0 bg-[#080D1A]">
           {currentView === 'home' && (
             <HomeDashboard
               user={user}
@@ -893,6 +915,7 @@ export function App() {
         onEnterApp={() => setCurrentView('home')}
       />
     </div>
+      )}
     </ErrorBoundary>
   );
 }

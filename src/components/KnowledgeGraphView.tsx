@@ -126,14 +126,14 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
 
     // Category Color Mapping
     const categoryColors: Record<string, string> = {
-      Study: '#D1FF00',
+      Study: '#F59E0B',
       Ideas: '#FF5C93',
       Work: '#60A5FA',
       Research: '#34D399',
       Projects: '#FBBF24',
       Personal: '#A78BFA',
       General: '#9CA3AF',
-      Concept: '#D1FF00',
+      Concept: '#F59E0B',
     };
 
     const g = svg.append('g');
@@ -160,7 +160,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
       .data(links)
       .enter()
       .append('line')
-      .attr('stroke', graphMode === 'constellation' ? 'rgba(209, 255, 0, 0.25)' : 'rgba(255, 255, 255, 0.12)')
+      .attr('stroke', graphMode === 'constellation' ? 'rgba(245,158,11, 0.25)' : 'rgba(255, 255, 255, 0.12)')
       .attr('stroke-width', (d) => d.strength ? d.strength * 1.5 : 1)
       .attr('stroke-dasharray', graphMode === 'constellation' ? '2,3' : 'none');
 
@@ -196,15 +196,15 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
     // Outer glow aura
     nodeGroup.append('circle')
       .attr('r', (d) => d.val + 6)
-      .attr('fill', (d) => categoryColors[d.category] || '#D1FF00')
+      .attr('fill', (d) => categoryColors[d.category] || '#F59E0B')
       .attr('opacity', graphMode === 'constellation' ? 0.25 : 0.12)
       .attr('class', 'transition-all');
 
     // Core circle
     nodeGroup.append('circle')
       .attr('r', (d) => d.val)
-      .attr('fill', (d) => categoryColors[d.category] || '#D1FF00')
-      .attr('stroke', '#0A0A0B')
+      .attr('fill', (d) => categoryColors[d.category] || '#F59E0B')
+      .attr('stroke', '#0B1120')
       .attr('stroke-width', (d) => d.type === 'note' ? 2 : 1);
 
     // Star icon inside note node in constellation mode
@@ -220,7 +220,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
       .text((d) => d.name.length > 20 ? d.name.slice(0, 18) + '...' : d.name)
       .attr('x', (d) => d.val + 6)
       .attr('y', 4)
-      .attr('fill', '#EDEDED')
+      .attr('fill', '#F8FAFC')
       .attr('font-size', (d) => d.type === 'note' ? '11px' : '9px')
       .attr('font-family', 'JetBrains Mono, monospace')
       .attr('font-weight', (d) => d.type === 'note' ? '700' : '500')
@@ -246,16 +246,16 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
   return (
     <div className="p-4 sm:p-6 h-[calc(100vh-4rem)] flex flex-col space-y-4 animate-in fade-in duration-300">
       {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#161618] border border-[#2A2A2C] p-4 rounded-2xl shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#131C31] border border-[#253352] p-4 rounded-2xl shrink-0">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-[#2A2A2C] text-[#D1FF00]">
+          <div className="p-2.5 rounded-xl bg-[#253352] text-[#F59E0B]">
             <Network className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold uppercase tracking-tight text-[#EDEDED]">
+            <h2 className="text-base font-bold uppercase tracking-tight text-[#F8FAFC]">
               {graphMode === 'constellation' ? 'Neural Constellation Matrix' : 'Knowledge Graph Topology'}
             </h2>
-            <p className="text-[10px] text-[#888888] font-mono uppercase tracking-widest">
+            <p className="text-[10px] text-[#94A3B8] font-mono uppercase tracking-widest">
               Mapping concepts, notes, and associative connections
             </p>
           </div>
@@ -263,11 +263,11 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
 
         {/* Mode Toggle & Actions */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center bg-[#0A0A0B] border border-[#2A2A2C] rounded-xl p-0.5">
+          <div className="flex items-center bg-[#0B1120] border border-[#253352] rounded-xl p-0.5">
             <button
               onClick={() => setGraphMode('network')}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono uppercase font-bold transition-colors ${
-                graphMode === 'network' ? 'bg-[#D1FF00] text-black shadow-sm' : 'text-[#888888] hover:text-[#EDEDED]'
+                graphMode === 'network' ? 'bg-[#F59E0B] text-black shadow-sm' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
               }`}
             >
               Force Network
@@ -275,7 +275,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
             <button
               onClick={() => setGraphMode('constellation')}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono uppercase font-bold flex items-center gap-1 transition-colors ${
-                graphMode === 'constellation' ? 'bg-[#D1FF00] text-black shadow-sm' : 'text-[#888888] hover:text-[#EDEDED]'
+                graphMode === 'constellation' ? 'bg-[#F59E0B] text-black shadow-sm' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
               }`}
             >
               <Star className="w-3 h-3 text-black fill-black" />
@@ -286,18 +286,18 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
       </div>
 
       {/* Main Canvas & Inspector Drawer */}
-      <div ref={containerRef} className="flex-1 relative rounded-3xl bg-[#0A0A0B] border border-[#2A2A2C] overflow-hidden">
+      <div ref={containerRef} className="flex-1 relative rounded-3xl bg-[#0B1120] border border-[#253352] overflow-hidden">
         {/* Grid background */}
-        <div className="absolute inset-0 bg-[radial-gradient(#2A2A2C_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(#253352_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
 
         <svg ref={svgRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
         {/* Legend Overlay */}
-        <div className="absolute bottom-4 left-4 bg-[#161618]/90 backdrop-blur-md border border-[#2A2A2C] p-3 rounded-2xl text-[10px] font-mono space-y-1.5 pointer-events-none hidden sm:block">
-          <span className="text-[#888888] uppercase tracking-widest font-bold">Topology Legend</span>
-          <div className="flex items-center gap-4 text-[#EDEDED]">
+        <div className="absolute bottom-4 left-4 bg-[#131C31]/90 backdrop-blur-md border border-[#253352] p-3 rounded-2xl text-[10px] font-mono space-y-1.5 pointer-events-none hidden sm:block">
+          <span className="text-[#94A3B8] uppercase tracking-widest font-bold">Topology Legend</span>
+          <div className="flex items-center gap-4 text-[#F8FAFC]">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#D1FF00]" /> Study
+              <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" /> Study
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#FF5C93]" /> Ideas
@@ -313,25 +313,25 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
 
         {/* Node Detail Drawer */}
         {selectedNode && (
-          <div className="absolute top-4 right-4 w-80 bg-[#161618]/95 backdrop-blur-md border border-[#2A2A2C] rounded-3xl p-5 shadow-2xl space-y-4 animate-in slide-in-from-right duration-200">
+          <div className="absolute top-4 right-4 w-80 bg-[#131C31]/95 backdrop-blur-md border border-[#253352] rounded-3xl p-5 shadow-2xl space-y-4 animate-in slide-in-from-right duration-200">
             <div className="flex items-start justify-between">
               <div>
-                <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase bg-[#2A2A2C] text-[#D1FF00] font-bold">
+                <span className="text-[9px] px-2 py-0.5 rounded-full font-mono uppercase bg-[#253352] text-[#F59E0B] font-bold">
                   {selectedNode.category}
                 </span>
-                <h3 className="text-sm font-bold uppercase tracking-tight text-[#EDEDED] mt-1.5 leading-snug">
+                <h3 className="text-sm font-bold uppercase tracking-tight text-[#F8FAFC] mt-1.5 leading-snug">
                   {selectedNode.name}
                 </h3>
               </div>
               <button
                 onClick={() => setSelectedNode(null)}
-                className="p-1 text-[#888888] hover:text-white"
+                className="p-1 text-[#94A3B8] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-[#888888] leading-relaxed">
+            <p className="text-xs text-[#94A3B8] leading-relaxed">
               {selectedNode.summary}
             </p>
 
@@ -341,7 +341,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
                   onSelectNote(selectedNode.noteId!);
                   onNavigate('notes');
                 }}
-                className="w-full py-2.5 rounded-2xl bg-[#D1FF00] hover:bg-[#bce600] text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors shadow-md shadow-[#D1FF00]/10"
+                className="w-full py-2.5 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors shadow-md shadow-[#F59E0B]/10"
               >
                 <span>Open Note in Workspace</span>
                 <ArrowRight className="w-3.5 h-3.5" />

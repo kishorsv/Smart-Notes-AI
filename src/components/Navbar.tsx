@@ -73,7 +73,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
   return (
-    <header className="h-16 border-b border-[#2A2A2C] bg-[#0A0A0B]/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-8 flex items-center justify-between">
+    <header className="h-16 border-b border-[#253352] bg-[#0B1120]/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-8 flex items-center justify-between">
       {/* Left Brand & View Title */}
       <div className="flex items-center gap-4">
         <Logo 
@@ -82,19 +82,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => onNavigate('home')} 
         />
 
-        <div className="h-4 w-[1px] bg-[#2A2A2C] hidden md:block" />
+        <div className="h-4 w-[1px] bg-[#253352] hidden md:block" />
 
         {/* Live Operational Status Indicator */}
         <button
           onClick={onOpenStatus}
-          className="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-[#161618] hover:bg-[#202024] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[#888888] text-xs transition-colors cursor-pointer shrink-0"
+          className="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/50 text-[#94A3B8] text-xs transition-colors cursor-pointer shrink-0"
           title="Click to view live system diagnostics"
         >
           <span className={`w-2 h-2 rounded-full shrink-0 ${
-            realtimeStatus === 'connected' ? 'bg-[#D1FF00] animate-pulse' : realtimeStatus === 'reconnecting' ? 'bg-amber-400 animate-ping' : 'bg-zinc-500'
+            realtimeStatus === 'connected' ? 'bg-[#F59E0B] animate-pulse' : realtimeStatus === 'reconnecting' ? 'bg-amber-400 animate-ping' : 'bg-zinc-500'
           }`} />
-          <span className="text-[10px] font-mono uppercase tracking-widest text-[#EDEDED] whitespace-nowrap">
-            Status: <span className={realtimeStatus === 'connected' ? 'text-[#D1FF00] font-bold' : 'text-amber-400 font-bold'}>
+          <span className="text-[10px] font-mono uppercase tracking-widest text-[#F8FAFC] whitespace-nowrap">
+            Status: <span className={realtimeStatus === 'connected' ? 'text-[#F59E0B] font-bold' : 'text-amber-400 font-bold'}>
               {realtimeStatus === 'connected' ? 'Live' : realtimeStatus === 'reconnecting' ? 'Reconnecting' : 'Offline'}
             </span>
           </span>
@@ -106,18 +106,18 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={onOpenCommand}
-          className="w-full h-10 px-3.5 sm:px-4 rounded-2xl bg-[#161618] hover:bg-[#1A1A1D] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[#888888] hover:text-[#EDEDED] flex items-center justify-between text-xs transition-all shadow-inner group overflow-hidden cursor-pointer"
+          className="w-full h-10 px-3.5 sm:px-4 rounded-2xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/50 text-[#94A3B8] hover:text-[#F8FAFC] flex items-center justify-between text-xs transition-all shadow-inner group overflow-hidden cursor-pointer"
           title="Search notes, query brain, or type / (⌘K)"
         >
           <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
-            <Search className="w-3.5 h-3.5 text-[#888888] group-hover:text-[#D1FF00] transition-colors shrink-0" />
+            <Search className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F59E0B] transition-colors shrink-0" />
             <span className="text-xs truncate whitespace-nowrap text-left text-zinc-400 group-hover:text-zinc-200">
-              <span className="hidden xl:inline">Search notes, query brain, or type <code className="text-[#D1FF00] font-mono">/</code>...</span>
-              <span className="xl:hidden">Search notes or type <code className="text-[#D1FF00] font-mono">/</code>...</span>
+              <span className="hidden xl:inline">Search notes, query brain, or type <code className="text-[#F59E0B] font-mono">/</code>...</span>
+              <span className="xl:hidden">Search notes or type <code className="text-[#F59E0B] font-mono">/</code>...</span>
             </span>
           </div>
           <div className="flex items-center gap-1 shrink-0 ml-2">
-            <kbd className="px-2 py-0.5 rounded-lg bg-[#2A2A2C] text-[10px] font-mono text-[#D1FF00] border border-white/5 flex items-center font-bold shadow-sm select-none">
+            <kbd className="px-2 py-0.5 rounded-lg bg-[#253352] text-[10px] font-mono text-[#F59E0B] border border-white/5 flex items-center font-bold shadow-sm select-none">
               <Command className="w-2.5 h-2.5 mr-0.5" /> K
             </kbd>
           </div>
@@ -129,74 +129,74 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile Search Button */}
         <button
           onClick={onOpenCommand}
-          className="md:hidden p-2 rounded-2xl bg-[#161618] border border-[#2A2A2C] text-[#888888] hover:text-white"
+          className="md:hidden p-2 rounded-2xl bg-[#131C31] border border-[#253352] text-[#94A3B8] hover:text-white"
           title="Search"
         >
-          <Search className="w-4 h-4 text-[#D1FF00]" />
+          <Search className="w-4 h-4 text-[#F59E0B]" />
         </button>
 
         {/* Dark / Light Mode Toggle */}
         {onToggleTheme && (
           <button
             onClick={onToggleTheme}
-            className="p-2.5 rounded-2xl bg-[#161618] hover:bg-[#1F1F22] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#888888] hover:text-[#EDEDED] text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="p-2.5 rounded-2xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/40 text-[#94A3B8] hover:text-[#F8FAFC] text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-[#D1FF00]" />
+              <Sun className="w-4 h-4 text-[#F59E0B]" />
             ) : (
-              <Moon className="w-4 h-4 text-[#EDEDED]" />
+              <Moon className="w-4 h-4 text-[#F8FAFC]" />
             )}
-            <span className="hidden xl:inline text-[10px] font-bold uppercase tracking-widest text-[#EDEDED]">
+            <span className="hidden xl:inline text-[10px] font-bold uppercase tracking-widest text-[#F8FAFC]">
               {theme === 'dark' ? 'Light' : 'Dark'}
             </span>
           </button>
         )}
 
-        {/* Landing Showcase Tour */}
+        {/* Return to Front Page */}
         <button
           onClick={onToggleLanding}
-          className="p-2.5 rounded-2xl bg-[#161618] hover:bg-[#1F1F22] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#888888] hover:text-[#EDEDED] text-xs flex items-center gap-1.5 transition-colors"
-          title="Product Tour & Showcase"
+          className="p-2.5 rounded-2xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/40 text-[#94A3B8] hover:text-[#F8FAFC] text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+          title="View Front Page"
         >
-          <Globe className="w-4 h-4 text-[#D1FF00]" />
-          <span className="hidden xl:inline text-[10px] font-bold uppercase tracking-widest text-[#EDEDED]">Tour</span>
+          <Globe className="w-4 h-4 text-[#F59E0B]" />
+          <span className="hidden xl:inline text-[11px] font-semibold text-[#F8FAFC] whitespace-nowrap">Front Page</span>
         </button>
 
         {/* Voice Studio Trigger */}
         <button
           onClick={onOpenVoiceStudio}
-          className="p-2.5 rounded-2xl bg-[#161618] hover:bg-[#1F1F22] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#EDEDED] transition-colors"
+          className="p-2.5 rounded-2xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/40 text-[#F8FAFC] transition-colors"
           title="Voice Capture Studio"
         >
-          <Mic className="w-4 h-4 text-[#EDEDED] hover:text-[#D1FF00]" />
+          <Mic className="w-4 h-4 text-[#F8FAFC] hover:text-[#F59E0B]" />
         </button>
 
         {/* Focus Mode */}
         <button
           onClick={onOpenFocusMode}
-          className="p-2.5 rounded-2xl bg-[#161618] hover:bg-[#1F1F22] border border-[#2A2A2C] hover:border-[#D1FF00]/40 text-[#EDEDED] transition-colors hidden sm:block"
+          className="p-2.5 rounded-2xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/40 text-[#F8FAFC] transition-colors hidden sm:block"
           title="Focus Mode (Distraction-free)"
         >
-          <Maximize2 className="w-4 h-4 text-[#EDEDED] hover:text-[#D1FF00]" />
+          <Maximize2 className="w-4 h-4 text-[#F8FAFC] hover:text-[#F59E0B]" />
         </button>
 
         {/* Templates Catalog Button */}
         <button
           onClick={onOpenTemplates}
-          className="p-2 sm:px-3 sm:py-2 rounded-2xl bg-[#161618] hover:bg-[#1F1F22] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[#EDEDED] text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all group"
+          className="p-2 sm:px-3 sm:py-2 rounded-2xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/50 text-[#F8FAFC] text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all group"
           title="Browse Note Templates (Daily Meeting, Project Plan, Book Review, etc.)"
         >
-          <LayoutTemplate className="w-4 h-4 text-[#D1FF00] group-hover:rotate-6 transition-transform" />
+          <LayoutTemplate className="w-4 h-4 text-[#F59E0B] group-hover:rotate-6 transition-transform" />
           <span className="hidden sm:inline">Templates</span>
         </button>
 
         {/* Quick New Note (Bento Accent CTA Button with Dropdown) */}
         <div className="relative" ref={dropdownRef}>
-          <div className="flex items-center rounded-2xl bg-[#D1FF00] shadow-lg shadow-[#D1FF00]/15 overflow-hidden">
+          <div className="flex items-center rounded-2xl bg-[#F59E0B] shadow-lg shadow-[#F59E0B]/15 overflow-hidden">
             <button
               onClick={onNewNote}
-              className="px-3.5 sm:px-4 py-2 hover:bg-[#bce600] text-black font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+              className="px-3.5 sm:px-4 py-2 hover:bg-[#D97706] text-black font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors"
               title="Create Blank Note"
             >
               <Plus className="w-3.5 h-3.5 stroke-[3]" />
@@ -204,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
             <button
               onClick={() => setIsNewMenuOpen((prev) => !prev)}
-              className="px-1.5 py-2 hover:bg-[#bce600] text-black border-l border-black/10 transition-colors"
+              className="px-1.5 py-2 hover:bg-[#D97706] text-black border-l border-black/10 transition-colors"
               title="More options (Templates, etc.)"
             >
               <ChevronDown className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -212,18 +212,18 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {isNewMenuOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-[#161618] border border-[#2A2A2C] rounded-2xl shadow-2xl p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="absolute right-0 mt-2 w-56 bg-[#131C31] border border-[#253352] rounded-2xl shadow-2xl p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
               <button
                 onClick={() => {
                   onNewNote();
                   setIsNewMenuOpen(false);
                 }}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#EDEDED] hover:bg-[#2A2A2C] flex items-center gap-2.5 transition-colors"
+                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#F8FAFC] hover:bg-[#253352] flex items-center gap-2.5 transition-colors"
               >
-                <FileText className="w-4 h-4 text-[#888888]" />
+                <FileText className="w-4 h-4 text-[#94A3B8]" />
                 <div>
                   <div className="font-bold">Blank Note</div>
-                  <div className="text-[10px] text-[#888888]">Start from an empty canvas</div>
+                  <div className="text-[10px] text-[#94A3B8]">Start from an empty canvas</div>
                 </div>
               </button>
               <button
@@ -231,12 +231,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onOpenTemplates();
                   setIsNewMenuOpen(false);
                 }}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#EDEDED] hover:bg-[#2A2A2C] flex items-center gap-2.5 transition-colors"
+                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#F8FAFC] hover:bg-[#253352] flex items-center gap-2.5 transition-colors"
               >
-                <LayoutTemplate className="w-4 h-4 text-[#D1FF00]" />
+                <LayoutTemplate className="w-4 h-4 text-[#F59E0B]" />
                 <div>
-                  <div className="font-bold text-[#D1FF00]">From Template...</div>
-                  <div className="text-[10px] text-[#888888]">Meeting, Plan, Review & more</div>
+                  <div className="font-bold text-[#F59E0B]">From Template...</div>
+                  <div className="text-[10px] text-[#94A3B8]">Meeting, Plan, Review & more</div>
                 </div>
               </button>
             </div>
@@ -247,24 +247,24 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="relative" ref={userMenuRef}>
           <button
             onClick={() => setIsUserMenuOpen((prev) => !prev)}
-            className="flex items-center gap-2.5 p-1 pl-2 pr-2.5 rounded-2xl bg-[#161618] hover:bg-[#1F1F22] border border-[#2A2A2C] text-xs transition-colors"
+            className="flex items-center gap-2.5 p-1 pl-2 pr-2.5 rounded-2xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] text-xs transition-colors"
           >
             <img
               src={user.avatar_url || user.avatar}
               alt={user.full_name || user.name}
-              className="w-6 h-6 rounded-xl object-cover ring-1 ring-[#D1FF00]/30"
+              className="w-6 h-6 rounded-xl object-cover ring-1 ring-[#F59E0B]/30"
               referrerPolicy="no-referrer"
             />
-            <span className="font-semibold text-xs text-[#EDEDED] hidden sm:inline">{user.full_name || user.name}</span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#888888]" />
+            <span className="font-semibold text-xs text-[#F8FAFC] hidden sm:inline">{user.full_name || user.name}</span>
+            <ChevronDown className="w-3.5 h-3.5 text-[#94A3B8]" />
           </button>
 
           {isUserMenuOpen && (
-            <div className="absolute right-0 mt-2 w-64 bg-[#161618] border border-[#2A2A2C] rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-              <div className="px-3 py-2 border-b border-[#2A2A2C] mb-1">
-                <div className="font-bold text-xs text-[#EDEDED] truncate">{user.full_name || user.name}</div>
-                <div className="text-[10px] text-[#D1FF00] font-mono">@{user.username || 'kishor'}</div>
-                <div className="text-[10px] text-[#888888] font-mono truncate">{user.email}</div>
+            <div className="absolute right-0 mt-2 w-64 bg-[#131C31] border border-[#253352] rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="px-3 py-2 border-b border-[#253352] mb-1">
+                <div className="font-bold text-xs text-[#F8FAFC] truncate">{user.full_name || user.name}</div>
+                <div className="text-[10px] text-[#F59E0B] font-mono">@{user.username || 'kishor'}</div>
+                <div className="text-[10px] text-[#94A3B8] font-mono truncate">{user.email}</div>
               </div>
 
               <button
@@ -272,14 +272,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onNavigate('profile');
                   setIsUserMenuOpen(false);
                 }}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#EDEDED] hover:bg-[#2A2A2C] flex items-center gap-2.5 transition-colors"
+                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#F8FAFC] hover:bg-[#253352] flex items-center gap-2.5 transition-colors"
               >
-                <div className="w-6 h-6 rounded-lg bg-[#D1FF00]/10 flex items-center justify-center text-[#D1FF00]">
+                <div className="w-6 h-6 rounded-lg bg-[#F59E0B]/10 flex items-center justify-center text-[#F59E0B]">
                   <Sparkles className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <div className="font-bold text-[#D1FF00]">My Profile & Photo</div>
-                  <div className="text-[10px] text-[#888888]">Edit credentials, bio, links</div>
+                  <div className="font-bold text-[#F59E0B]">My Profile & Photo</div>
+                  <div className="text-[10px] text-[#94A3B8]">Edit credentials, bio, links</div>
                 </div>
               </button>
 
@@ -289,14 +289,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onOpenAuth();
                     setIsUserMenuOpen(false);
                   }}
-                  className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#EDEDED] hover:bg-[#2A2A2C] flex items-center gap-2.5 transition-colors"
+                  className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#F8FAFC] hover:bg-[#253352] flex items-center gap-2.5 transition-colors"
                 >
                   <div className="w-6 h-6 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400">
                     <Sliders className="w-3.5 h-3.5" />
                   </div>
                   <div>
                     <div className="font-bold">Security & Accounts</div>
-                    <div className="text-[10px] text-[#888888]">Switch user or sign out</div>
+                    <div className="text-[10px] text-[#94A3B8]">Switch user or sign out</div>
                   </div>
                 </button>
               )}
@@ -306,14 +306,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onOpenSettings();
                   setIsUserMenuOpen(false);
                 }}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#EDEDED] hover:bg-[#2A2A2C] flex items-center gap-2.5 transition-colors"
+                className="w-full text-left px-3 py-2 rounded-xl text-xs text-[#F8FAFC] hover:bg-[#253352] flex items-center gap-2.5 transition-colors"
               >
                 <div className="w-6 h-6 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-400">
                   <Sliders className="w-3.5 h-3.5" />
                 </div>
                 <div>
                   <div className="font-bold">Settings & Backups</div>
-                  <div className="text-[10px] text-[#888888]">Export, AI reasoning, shortcuts</div>
+                  <div className="text-[10px] text-[#94A3B8]">Export, AI reasoning, shortcuts</div>
                 </div>
               </button>
             </div>

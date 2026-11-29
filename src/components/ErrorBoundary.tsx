@@ -45,17 +45,17 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen bg-[#050608] text-[#EDEDED] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#161618] border border-[#2A2A2C] rounded-3xl p-8 shadow-2xl text-center space-y-6 animate-in fade-in duration-200">
-            <div className="w-14 h-14 rounded-2xl bg-[#D1FF00]/10 border border-[#D1FF00]/30 text-[#D1FF00] flex items-center justify-center mx-auto shadow-lg shadow-[#D1FF00]/10">
+        <div className="min-h-screen bg-[#080D1A] text-[#F8FAFC] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-[#131C31] border border-[#253352] rounded-3xl p-8 shadow-2xl text-center space-y-6 animate-in fade-in duration-200">
+            <div className="w-14 h-14 rounded-2xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[#F59E0B] flex items-center justify-center mx-auto shadow-lg shadow-[#F59E0B]/10">
               <AlertTriangle className="w-7 h-7" />
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-xl font-bold font-display uppercase tracking-tight text-[#EDEDED]">
+              <h1 className="text-xl font-bold font-display uppercase tracking-tight text-[#F8FAFC]">
                 Something went wrong
               </h1>
-              <p className="text-xs text-[#888888] leading-relaxed">
+              <p className="text-xs text-[#94A3B8] leading-relaxed">
                 Smart Notes AI caught an unexpected error. Your notes and knowledge data remain safely stored.
               </p>
             </div>
@@ -63,7 +63,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={this.handleReset}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#D1FF00] hover:bg-[#bce600] text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Reload Application</span>
@@ -71,7 +71,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
               <button
                 onClick={this.handleClearCache}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#0A0A0B] hover:bg-[#202024] text-[#888888] hover:text-[#EDEDED] border border-[#2A2A2C] text-xs font-mono transition-all"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#0B1120] hover:bg-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC] border border-[#253352] text-xs font-mono transition-all"
               >
                 Reset Session
               </button>

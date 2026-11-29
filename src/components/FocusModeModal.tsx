@@ -72,12 +72,12 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#050608] flex flex-col p-6 sm:p-12 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-[#080D1A] flex flex-col p-6 sm:p-12 animate-in fade-in duration-200">
       {/* Subtle zen glow */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-600/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Top Floating Controls */}
-      <div className="relative flex items-center justify-between text-xs font-mono text-zinc-500 max-w-4xl mx-auto w-full pb-4 border-b border-[#2A2A2C]/70">
+      <div className="relative flex items-center justify-between text-xs font-mono text-zinc-500 max-w-4xl mx-auto w-full pb-4 border-b border-[#253352]/70">
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-1.5 text-zinc-400">
             <Clock className="w-3.5 h-3.5 text-amber-400" />
@@ -89,16 +89,16 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
             <button
               type="button"
               onClick={handleJumpScroll}
-              className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-[#161618] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-[10px] transition-colors"
+              className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-[#131C31] border border-[#253352] hover:border-[#F59E0B]/50 text-[10px] transition-colors"
               title={`Scroll progress: ${scrollProgress}% — Click to ${scrollProgress > 10 ? 'scroll to top' : 'jump to bottom'}`}
             >
-              <div className="w-14 h-1.5 rounded-full bg-[#2A2A2C] overflow-hidden">
+              <div className="w-14 h-1.5 rounded-full bg-[#253352] overflow-hidden">
                 <div
-                  className="h-full bg-[#D1FF00] rounded-full transition-[width] duration-150 ease-out"
+                  className="h-full bg-[#F59E0B] rounded-full transition-[width] duration-150 ease-out"
                   style={{ width: `${scrollProgress}%` }}
                 />
               </div>
-              <span className={`font-bold tabular-nums ${scrollProgress >= 100 ? 'text-[#D1FF00]' : 'text-[#EDEDED]'}`}>
+              <span className={`font-bold tabular-nums ${scrollProgress >= 100 ? 'text-[#F59E0B]' : 'text-[#F8FAFC]'}`}>
                 {scrollProgress}%
               </span>
             </button>
@@ -115,7 +115,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
 
         {isScrollable && (
           <div
-            className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#2A2A2C]/60 overflow-hidden pointer-events-none"
+            className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#253352]/60 overflow-hidden pointer-events-none"
             role="progressbar"
             aria-valuenow={scrollProgress}
             aria-valuemin={0}
@@ -123,7 +123,7 @@ export const FocusModeModal: React.FC<FocusModeModalProps> = ({
             aria-label="Focus mode scroll progress"
           >
             <div
-              className="h-full bg-[#D1FF00] shadow-[0_0_8px_rgba(209,255,0,0.55)] transition-[width] duration-150 ease-out"
+              className="h-full bg-[#F59E0B] shadow-[0_0_8px_rgba(245,158,11,0.55)] transition-[width] duration-150 ease-out"
               style={{ width: `${scrollProgress}%` }}
             />
           </div>

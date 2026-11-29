@@ -66,7 +66,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150">
-      <div className="bg-[#0c0f17] border border-white/15 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
+      <div className="bg-[#0F172A] border border-white/15 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-zinc-900/60">
           <div className="flex items-center gap-2.5">
@@ -131,7 +131,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onClick={() => { if (theme !== 'dark') onToggleTheme(); }}
                       className={`py-2 px-3 rounded-xl border text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors ${
                         theme === 'dark'
-                          ? 'bg-[#161618] border-[#D1FF00] text-[#D1FF00]'
+                          ? 'bg-[#131C31] border-[#F59E0B] text-[#F59E0B]'
                           : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
                       }`}
                     >
@@ -174,10 +174,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onClose();
                     onOpenProfile();
                   }}
-                  className="w-full p-3.5 rounded-2xl bg-[#D1FF00]/10 hover:bg-[#D1FF00]/20 border border-[#D1FF00]/30 text-[#D1FF00] text-xs font-bold font-mono flex items-center justify-between transition-colors group"
+                  className="w-full p-3.5 rounded-2xl bg-[#F59E0B]/10 hover:bg-[#F59E0B]/20 border border-[#F59E0B]/30 text-[#F59E0B] text-xs font-bold font-mono flex items-center justify-between transition-colors group"
                 >
                   <div className="flex items-center gap-2">
-                    <User className="w-4 h-4 text-[#D1FF00]" />
+                    <User className="w-4 h-4 text-[#F59E0B]" />
                     <span>Manage Full Profile, Bio & Photo</span>
                   </div>
                   <span className="group-hover:translate-x-0.5 transition-transform">Open Hub →</span>

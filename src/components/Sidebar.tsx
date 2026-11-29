@@ -98,14 +98,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside className={`
-      w-64 bg-[#0A0A0B] border-r border-[#2A2A2C] flex flex-col h-[calc(100vh-4rem)] sticky top-16 select-none shrink-0
+      w-64 bg-[#0B1120] border-r border-[#253352] flex flex-col h-[calc(100vh-4rem)] sticky top-16 select-none shrink-0
       transition-all duration-300 z-20
       ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0 hidden md:flex'}
     `}>
       {/* Primary Navigation list */}
       <div className="flex-1 overflow-y-auto p-4 space-y-6">
         <div>
-          <div className="px-3 pb-2.5 text-[10px] font-bold tracking-widest text-[#888888] uppercase font-mono">
+          <div className="px-3 pb-2.5 text-[10px] font-bold tracking-widest text-[#94A3B8] uppercase font-mono">
             Navigation
           </div>
           <nav className="space-y-1">
@@ -119,28 +119,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className={`
                     w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold tracking-wide transition-all group
                     ${isActive 
-                      ? 'bg-[#161618] text-[#EDEDED] border border-[#D1FF00]/40 shadow-sm' 
-                      : 'text-[#888888] hover:text-[#EDEDED] hover:bg-[#161618] border border-transparent'}
+                      ? 'bg-[#131C31] text-[#F8FAFC] border border-[#F59E0B]/40 shadow-sm' 
+                      : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#131C31] border border-transparent'}
                   `}
                 >
                   <div className="flex items-center gap-3">
                     <Icon className={`w-4 h-4 transition-colors ${
                       isActive 
-                        ? 'text-[#D1FF00]' 
-                        : item.highlight ? 'text-[#D1FF00]' : 'text-[#888888] group-hover:text-[#EDEDED]'
+                        ? 'text-[#F59E0B]' 
+                        : item.highlight ? 'text-[#F59E0B]' : 'text-[#94A3B8] group-hover:text-[#F8FAFC]'
                     }`} />
-                    <span className={isActive ? 'text-[#EDEDED]' : ''}>{item.label}</span>
+                    <span className={isActive ? 'text-[#F8FAFC]' : ''}>{item.label}</span>
                   </div>
 
                   {item.badge !== undefined && (
                     <span className={`px-2 py-0.5 text-[10px] rounded-lg font-mono font-bold ${
-                      isActive ? 'bg-[#D1FF00] text-black' : 'bg-[#2A2A2C] text-[#888888]'
+                      isActive ? 'bg-[#F59E0B] text-black' : 'bg-[#253352] text-[#94A3B8]'
                     }`}>
                       {item.badge}
                     </span>
                   )}
                   {item.highlight && item.badge === undefined && (
-                    <span className="w-2 h-2 rounded-full bg-[#D1FF00] animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-[#F59E0B] animate-pulse" />
                   )}
                 </button>
               );
@@ -155,13 +155,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onOpenTemplates();
                   if (onCloseMobile) onCloseMobile();
                 }}
-                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#161618] hover:bg-[#1E1E22] border border-[#2A2A2C] hover:border-[#D1FF00]/50 text-xs font-semibold text-[#EDEDED] transition-all group"
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#131C31] hover:bg-[#1E293B] border border-[#253352] hover:border-[#F59E0B]/50 text-xs font-semibold text-[#F8FAFC] transition-all group"
               >
                 <div className="flex items-center gap-2.5">
-                  <LayoutTemplate className="w-4 h-4 text-[#D1FF00] group-hover:scale-110 transition-transform" />
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#EDEDED]">Note Templates</span>
+                  <LayoutTemplate className="w-4 h-4 text-[#F59E0B] group-hover:scale-110 transition-transform" />
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#F8FAFC]">Note Templates</span>
                 </div>
-                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#2A2A2C] text-[#D1FF00] font-bold">
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#253352] text-[#F59E0B] font-bold">
                   CATALOG
                 </span>
               </button>
@@ -172,16 +172,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Categories / Partitions */}
         <div>
           <div className="flex items-center justify-between px-3 pb-2.5">
-            <span className="text-[10px] font-bold tracking-widest text-[#888888] uppercase font-mono flex items-center gap-1.5">
+            <span className="text-[10px] font-bold tracking-widest text-[#94A3B8] uppercase font-mono flex items-center gap-1.5">
               <span>Partitions</span>
               {draggingNoteId && (
-                <span className="text-[9px] text-[#D1FF00] animate-pulse">• Drop here</span>
+                <span className="text-[9px] text-[#F59E0B] animate-pulse">• Drop here</span>
               )}
             </span>
             {selectedCategory !== 'All' && (
               <button 
                 onClick={() => onSelectCategory('All')} 
-                className="text-[10px] uppercase font-bold text-[#D1FF00] hover:underline"
+                className="text-[10px] uppercase font-bold text-[#F59E0B] hover:underline"
               >
                 Reset
               </button>
@@ -195,15 +195,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs transition-colors ${
                 selectedCategory === 'All' && currentView === 'notes'
-                  ? 'bg-[#161618] text-[#D1FF00] border border-[#D1FF00]/30 font-semibold'
-                  : 'text-[#888888] hover:text-[#EDEDED] hover:bg-[#161618]'
+                  ? 'bg-[#131C31] text-[#F59E0B] border border-[#F59E0B]/30 font-semibold'
+                  : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#131C31]'
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <FolderOpen className="w-3.5 h-3.5 text-[#888888]" />
+                <FolderOpen className="w-3.5 h-3.5 text-[#94A3B8]" />
                 <span>All Notes</span>
               </div>
-              <span className="text-[10px] font-mono text-[#888888]">{noteCount}</span>
+              <span className="text-[10px] font-mono text-[#94A3B8]">{noteCount}</span>
             </button>
             {categories.map((cat) => {
               const isDropTarget = dragOverCategory === cat.name;
@@ -235,21 +235,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   }}
                   className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs transition-all border ${
                     isDropTarget
-                      ? 'bg-[#D1FF00]/15 text-[#D1FF00] border-[#D1FF00] font-bold scale-[1.02] shadow-[0_0_12px_rgba(209,255,0,0.2)]'
+                      ? 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B] font-bold scale-[1.02] shadow-[0_0_12px_rgba(245,158,11,0.2)]'
                       : draggingNoteId
-                        ? 'border-dashed border-[#D1FF00]/30 bg-[#161618]/50 text-[#EDEDED] hover:border-[#D1FF00]'
+                        ? 'border-dashed border-[#F59E0B]/30 bg-[#131C31]/50 text-[#F8FAFC] hover:border-[#F59E0B]'
                         : selectedCategory === cat.name && currentView === 'notes'
-                          ? 'bg-[#161618] text-[#D1FF00] border-[#D1FF00]/30 font-semibold'
-                          : 'border-transparent text-[#888888] hover:text-[#EDEDED] hover:bg-[#161618]'
+                          ? 'bg-[#131C31] text-[#F59E0B] border-[#F59E0B]/30 font-semibold'
+                          : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#131C31]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <span className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                      isDropTarget || selectedCategory === cat.name ? 'bg-[#D1FF00]' : 'bg-[#2A2A2C]'
+                      isDropTarget || selectedCategory === cat.name ? 'bg-[#F59E0B]' : 'bg-[#253352]'
                     }`} />
                     <span>{cat.name}</span>
                   </div>
-                  <span className={`text-[10px] font-mono ${isDropTarget ? 'text-[#D1FF00] font-bold' : 'text-[#888888]'}`}>
+                  <span className={`text-[10px] font-mono ${isDropTarget ? 'text-[#F59E0B] font-bold' : 'text-[#94A3B8]'}`}>
                     {isDropTarget ? 'Drop' : cat.count}
                   </span>
                 </button>
@@ -262,16 +262,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {tags.length > 0 && (
           <div>
             <div className="flex items-center justify-between px-3 pb-2.5">
-              <span className="text-[10px] font-bold tracking-widest text-[#888888] uppercase font-mono flex items-center gap-1.5">
+              <span className="text-[10px] font-bold tracking-widest text-[#94A3B8] uppercase font-mono flex items-center gap-1.5">
                 <span>Index Tags</span>
                 {draggingNoteId && (
-                  <span className="text-[9px] text-[#D1FF00] animate-pulse">• Drop to tag</span>
+                  <span className="text-[9px] text-[#F59E0B] animate-pulse">• Drop to tag</span>
                 )}
               </span>
               {selectedTag && (
                 <button 
                   onClick={() => onSelectTag(null)} 
-                  className="text-[10px] uppercase font-bold text-[#D1FF00] hover:underline"
+                  className="text-[10px] uppercase font-bold text-[#F59E0B] hover:underline"
                 >
                   Clear
                 </button>
@@ -308,12 +308,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     }}
                     className={`px-2.5 py-1 rounded-lg text-[10px] font-mono uppercase tracking-wider transition-all border ${
                       isDropTarget
-                        ? 'bg-[#D1FF00] text-black border-[#D1FF00] font-bold scale-105 shadow-[0_0_12px_rgba(209,255,0,0.35)]'
+                        ? 'bg-[#F59E0B] text-black border-[#F59E0B] font-bold scale-105 shadow-[0_0_12px_rgba(245,158,11,0.35)]'
                         : draggingNoteId
-                          ? 'bg-[#161618] text-[#EDEDED] border-dashed border-[#D1FF00]/40 hover:border-[#D1FF00]'
+                          ? 'bg-[#131C31] text-[#F8FAFC] border-dashed border-[#F59E0B]/40 hover:border-[#F59E0B]'
                           : selectedTag === t.name
-                            ? 'bg-[#D1FF00] text-black border-[#D1FF00] font-bold shadow-sm'
-                            : 'bg-[#161618] hover:bg-[#2A2A2C] text-[#888888] hover:text-[#EDEDED] border-[#2A2A2C]'
+                            ? 'bg-[#F59E0B] text-black border-[#F59E0B] font-bold shadow-sm'
+                            : 'bg-[#131C31] hover:bg-[#253352] text-[#94A3B8] hover:text-[#F8FAFC] border-[#253352]'
                     }`}
                   >
                     {isDropTarget ? `+ #${t.name.replace(/^#/, '')}` : `#${t.name.replace(/^#/, '')}`}
@@ -326,29 +326,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Footer / Bento Stats Widget */}
-      <div className="p-3 border-t border-[#2A2A2C] bg-[#0A0A0B]">
-        <div className="p-3.5 rounded-2xl bg-[#161618] border border-[#2A2A2C] space-y-2.5">
+      <div className="p-3 border-t border-[#253352] bg-[#0B1120]">
+        <div className="p-3.5 rounded-2xl bg-[#131C31] border border-[#253352] space-y-2.5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs text-[#EDEDED] font-bold">
-              <Flame className="w-3.5 h-3.5 text-[#D1FF00] fill-[#D1FF00]" />
+            <div className="flex items-center gap-1.5 text-xs text-[#F8FAFC] font-bold">
+              <Flame className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]" />
               <span>{streakDays}d Streak</span>
             </div>
-            <span className="text-[10px] font-mono text-[#D1FF00] font-bold">{activityScore}% SYNC</span>
+            <span className="text-[10px] font-mono text-[#F59E0B] font-bold">{activityScore}% SYNC</span>
           </div>
 
-          <div className="w-full bg-[#2A2A2C] h-1.5 rounded-full overflow-hidden">
+          <div className="w-full bg-[#253352] h-1.5 rounded-full overflow-hidden">
             <div 
-              className="h-full bg-[#D1FF00] rounded-full transition-all duration-700"
+              className="h-full bg-[#F59E0B] rounded-full transition-all duration-700"
               style={{ width: `${activityScore}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between text-[9px] text-[#888888] uppercase tracking-widest font-mono">
+          <div className="flex items-center justify-between text-[9px] text-[#94A3B8] uppercase tracking-widest font-mono">
             <span className="flex items-center gap-1.5">
               <span className={`w-1.5 h-1.5 rounded-full ${
-                realtimeStatus === 'connected' ? 'bg-[#D1FF00] animate-pulse' : realtimeStatus === 'reconnecting' ? 'bg-amber-400 animate-ping' : 'bg-zinc-600'
+                realtimeStatus === 'connected' ? 'bg-[#F59E0B] animate-pulse' : realtimeStatus === 'reconnecting' ? 'bg-amber-400 animate-ping' : 'bg-zinc-600'
               }`} />
-              <span className={realtimeStatus === 'connected' ? 'text-[#D1FF00]' : 'text-zinc-400'}>
+              <span className={realtimeStatus === 'connected' ? 'text-[#F59E0B]' : 'text-zinc-400'}>
                 {realtimeStatus === 'connected' ? 'Live Synced' : realtimeStatus === 'reconnecting' ? 'Reconnecting' : 'Offline'}
               </span>
             </span>
